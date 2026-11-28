@@ -381,12 +381,21 @@ var ui = {
     ui.renderAll();
   },
   showSetup: function () {
+    console.log('showSetup called, CFG:', CFG);
     $('app').style.display = 'none';
     $('pgSetup').style.display = 'block';
-    if (CFG && CFG.length) {
-      ui.renderSheetConfigs();
-      $('s_name').value = '';
+
+    if (!Array.isArray(CFG)) {
+      CFG = (CFG && typeof CFG === 'object' && CFG.url) ? [{ url: CFG.url, key: CFG.key || '', name: CFG.name || '', active: true }] : [];
     }
+    CFG = CFG.map(function(c) { return (typeof c === 'object' && c !== null) ? c : {}; });
+
+    if (CFG.length === 0) {
+      CFG = [{ url: '', key: '', active: true }];
+    }
+    ui.renderSheetConfigs();
+    var first = CFG.find(function(c) { return c.name; }) || CFG[0];
+    $('s_name').value = (first && first.name) || '';
   },
   setStat: function () {
     var w = ui.waiting();
@@ -1274,12 +1283,13 @@ var ui = {
     window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(t), '_blank');
   },
   exportPDF: function () {
-    if (!CFG) { show('Not connected.', 'err'); return; }
+    if (!CFG || !CFG.length) { show('Not connected.', 'err'); return; }
+    var cfg = CFG.find(function (c) { return c.active; }) || CFG[0];
     var from = $('rf').value || '', to = $('rt').value || '';
-    backend.raw(CFG.url, {
+    backend.raw(cfg.url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ key: CFG.key, action: 'exportpdf', from: from, to: to })
+      body: JSON.stringify({ key: cfg.key, action: 'exportpdf', from: from, to: to })
     }).then(function (txt) {
       try {
         var d = JSON.parse(txt);
@@ -1291,14 +1301,15 @@ var ui = {
     }).catch(function (e) { show('Export failed: ' + e.message, 'err'); });
   },
   exportCustomerPDF: function () {
-    if (!CFG) { show('Not connected.', 'err'); return; }
+    if (!CFG || !CFG.length) { show('Not connected.', 'err'); return; }
+    var cfg = CFG.find(function (c) { return c.active; }) || CFG[0];
     var n = $('csel').value;
     if (!n) { show('Select a customer first.', 'err'); return; }
     var from = $('cf').value || '', to = $('ct').value || '';
-    backend.raw(CFG.url, {
+    backend.raw(cfg.url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ key: CFG.key, action: 'exportcustpdf', customer: n, from: from, to: to })
+      body: JSON.stringify({ key: cfg.key, action: 'exportcustpdf', customer: n, from: from, to: to })
     }).then(function (txt) {
       try {
         var d = JSON.parse(txt);
@@ -1336,6 +1347,7 @@ var ui = {
     });
   },
   renderSheetConfigs: function () {
+    console.log('renderSheetConfigs called, CFG:', CFG);
     var container = $('sheetConfigs');
     container.innerHTML = '';
     (CFG || []).forEach(function (cfg, idx) {
@@ -1529,9 +1541,13 @@ initStore().then(function (mode) {
   return Promise.all([kvGet('cfg'), kvGet('data'), kvGet('queue')]);
 }).then(function (v) {
   CFG = v[0] || null;
+  if (CFG && !Array.isArray(CFG)) {
+    CFG = CFG.url ? [{ url: CFG.url, key: CFG.key || '', name: CFG.name || '', active: true }] : null;
+    if (CFG) kvSet('cfg', CFG);
+  }
   D = v[1] || EMPTY;
   Q = v[2] || [];
-  if (!CFG || !CFG.length || !CFG[0].url) { ui.showSetup(); return; }
+  if (!CFG || !Array.isArray(CFG) || CFG.length === 0 || !CFG[0] || !CFG[0].url) { ui.showSetup(); return; }
   ui.openApp();
   backend.sync();
 }).catch(function (e) {
