@@ -1360,6 +1360,11 @@ var ui = {
     }
   },
   removeSheet: function (idx) {
+    var configs = [];
+    document.querySelectorAll('.sheet-config').forEach(function (sc) {
+      configs.push({ url: sc.querySelector('.s_url').value, key: sc.querySelector('.s_key').value, active: true });
+    });
+    CFG = configs;
     CFG.splice(idx, 1);
     ui.renderSheetConfigs();
   },
@@ -1557,9 +1562,11 @@ $('s_show').onclick = function () {
   inp.type = inp.type === 'password' ? 'text' : 'password';
 };
 $('addSheet').onclick = function () {
-  var container = $('sheetConfigs');
-  // Add empty config to CFG
-  if (!CFG) CFG = [];
+  var configs = [];
+  document.querySelectorAll('.sheet-config').forEach(function (sc) {
+    configs.push({ url: sc.querySelector('.s_url').value, key: sc.querySelector('.s_key').value, active: true });
+  });
+  CFG = configs;
   CFG.push({ url: '', key: '', active: true });
   ui.renderSheetConfigs();
 };
