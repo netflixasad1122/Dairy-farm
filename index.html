@@ -114,6 +114,7 @@
   <div class="tab on" id="tabE">Enter</div>
   <div class="tab" id="tabR">Report</div>
   <div class="tab" id="tabC">Customers</div>
+  <div class="tab" id="tabM">Medicine</div>
 </div>
 
 <main id="pgEnter">
@@ -177,6 +178,24 @@
   <div class="stamp" id="cstamp"></div>
   <button class="refresh" style="margin-top:8px" onclick="ui.loadCust()">Refresh</button>
   <div id="crep"></div>
+</main>
+
+<main id="pgMed" style="display:none">
+  <div class="chips" style="margin-bottom:10px">
+    <div class="chip mchip" data-p="today">Today</div>
+    <div class="chip mchip" data-p="month">This Month</div>
+    <div class="chip mchip" data-p="last">Last Month</div>
+    <div class="chip mchip" data-p="year">This Year</div>
+  </div>
+  <label>Pick a month</label>
+  <input type="month" id="mm">
+  <div class="row2">
+    <div><label>Custom from</label><input type="date" id="mf"></div>
+    <div><label>Custom to</label><input type="date" id="mt"></div>
+  </div>
+  <div class="stamp" id="mstamp"></div>
+  <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
+  <div id="mrep"></div>
 </main>
 </div>
 
@@ -800,11 +819,14 @@ var ui = {
     $('pgEnter').style.display = w === 'E' ? 'block' : 'none';
     $('pgRep').style.display = w === 'R' ? 'block' : 'none';
     $('pgCust').style.display = w === 'C' ? 'block' : 'none';
+    $('pgMed').style.display = w === 'M' ? 'block' : 'none';
     $('tabE').className = 'tab' + (w === 'E' ? ' on' : '');
     $('tabR').className = 'tab' + (w === 'R' ? ' on' : '');
     $('tabC').className = 'tab' + (w === 'C' ? ' on' : '');
+    $('tabM').className = 'tab' + (w === 'M' ? ' on' : '');
     if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
     if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
+    if (w === 'M') { if (!$('mf').value) ui.mpreset('month'); else ui.loadMed(); }
   },
   presetRange: function (k) {
     var n = new Date(), y = n.getFullYear(), m = n.getMonth(), a, b;
@@ -820,6 +842,8 @@ var ui = {
   rpreset: function (k) { var r = ui.presetRange(k); ui.setRange(r[0], r[1]); },
   setCRange: function (a, b) { $('cf').value = a; $('ct').value = b; ui.loadCust(); },
   cpreset: function (k) { var r = ui.presetRange(k); ui.setCRange(r[0], r[1]); },
+  setMedRange: function (a, b) { $('mf').value = a; $('mt').value = b; ui.loadMed(); },
+  mpreset: function (k) { var r = ui.presetRange(k); ui.setMedRange(r[0], r[1]); },
   saveSimple: function () {
     var v = function (id) { return $('f_' + id).value.trim(); };
     var L = ui.effLists();
@@ -1152,6 +1176,21 @@ var ui = {
     }
     $('cstamp').textContent = ui.ageText();
   },
+  loadMed: function () {
+    var a = $('mf').value, b = $('mt').value;
+    if (!a || !b) return;
+    var meds = (D.lists.medicines || []).map(function (m) { return [m[0], m[1]]; });
+    Q.forEach(function (x) {
+      if (x.status !== 'done' && x.kind === 'medicine' && !meds.some(function (m) { return m[0] === x.name; }))
+        meds.push([x.name, x.notes || '']);
+    });
+    meds.sort(function (x, y) { return natSort(x[0], y[0]); });
+    var h = '<div class="who"><b>Medicines (' + meds.length + ')</b><br>Period: ' + fd(a) + ' to ' + fd(b) + '</div>';
+    h += '<h4>Medicine List</h4>' + ui.tbl(['Medicine', 'Used For'],
+      meds.map(function (m) { return [esc(m[0]), esc(m[1])]; }));
+    $('mrep').innerHTML = h;
+    $('mstamp').textContent = ui.ageText();
+  },
   waSend: function () {
     var S = ST;
     if (!S) return;
@@ -1361,6 +1400,7 @@ $('s_show').onclick = function () {
 $('tabE').onclick = function () { ui.tab('E'); };
 $('tabR').onclick = function () { ui.tab('R'); };
 $('tabC').onclick = function () { ui.tab('C'); };
+$('tabM').onclick = function () { ui.tab('M'); };
 $('save').onclick = ui.saveEntry;
 $('bulkSave').onclick = ui.saveBulk;
 $('date').onchange = function () { ui.milkStat(); ui.renderBulkPanel(); };
@@ -1390,6 +1430,18 @@ $('cf').onchange = $('ct').onchange = function () {
 };
 $('csel').onchange = function () {
   if ($('cf').value && $('ct').value) ui.loadCust();
+};
+
+Array.prototype.forEach.call(document.querySelectorAll('.mchip'), function (c) {
+  c.onclick = function () { ui.mpreset(c.getAttribute('data-p')); };
+});
+$('mm').onchange = function () {
+  if (!this.value) return;
+  var r = ui.monthRange(this.value);
+  ui.setMedRange(r[0], r[1]);
+};
+$('mf').onchange = $('mt').onchange = function () {
+  if ($('mf').value && $('mt').value) ui.loadMed();
 };
 </script>
 </body>
