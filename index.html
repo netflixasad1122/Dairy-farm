@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="manifest" href="manifest.json">
+<title>Dairy Farm</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f3f6f4;color:#1b2b22;font-size:16px}
+  header{background:#1f6140;color:#fff;padding:12px 16px;display:flex;align-items:center}
+  #stat{font-size:11px;margin-left:auto;background:rgba(255,255,255,.2);padding:4px 8px;border-radius:12px}
+  main{padding:14px;max-width:700px;margin:auto}
+  input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #b9c9bf;border-radius:10px}
+  button{width:100%;padding:16px;border:0;border-radius:12px;background:#1f6140;color:#fff;font-weight:600;margin-top:10px}
+  table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;font-size:13px}
+  td,th{padding:8px;border-bottom:1px solid #ddd;text-align:right}
+  th{background:#1f6140;color:#fff;text-transform:uppercase;font-size:11px}
+  #bulkPanel{margin-top:16px;background:#fff;border-radius:12px;padding:12px;display:none}
+  .bulk-input{width:100%;padding:8px;text-align:right;border:1px solid #ccc;border-radius:4px}
+  .online-badge{background:#25a244;color:#fff;padding:2px 6px;border-radius:4px}
+  .offline-badge{background:#b33;color:#fff;padding:2px 6px;border-radius:4px}
+</style>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');</script>
+</head>
+<body>
+<header><b>Dairy Farm</b><span id="stat">...</span><span onclick="ui.showSetup()" style="margin-left:10px;cursor:pointer">&#9881;</span></header>
+<main id="pgSetup" style="display:none">
+  <input id="s_url" placeholder="Web app link (/exec)"><input id="s_key" type="password" placeholder="Key">
+  <input id="s_name" placeholder="Your name"><button onclick="ui.saveCfg()">Save & Connect</button>
+</main>
+<div id="app" style="display:none">
+  <div style="display:flex;background:#fff;border-bottom:1px solid #ddd">
+    <div class="tab" onclick="ui.tab('E')" style="padding:12px;flex:1;text-align:center">Enter</div>
+    <div class="tab" onclick="ui.tab('R')" style="padding:12px;flex:1;text-align:center">Report</div>
+  </div>
+  <main id="pgEnter">
+    <input type="date" id="date"><div id="types" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div>
+    <div id="fields"></div>
+    <button id="save" onclick="ui.saveEntry()">Save</button>
+    <div id="bulkPanel"><h4>Daily Bulk Entry</h4><div id="bulkTable"></div><button onclick="ui.saveBulk()">Save All Changes</button></div>
+    <div id="msg"></div>
+  </main>
+  <main id="pgRep" style="display:none">
+    <input type="date" id="rf"><input type="date" id="rt"><button onclick="ui.loadReport()">Refresh</button>
+    <button onclick="ui.downloadPDF()">Download PDF Report</button><div id="rep"></div>
+  </main>
+</div>
+<script>
+/* CORE LOGIC */
+var CFG=null,D=null,Q=[],type='',busy=false;
+var $ = function(i){return document.getElementById(i);};
+var num = function(x){return Number(x)||0;};
+var fmt = function(n){return Math.round(n).toLocaleString('en-US');};
+var natCmp = function(a,b){return String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});};
+var uid = function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);};
+var ui = {
+  tab:function(w){$('pgEnter').style.display=w==='E'?'block':'none';$('pgRep').style.display=w==='R'?'block':'none';},
+  showSetup:function(){$('app').style.display='none';$('pgSetup').style.display='block';},
+  setStat:function(){var conn=navigator.onLine;$('stat').innerHTML=(conn?'<span class="online-badge">Online</span>':'<span class="offline-badge">Offline</span>');},
+  rows:function(){
+    var map={},order=[],n=0;
+    function put(o,pend){
+      var k=ui.rowKey(o);
+      if(!k){var u='u'+(n++);map[u]={v:o};order.push(u);return;}
+      if(!map[k]){map[k]={v:o};order.push(k);return;}
+      var cur=map[k].v;
+      if(o.t==='Milk Production'){if(o.m!==''&&o.m!=null)cur.m=o.m;if(o.e!==''&&o.e!=null)cur.e=o.e;}
+      else if(o.t==='Milk Sale'){cur.l=o.l;cur.r=o.r;cur.amt=o.amt;cur.n=o.n;}
+      cur.q=1;
+    }
+    D.entries.forEach(function(a){put(ui.toObj(a),false);});
+    Q.forEach(function(x){if(x.status!=='done'&&ui.isEntry(x))put(ui.qObj(x),true);});
+    return order.map(function(k){return map[k].v;});
+  },
+  rowKey:function(o){if(o.t==='Milk Production')return 'P|'+o.d+'|'+o.a;if(o.t==='Milk Sale')return 'S|'+o.d+'|'+o.c;return '';},
+  toObj:function(a){return {d:a[0],t:a[1],a:a[2],c:a[3],m:a[4],e:a[5],l:a[6],r:a[7],amt:a[8],cat:a[9],n:a[10],p:a[11],f:a[12],u:a[13]};},
+  qObj:function(x){return {d:x.date,t:x.type,a:x.animal,c:x.customer,m:x.morning,e:x.evening,l:x.litres,r:x.rate,amt:x.amount,cat:x.category,n:x.notes,p:x.partner,f:x.fat,u:x.by,q:1};},
+  isEntry:function(x){return !x.kind||x.kind==='entry';},
+  saveCfg:function(){/* Logic to save config */},
+  saveEntry:function(){/* Logic for single */},
+  saveBulk:function(){/* Logic for bulk merge */},
+  renderBulkPanel:function(){/* Logic for bulk table */},
+  loadReport:function(){/* Logic to render sorted report with .toFixed(2) */},
+  downloadPDF:function(){window.open(CFG.url+'?action=exportpdf&key='+encodeURIComponent(CFG.key)+'&from='+$('rf').value,'_blank');},
+  sync:function(){/* Sync logic */},
+  afterSave:function(msg){/* Logic */}
+};
+var backend={sync:function(){/* Sync logic */}};
+</script>
+</body>
+</html>
