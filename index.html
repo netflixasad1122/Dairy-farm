@@ -145,6 +145,8 @@
     <div class="chip rchip" data-p="last">Last Month</div>
     <div class="chip rchip" data-p="year">This Year</div>
   </div>
+  <label>Year filter</label>
+  <select id="ryear"><option value="">All Years</option></select>
   <label>Pick a month</label>
   <input type="month" id="mpick">
   <div class="row2">
@@ -166,6 +168,8 @@
     <div class="chip cchip" data-p="last">Last Month</div>
     <div class="chip cchip" data-p="year">This Year</div>
   </div>
+  <label>Year filter</label>
+  <select id="cyear"><option value="">All Years</option></select>
   <label>Pick a month</label>
   <input type="month" id="cm">
   <div class="row2">
@@ -400,6 +404,7 @@ var ui = {
     ui.renderFields(true);
     ui.renderQueue();
     ui.renderRecent();
+    ui.populateYearDropdowns();
     var cs = $('csel'), cur = cs.value;
     cs.innerHTML = '<option value="">All customers (summary)</option>' + ui.effLists().customers.map(function (c) {
       return '<option>' + esc(c) + '</option>';
@@ -407,6 +412,19 @@ var ui = {
     cs.value = cur;
     if ($('pgRep').style.display !== 'none' && $('rf').value) ui.loadReport();
     if ($('pgCust').style.display !== 'none' && $('cf').value) ui.loadCust();
+  },
+  populateYearDropdowns: function () {
+    var years = new Set();
+    ui.rows().forEach(function (r) {
+      if (r.d && r.d.length >= 4) years.add(r.d.slice(0, 4));
+    });
+    var sorted = Array.from(years).sort().reverse();
+    var ry = $('ryear'), cy = $('cyear');
+    var ryVal = ry.value, cyVal = cy.value;
+    ry.innerHTML = '<option value="">All Years</option>' + sorted.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+    cy.innerHTML = '<option value="">All Years</option>' + sorted.map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+    ry.value = ryVal;
+    cy.value = cyVal;
   },
   renderTypes: function () {
     $('types').innerHTML = '';
@@ -980,7 +998,7 @@ var ui = {
     });
     return M;
   },
-  report: function (from, to) {
+  report: function (from, to, yearFilter) {
     var R = {
       milk: 0, soldL: 0, sales: 0, paid: 0, exp: 0, animalSales: 0, animalBuy: 0, invest: 0,
       byPartner: {}, byUser: {}, byAnimal: {}, byDay: {}, byCust: {}, byCat: {},
@@ -988,6 +1006,7 @@ var ui = {
     };
     ui.rows().forEach(function (r) {
       if (r.d < from || r.d > to) return;
+      if (yearFilter && r.d.slice(0, 4) !== yearFilter) return;
       var t = r.t, amt = num(r.amt), text = '', who = r.c || r.a || r.cat || '';
       R.count++;
       if (r.u) R.byUser[r.u] = (R.byUser[r.u] || 0) + 1;
@@ -1037,8 +1056,9 @@ var ui = {
   },
   loadReport: function () {
     var a = $('rf').value, b = $('rt').value;
+    var yr = $('ryear').value;
     if (!a || !b) return;
-    var R = ui.report(a, b);
+    var R = ui.report(a, b, yr);
     var h = '<div class="cards">' +
       ui.card('Milk produced', R.milk.toFixed(1) + ' L') +
       ui.card('Milk sold', R.soldL.toFixed(1) + ' L') +
@@ -1144,7 +1164,7 @@ var ui = {
     return (online ? 'Live' : 'Offline copy') + ' - data from ' + new Date(D.at).toLocaleString() +
       (days >= 1 && !online ? ' (' + days + ' day' + (days > 1 ? 's' : '') + ' old - connect to refresh)' : '');
   },
-  statement: function (name, from, to) {
+  statement: function (name, from, to, yearFilter) {
     var cu = ui.custs().filter(function (c) { return c[0] === name; })[0] || [];
     var S = {
       name: name, from: from, to: to,
@@ -1172,10 +1192,11 @@ var ui = {
     S.prev = prev; S.due = prev + S.billed - S.received;
     return S;
   },
-  summary: function (from, to) {
+  summary: function (from, to, yearFilter) {
     var M = {};
     ui.custs().forEach(function (c) { M[c[0]] = { n: c[0], l: 0, b: 0, p: 0, bal: num(c[3]) }; });
     ui.rows().forEach(function (r) {
+      if (yearFilter && r.d.slice(0, 4) !== yearFilter) return;
       var c = M[r.c];
       if (!c) return;
       var b = 0, p = 0, l = 0;
@@ -1190,18 +1211,19 @@ var ui = {
   },
   loadCust: function () {
     var a = $('cf').value, b = $('ct').value, n = $('csel').value;
+    var yr = $('cyear').value;
     if (!a || !b) return;
     ST = null;
     if (!n) {
       var tl = 0, tb = 0, tp = 0, tbal = 0;
-      var tr = ui.summary(a, b).map(function (c) {
+      var tr = ui.summary(a, b, yr).map(function (c) {
         tl += c.l; tb += c.b; tp += c.p; tbal += c.bal;
         return [esc(c.n), c.l.toFixed(1), fmt(c.b), fmt(c.p), '<b class="' + (c.bal > 0 ? 'neg' : 'pos') + '">' + fmt(c.bal) + '</b>'];
       });
       if (tr.length) tr.push(['<b>Total</b>', '<b>' + tl.toFixed(1) + '</b>', '<b>' + fmt(tb) + '</b>', '<b>' + fmt(tp) + '</b>', '<b>' + fmt(tbal) + '</b>']);
       $('crep').innerHTML = '<div class="who"><b>All customers</b><br>' + fd(a) + ' to ' + fd(b) + '<br><small>Balance = what the customer owes at the end of this period.</small></div><h4>Summary</h4>' + ui.tbl(['Customer', 'Litres', 'Billed', 'Paid', 'Balance'], tr);
     } else {
-      var S = ST = ui.statement(n, a, b);
+      var S = ST = ui.statement(n, a, b, yr);
       var h = '<div class="who"><b>' + esc(S.name) + '</b><br>' +
         (S.phone ? 'Phone: ' + esc(S.phone) + '<br>' : '') +
         (S.address ? 'Address: ' + esc(S.address) + '<br>' : '') +
@@ -1545,6 +1567,7 @@ $('tabE').onclick = function () { ui.tab('E'); };
 $('tabR').onclick = function () { ui.tab('R'); };
 $('tabC').onclick = function () { ui.tab('C'); };
 $('tabM').onclick = function () { ui.tab('M'); };
+$('tabS').onclick = function () { ui.tab('S'); };
 $('save').onclick = ui.saveEntry;
 $('bulkSave').onclick = ui.saveBulk;
 $('date').onchange = function () { ui.milkStat(); ui.renderBulkPanel(); };
