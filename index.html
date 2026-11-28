@@ -94,14 +94,10 @@
 
 <main id="pgSetup" style="display:none">
   <div class="setup-card">
-    <h3>Connect to your Google Sheet</h3>
-    <label>Web app link (ends with /exec)</label>
-    <input id="s_url" type="url" placeholder="https://script.google.com/macros/s/.../exec">
-    <label>Secret key</label>
-    <div class="key-row">
-      <input id="s_key" type="text" autocomplete="off">
-      <button class="save" id="s_show" style="padding:10px 16px">&#128065;</button>
-    </div>
+    <h3>Connect to Google Sheets</h3>
+    <p style="font-size:12px;color:#678">Add one or more sheets (each with its own deployed web app URL and API key).</p>
+    <div id="sheetConfigs"></div>
+    <button class="save" id="addSheet" style="margin-top:8px">+ Add Another Sheet</button>
     <label>Your name (saved with every entry you make)</label>
     <input id="s_name" type="text" autocomplete="off" placeholder="e.g. Sajjad">
     <button class="save" id="s_go">Save and connect</button>
@@ -115,6 +111,7 @@
   <div class="tab" id="tabR">Report</div>
   <div class="tab" id="tabC">Customers</div>
   <div class="tab" id="tabM">Medicine</div>
+  <div class="tab" id="tabS">Sheets</div>
 </div>
 
 <main id="pgEnter">
@@ -197,13 +194,23 @@
   <button class="refresh" style="margin-top:8px" onclick="ui.loadMed()">Refresh</button>
   <div id="mrep"></div>
 </main>
+
+<main id="pgSheets" style="display:none">
+  <div class="setup-card">
+    <h3>All Sheet Data</h3>
+    <p>Complete data from each sheet in your Google Sheet (synced from server):</p>
+    <div id="sheetsRep"></div>
+    <button class="save" style="margin-top:12px" onclick="ui.loadSheets()">Refresh All Sheets</button>
+  </div>
+</main>
 </div>
 
 <script>
 /* ==================== STATE ==================== */
 var CFG = null, D = null, Q = [], type = '', ST = null, busy = false, lastErr = '', online = false;
+// CFG is now an array: [{url, key, name, active: true}, ...]
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var EMPTY = { lists: { animals: [], customers: [], expCats: [], invCats: [], partners: [], rates: {} }, entries: [], customers: [], at: 0 };
+var EMPTY = { lists: { animals: [], customers: [], expCats: [], invCats: [], partners: [], rates: {} }, entries: [], customers: [], at: 0, sheets: {} };
 
 var F = {
   'Milk Production': [['animal','Animal','animals'],['morning','Morning (L)','num'],['evening','Evening (L)','num'],['fat','Fat % (optional)','num'],['notes','Notes','txt']],
@@ -233,7 +240,7 @@ var NEED = {
 
 var KINDS = ['Cow', 'Buffalo', 'Heifer', 'Calf', 'Bull'];
 var SPLIT = { 'Expense': 1, 'Animal Purchase': 1, 'Investment': 1 };
-var SIMPLE = { 'New Customer': 1, 'New Animal': 1 };
+var SIMPLE = { 'New Customer': 1, 'New Animal': 1, 'Medicine': 1 };
 
 var $ = function (i) { return document.getElementById(i); };
 function ymd(d) {
@@ -372,10 +379,9 @@ var ui = {
   showSetup: function () {
     $('app').style.display = 'none';
     $('pgSetup').style.display = 'block';
-    if (CFG) {
-      $('s_url').value = CFG.url;
-      $('s_key').value = CFG.key;
-      $('s_name').value = CFG.name || '';
+    if (CFG && CFG.length) {
+      ui.renderSheetConfigs();
+      $('s_name').value = '';
     }
   },
   setStat: function () {
@@ -637,6 +643,7 @@ var ui = {
             }
             Q[existingIdx] = entryObj;
           } else {
+            entryObj.sourceUrl = (CFG.find(function (c) { return c.active; }) || CFG[0]).url;
             Q.push(entryObj);
           }
           count++;
@@ -649,7 +656,8 @@ var ui = {
         var entryObj = {
           id: uid(), date: date, type: 'Milk Sale', animal: '', customer: name,
           morning: '', evening: '', litres: l, rate: rate, amount: '', category: '', notes: '',
-          partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+          partner: '', fat: '', by: CFG[0].name, force: false, status: 'pending',
+          sourceUrl: (CFG.find(function (c) { return c.active; }) || CFG[0]).url
         };
         // Force update if a synced entry already exists for this customer+date
         var synced = D.entries.some(function (r) {
@@ -673,9 +681,11 @@ var ui = {
     if (!type) { show('Choose a type first.', 'err'); return; }
     if (SIMPLE[type]) return ui.saveSimple();
     var L = ui.effLists();
+    var firstCfg = (CFG.find(function (c) { return c.active; }) || CFG[0]);
     var base = {
       date: $('date').value, type: type, animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: '',
-      category: '', notes: '', partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+      category: '', notes: '', partner: '', fat: '', by: firstCfg.name, force: false, status: 'pending',
+      sourceUrl: firstCfg.url
     };
     F[type].forEach(function (f) { if (f[0] !== 'split') base[f[0]] = $('f_' + f[0]).value; });
     if (!base.date) { show('Pick a date.', 'err'); return; }
@@ -821,10 +831,12 @@ var ui = {
     $('pgRep').style.display = w === 'R' ? 'block' : 'none';
     $('pgCust').style.display = w === 'C' ? 'block' : 'none';
     $('pgMed').style.display = w === 'M' ? 'block' : 'none';
+    $('pgSheets').style.display = w === 'S' ? 'block' : 'none';
     $('tabE').className = 'tab' + (w === 'E' ? ' on' : '');
     $('tabR').className = 'tab' + (w === 'R' ? ' on' : '');
     $('tabC').className = 'tab' + (w === 'C' ? ' on' : '');
     $('tabM').className = 'tab' + (w === 'M' ? ' on' : '');
+    $('tabS').className = 'tab' + (w === 'S' ? ' on' : '');
     if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
     if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
     if (w === 'M') { if (!$('mf').value) ui.mpreset('month'); else ui.loadMed(); }
@@ -848,23 +860,24 @@ var ui = {
   saveSimple: function () {
     var v = function (id) { return $('f_' + id).value.trim(); };
     var L = ui.effLists();
+    var firstCfg = (CFG.find(function (c) { return c.active; }) || CFG[0]);
     if (type === 'New Customer') {
       var n = v('cname');
       if (!n) { show('Enter the customer name.', 'err'); return; }
       if (L.customers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists.', 'err'); return; }
-      Q.push({ id: uid(), kind: 'customer', name: n, phone: v('cphone'), address: v('caddr'), opening: v('copen'), rate: v('crate'), status: 'pending' });
+      Q.push({ id: uid(), kind: 'customer', name: n, phone: v('cphone'), address: v('caddr'), opening: v('copen'), rate: v('crate'), status: 'pending', sourceUrl: firstCfg.url });
       ui.afterSave('Customer "' + n + '" added.');
     } else if (type === 'Medicine') {
       var mname = v('medicine');
       if (!mname) { show('Enter the medicine name.', 'err'); return; }
       if (L.medicines.some(function (m) { return m.toLowerCase() === mname.toLowerCase(); })) { show('This medicine already exists.', 'err'); return; }
-      Q.push({ id: uid(), kind: 'medicine', name: mname, notes: v('notes'), status: 'pending' });
+      Q.push({ id: uid(), kind: 'medicine', name: mname, notes: v('notes'), status: 'pending', sourceUrl: firstCfg.url });
       ui.afterSave('Medicine "' + mname + '" added.');
     } else {
       var t = v('atag');
       if (!t) { show('Enter the animal tag.', 'err'); return; }
       if (L.animals.some(function (a) { return a.toLowerCase() === t.toLowerCase(); })) { show('This animal already exists.', 'err'); return; }
-      Q.push({ id: uid(), kind: 'animal', tag: t, akind: $('f_akind').value, status: 'pending' });
+      Q.push({ id: uid(), kind: 'animal', tag: t, akind: $('f_akind').value, status: 'pending', sourceUrl: firstCfg.url });
       ui.afterSave('Animal "' + t + '" added.');
     }
   },
@@ -898,9 +911,10 @@ var ui = {
       return ui.saveSingleEntry();
     }
     var L = ui.effLists();
+    var firstCfg = (CFG.find(function (c) { return c.active; }) || CFG[0]);
     var base = {
       date: $('date').value, type: type, animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: '',
-      category: '', notes: '', partner: '', fat: '', by: CFG.name, force: false, status: 'pending'
+      category: '', notes: '', partner: '', fat: '', by: firstCfg.name, force: false, status: 'pending', sourceUrl: firstCfg.url
     };
     F[type].forEach(function (f) { if (f[0] !== 'split') base[f[0]] = $('f_' + f[0]).value; });
     if (!base.date) { show('Pick a date.', 'err'); return; }
@@ -948,7 +962,8 @@ var ui = {
       list.forEach(function (x) { sum += num(x.amount); });
       msg = 'Saved Rs ' + fmt(sum) + '.';
       if (type === 'Animal Purchase' && e.animal && L.animals.indexOf(e.animal) < 0) {
-        Q.push({ id: uid(), kind: 'animal', tag: e.animal, akind: '', status: 'pending' });
+        var firstCfg = (CFG.find(function (c) { return c.active; }) || CFG[0]);
+        Q.push({ id: uid(), kind: 'animal', tag: e.animal, akind: '', status: 'pending', sourceUrl: firstCfg.url });
         msg += ' Animal added.';
       }
     }
@@ -1273,36 +1288,127 @@ var ui = {
     }).catch(function (e) { show('Export failed: ' + e.message, 'err'); });
   },
   saveCfg: function () {
-    var url = $('s_url').value.trim();
-    var key = $('s_key').value.trim();
     var name = $('s_name').value.trim();
-    if (!url || !key || !name) { $('s_msg').textContent = 'Enter the link, key and your name.'; return; }
-    if (url.indexOf('/exec') < 0) { $('s_msg').textContent = 'The link must end with /exec'; return; }
-    CFG = { url: url, key: key, name: name };
-    $('s_msg').textContent = 'Connecting...';
-    kvSet('cfg', CFG).then(function () {
-      return backend.api(CFG.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ key: CFG.key, action: 'sync' })
-      });
-    }).then(function (d) {
-      if (!d || !d.ok) {
-        $('s_msg').textContent = 'Could not connect: ' + ((d && d.error) || 'unknown') +
-          '. Check the key and that the web app access is set to "Anyone".';
-        return;
+    if (!name) { $('s_msg').textContent = 'Enter your name.'; return; }
+    var configs = [];
+    var valid = true;
+    document.querySelectorAll('.sheet-config').forEach(function (sc) {
+      var url = sc.querySelector('.s_url').value.trim();
+      var key = sc.querySelector('.s_key').value.trim();
+      if (url || key) {
+        if (!url || !key) { valid = false; }
+        if (url && url.indexOf('/exec') < 0) { valid = false; }
+        if (valid) configs.push({ url: url, key: key, active: true });
       }
-      ui.applySync(d).then(function () { ui.openApp(); });
+    });
+    if (!valid || configs.length === 0) { $('s_msg').textContent = 'Each sheet needs a valid /exec URL and key.'; return; }
+    CFG = configs;
+    $('s_msg').textContent = 'Connecting to ' + configs.length + ' sheet' + (configs.length > 1 ? 's' : '') + '...';
+    kvSet('cfg', CFG).then(function () {
+      return ui.syncAll();
+    }).then(function () {
+      ui.applySync({ lists: D.lists, entries: D.entries, customers: D.customers, sheets: D.sheets, at: Date.now() });
+      ui.openApp();
     }).catch(function (e) {
-      $('s_msg').textContent = 'Could not connect: ' + (e.message || e) +
-        '  —  Make sure Deploy > Manage deployments uses "Execute as: Me" and "Who has access: Anyone".';
+      $('s_msg').textContent = 'Could not connect: ' + (e.message || e);
     });
   },
+  renderSheetConfigs: function () {
+    var container = $('sheetConfigs');
+    container.innerHTML = '';
+    (CFG || []).forEach(function (cfg, idx) {
+      var div = document.createElement('div');
+      div.className = 'sheet-config';
+      div.style.marginBottom = '12px';
+      div.style.padding = '12px';
+      div.style.border = '1px solid #dbe6df';
+      div.style.borderRadius = '8px';
+      div.innerHTML = '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">' +
+        '<span style="font-weight:600">Sheet ' + (idx + 1) + '</span>' +
+        (CFG.length > 1 ? '<button class="sm" onclick="ui.removeSheet(' + idx + ')">Remove</button>' : '') + '</div>' +
+        '<label>Web app URL (/exec)</label><input class="s_url" type="url" value="' + esc(cfg.url) + '" placeholder="https://script.google.com/macros/s/.../exec">' +
+        '<label>Secret key</label><input class="s_key" type="text" value="' + esc(cfg.key) + '" autocomplete="off">';
+      container.appendChild(div);
+    });
+    if (!CFG || CFG.length === 0) {
+      container.innerHTML = '<div class="sheet-config">' +
+        '<label>Web app URL (/exec)</label><input class="s_url" type="url" placeholder="https://script.google.com/macros/s/.../exec">' +
+        '<label>Secret key</label><input class="s_key" type="text" autocomplete="off" placeholder="API_KEY from script properties">' +
+        '</div>';
+    }
+  },
+  removeSheet: function (idx) {
+    CFG.splice(idx, 1);
+    ui.renderSheetConfigs();
+  },
   applySync: function (d) {
-    D = { lists: d.lists, entries: d.entries, customers: d.customers, at: Date.now() };
+    D = { lists: d.lists, entries: d.entries, customers: d.customers, at: Date.now(), sheets: d.sheets || {} };
     return kvSet('data', D);
   },
-  sync: function () { backend.sync(); }
+  sync: function () { backend.sync(); },
+  syncAll: function () {
+    if (busy) return Promise.resolve();
+    busy = true;
+    ui.setStat();
+    return new Promise(function (resolve, reject) {
+      (async function () {
+        var mergedEntries = [];
+        var mergedCustomers = [];
+        var mergedLists = { animals: [], customers: [], expCats: [], invCats: [], partners: [], rates: {}, medicines: [], animalKinds: {} };
+        var errors = [];
+        for (var i = 0; i < CFG.length; i++) {
+          var cfg = CFG[i];
+          try {
+            var d = await backend.api(cfg.url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ key: cfg.key, action: 'sync' })
+            });
+            if (!d.ok) { errors.push('Sheet ' + (i + 1) + ': ' + (d.error || 'sync failed')); continue; }
+            // Merge lists
+            var L = d.lists;
+            ['animals', 'customers', 'expCats', 'invCats', 'partners', 'medicines'].forEach(function (k) {
+              if (L[k]) {
+                L[k].forEach(function (v) {
+                  if (mergedLists[k].indexOf(v) < 0) mergedLists[k].push(v);
+                });
+              }
+            });
+            if (L.rates) Object.assign(mergedLists.rates, L.rates);
+            if (L.animalKinds) Object.assign(mergedLists.animalKinds, L.animalKinds);
+            // Merge entries with source tag
+            (d.entries || []).forEach(function (e) {
+              var entry = e.slice();
+              entry.push(cfg.url); // source URL at index 13
+              mergedEntries.push(entry);
+            });
+            // Merge customers
+            (d.customers || []).forEach(function (c) {
+              var found = mergedCustomers.find(function (mc) { return mc[0] === c[0]; });
+              if (found) {
+                // Keep max opening balance
+                found[3] = Math.max(found[3] || 0, c[3] || 0);
+              } else {
+                mergedCustomers.push(c.slice());
+              }
+            });
+          } catch (e) {
+            errors.push('Sheet ' + (i + 1) + ': ' + e.message);
+          }
+        }
+        if (errors.length && mergedEntries.length === 0) {
+          reject(new Error(errors.join('; ')));
+          return;
+        }
+        // Sort merged lists naturally
+        ['animals', 'customers', 'expCats', 'invCats', 'partners', 'medicines'].forEach(function (k) {
+          mergedLists[k].sort(natSort);
+        });
+        D = { lists: mergedLists, entries: mergedEntries, customers: mergedCustomers, at: Date.now() };
+        resolve();
+      })().catch(reject);
+    })
+  }
 };
 
 /* ==================== BACKEND ==================== */
@@ -1343,19 +1449,23 @@ var backend = {
       });
   },
   sync: function () {
-    if (busy || !CFG || !D) return;
+    if (busy || !CFG || !CFG.length || !D) return;
     busy = true;
     ui.setStat();
     (async function () {
+      // Push pending entries to their source sheets
       for (var i = 0; i < Q.length; i++) {
         var it = Q[i];
         if (it.status !== 'pending') continue;
         var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : 'save';
+        // Determine target URL: entry's sourceUrl, or first active config
+        var targetUrl = it.sourceUrl || (CFG.find(function (c) { return c.active; }) || CFG[0]).url;
+        var targetCfg = CFG.find(function (c) { return c.url === targetUrl; }) || CFG[0];
         try {
-          var res = await backend.api(CFG.url, {
+          var res = await backend.api(targetUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ key: CFG.key, action: act, entry: it })
+            body: JSON.stringify({ key: targetCfg.key, action: act, entry: it })
           });
           if (res.ok) { it.status = 'done'; }
           else if (res.error === 'bad key' || res.error === 'unauthorized') { throw new Error('Wrong secret key. Tap ⚙ to fix.'); }
@@ -1367,13 +1477,8 @@ var backend = {
       }
       Q = Q.filter(function (x) { return x.status !== 'done'; });
       await kvSet('queue', Q);
-      var d = await backend.api(CFG.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ key: CFG.key, action: 'sync' })
-      });
-      if (!d.ok) throw new Error(d.error === 'bad key' ? 'Wrong secret key' : (d.error || 'sync failed'));
-      await ui.applySync(d);
+      // Full sync from all sheets (merges data)
+      await ui.syncAll();
       online = true;
       lastErr = '';
     })().catch(function (e) {
@@ -1399,7 +1504,7 @@ initStore().then(function (mode) {
   CFG = v[0] || null;
   D = v[1] || EMPTY;
   Q = v[2] || [];
-  if (!CFG || !CFG.name) { ui.showSetup(); return; }
+  if (!CFG || !CFG.length || !CFG[0].url) { ui.showSetup(); return; }
   ui.openApp();
   backend.sync();
 }).catch(function (e) {
@@ -1428,6 +1533,13 @@ $('s_go').onclick = ui.saveCfg;
 $('s_show').onclick = function () {
   var inp = $('s_key');
   inp.type = inp.type === 'password' ? 'text' : 'password';
+};
+$('addSheet').onclick = function () {
+  var container = $('sheetConfigs');
+  // Add empty config to CFG
+  if (!CFG) CFG = [];
+  CFG.push({ url: '', key: '', active: true });
+  ui.renderSheetConfigs();
 };
 $('tabE').onclick = function () { ui.tab('E'); };
 $('tabR').onclick = function () { ui.tab('R'); };
