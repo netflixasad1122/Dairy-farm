@@ -424,6 +424,7 @@ var ui = {
       expCats: D.lists.expCats,
       invCats: D.lists.invCats,
       medicines: (D.lists.medicines || []).map(function (m) { return m[0]; }).sort(natSort),
+      animalKinds: D.lists.animalKinds || {},
       partners: D.lists.partners,
       rates: Object.assign({}, D.lists.rates),
       kinds: KINDS
@@ -853,6 +854,12 @@ var ui = {
       if (L.customers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists.', 'err'); return; }
       Q.push({ id: uid(), kind: 'customer', name: n, phone: v('cphone'), address: v('caddr'), opening: v('copen'), rate: v('crate'), status: 'pending' });
       ui.afterSave('Customer "' + n + '" added.');
+    } else if (type === 'Medicine') {
+      var mname = v('medicine');
+      if (!mname) { show('Enter the medicine name.', 'err'); return; }
+      if (L.medicines.some(function (m) { return m.toLowerCase() === mname.toLowerCase(); })) { show('This medicine already exists.', 'err'); return; }
+      Q.push({ id: uid(), kind: 'medicine', name: mname, notes: v('notes'), status: 'pending' });
+      ui.afterSave('Medicine "' + mname + '" added.');
     } else {
       var t = v('atag');
       if (!t) { show('Enter the animal tag.', 'err'); return; }
@@ -880,9 +887,8 @@ var ui = {
       ui.fieldIds().forEach(function (id) { var el = $('f_' + id); if (el) el.value = ''; });
     }
     ui.renderAll();
-    // Debounced sync - don't sync immediately on every save when online
-    if (ui.syncTimer) clearTimeout(ui.syncTimer);
-    ui.syncTimer = setTimeout(function () { backend.sync(); }, 1500);
+    // Sync in background - UI already shows accurate local values immediately
+    backend.sync();
   },
   saveEntry: function () {
     if (!type) { show('Choose a type first.', 'err'); return; }
@@ -1031,15 +1037,41 @@ var ui = {
       ui.card('Pending from customers', 'Rs ' + fmt(R.pending), R.pending > 0 ? 'neg' : 'pos') +
       '</div>';
 
-    var an = Object.keys(R.byAnimal).sort(natSort);
-    var tm = 0, te = 0;
-    var arows = an.map(function (k) {
-      var v = R.byAnimal[k];
-      tm += v.m; te += v.e;
-      return [esc(k), v.m.toFixed(2), v.e.toFixed(2), (v.m + v.e).toFixed(2)];
+    // Group animals by kind for Milk Per Animal report
+    var animalKinds = D.lists.animalKinds || {};
+    var byKind = {};
+    Object.keys(R.byAnimal).forEach(function (k) {
+      var kind = (animalKinds[k] || '').toLowerCase();
+      var key = kind ? kind : 'Other';
+      if (!byKind[key]) byKind[key] = [];
+      byKind[key].push(k);
     });
-    if (arows.length) arows.push(['<b>Total</b>', '<b>' + tm.toFixed(2) + '</b>', '<b>' + te.toFixed(2) + '</b>', '<b>' + (tm + te).toFixed(2) + '</b>']);
-    h += '<h4>Milk per animal</h4>' + ui.tbl(['Animal', 'Morning', 'Evening', 'Total'], arows);
+    var kindOrder = ['cow', 'buffalo', 'goat', 'heifer', 'calf', 'bull', 'other'];
+    var kinds = Object.keys(byKind).sort(function (a, b) {
+      var ia = kindOrder.indexOf(a), ib = kindOrder.indexOf(b);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1; if (ib >= 0) return 1;
+      return natSort(a, b);
+    });
+    var allTM = 0, allTE = 0;
+    var kindHtml = '';
+    kinds.forEach(function (kindName) {
+      var items = byKind[kindName].sort(natSort);
+      var km = 0, ke = 0, rows = [];
+      items.forEach(function (k) {
+        var v = R.byAnimal[k];
+        km += v.m; ke += v.e;
+        rows.push([esc(k), v.m.toFixed(2), v.e.toFixed(2), (v.m + v.e).toFixed(2)]);
+      });
+      rows.push(['<b>' + kindName.toUpperCase() + ' Total</b>', '<b>' + km.toFixed(2) + '</b>', '<b>' + ke.toFixed(2) + '</b>', '<b>' + (km + ke).toFixed(2) + '</b>']);
+      allTM += km; allTE += ke;
+      kindHtml += '<h4>' + kindName.charAt(0).toUpperCase() + kindName.slice(1) + 's (' + items.length + ' animal' + (items.length > 1 ? 's' : '') + ')</h4>' +
+        ui.tbl(['Animal Tag', 'Morning (L)', 'Evening (L)', 'Total (L)'], rows);
+    });
+    kindHtml += '<h4><b>GRAND TOTAL - All Animals</b></h4>' +
+      ui.tbl(['', '<b>Total Morning</b>', '<b>Total Evening</b>', '<b>Grand Total</b>'],
+        [['', '<b>' + allTM.toFixed(2) + ' L</b>', '<b>' + allTE.toFixed(2) + ' L</b>', '<b>' + (allTM + allTE).toFixed(2) + ' L</b>']]);
+    h += '<h4>Milk Per Animal (by Type)</h4>' + kindHtml;
 
     var dk = Object.keys(R.byDay).sort().reverse();
     h += '<h4>Milk by day</h4>' + ui.tbl(['Date', 'Morning', 'Evening', 'Total'],
@@ -1318,7 +1350,7 @@ var backend = {
       for (var i = 0; i < Q.length; i++) {
         var it = Q[i];
         if (it.status !== 'pending') continue;
-        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : 'save';
+        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : 'save';
         try {
           var res = await backend.api(CFG.url, {
             method: 'POST',
