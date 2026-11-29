@@ -1191,6 +1191,7 @@ var ui = {
     };
     var prev = S.opening, tmp = [];
     ui.rows().forEach(function (r, i) {
+      if (yearFilter && r.d.slice(0, 4) !== yearFilter) return;
       if (r.c !== name) return;
       var b = 0, p = 0, l = 0, desc = '';
       if (r.t === 'Milk Sale') { l = num(r.l); b = ui.bill(r); desc = l + ' L @ ' + r.r; }
