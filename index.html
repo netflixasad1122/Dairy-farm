@@ -396,6 +396,8 @@ var ui = {
     ui.renderSheetConfigs();
     var first = CFG.find(function(c) { return c.name; }) || CFG[0];
     $('s_name').value = (first && first.name) || '';
+    // Update display
+    ui.renderAll();
   },
   setStat: function () {
     var w = ui.waiting();
@@ -498,15 +500,15 @@ var ui = {
       });
     }
     var h = '';
+    // Default UI state for all types
+    $('bulkPanel').style.display = 'none';
+    $('bill').style.display = 'block';
+    $('mstat').style.display = 'block';
+    $('save').style.display = 'block';
+
     if (type === 'Milk Production' || type === 'Milk Sale') {
       if (!ui._bulkMode) {
-        // Single entry mode
-        $('fields').innerHTML = '';
-        $('bulkPanel').style.display = 'none';
-        $('bill').style.display = 'block';
-        $('mstat').style.display = 'block';
-        $('save').style.display = 'block';
-        // Render single form fields below after the conditional block
+        // Single entry mode - keep default UI
       } else {
         // Bulk mode
         $('fields').innerHTML = '';
@@ -516,11 +518,6 @@ var ui = {
         $('save').style.display = 'none';
         return;
       }
-    } else {
-      $('bulkPanel').style.display = 'none';
-      $('bill').style.display = 'block';
-      $('mstat').style.display = 'block';
-      $('save').style.display = 'block';
     }
 
     (F[type] || []).forEach(function (f) {
@@ -868,7 +865,7 @@ var ui = {
       if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
       if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
       if (w === 'M') { if (!$('mf').value) ui.mpreset('month'); else ui.loadMed(); }
-      if (w === 'S') ui.loadSheets();
+      if (w === 'S') { ui.loadSheets(); }
     } catch (e) {
       show('Tab error: ' + (e.message || e), 'err');
     }
@@ -946,7 +943,7 @@ var ui = {
     var firstCfg = (CFG.find(function (c) { return c.active; }) || CFG[0]);
     var base = {
       date: $('date').value, type: type, animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: '',
-      category: '', notes: '', partner: '', fat: '', by: firstCfg.name, force: false, status: 'pending', sourceUrl: firstCfg.url
+      category: '', notes: '', partner: '', fat: '', by: (firstCfg && firstCfg.name) || 'User', force: false, status: 'pending', sourceUrl: (firstCfg && firstCfg.url) || ''
     };
     F[type].forEach(function (f) { if (f[0] !== 'split') base[f[0]] = $('f_' + f[0]).value; });
     if (!base.date) { show('Pick a date.', 'err'); return; }
@@ -1586,7 +1583,9 @@ initStore().then(function (mode) {
   }
   D = v[1] || EMPTY;
   Q = v[2] || [];
-  if (!CFG || !Array.isArray(CFG) || CFG.length === 0 || !CFG[0] || !CFG[0].url) { ui.showSetup(); return; }
+  // Check if we have a valid configuration with at least one URL
+  var hasValidConfig = CFG && Array.isArray(CFG) && CFG.length > 0 && CFG.some(function(c) { return c && c.url; });
+  if (!hasValidConfig) { ui.showSetup(); return; }
   ui.openApp();
   backend.sync();
 }).catch(function (e) {
