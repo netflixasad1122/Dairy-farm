@@ -854,20 +854,24 @@ var ui = {
     $('recent').innerHTML = r.join('') || 'No entries yet';
   },
   tab: function (w) {
-    $('pgEnter').style.display = w === 'E' ? 'block' : 'none';
-    $('pgRep').style.display = w === 'R' ? 'block' : 'none';
-    $('pgCust').style.display = w === 'C' ? 'block' : 'none';
-    $('pgMed').style.display = w === 'M' ? 'block' : 'none';
-    $('pgSheets').style.display = w === 'S' ? 'block' : 'none';
-    $('tabE').className = 'tab' + (w === 'E' ? ' on' : '');
-    $('tabR').className = 'tab' + (w === 'R' ? ' on' : '');
-    $('tabC').className = 'tab' + (w === 'C' ? ' on' : '');
-    $('tabM').className = 'tab' + (w === 'M' ? ' on' : '');
-    $('tabS').className = 'tab' + (w === 'S' ? ' on' : '');
-    if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
-    if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
-    if (w === 'M') { if (!$('mf').value) ui.mpreset('month'); else ui.loadMed(); }
-    if (w === 'S') ui.loadSheets();
+    try {
+      $('pgEnter').style.display = w === 'E' ? 'block' : 'none';
+      $('pgRep').style.display = w === 'R' ? 'block' : 'none';
+      $('pgCust').style.display = w === 'C' ? 'block' : 'none';
+      $('pgMed').style.display = w === 'M' ? 'block' : 'none';
+      $('pgSheets').style.display = w === 'S' ? 'block' : 'none';
+      $('tabE').className = 'tab' + (w === 'E' ? ' on' : '');
+      $('tabR').className = 'tab' + (w === 'R' ? ' on' : '');
+      $('tabC').className = 'tab' + (w === 'C' ? ' on' : '');
+      $('tabM').className = 'tab' + (w === 'M' ? ' on' : '');
+      $('tabS').className = 'tab' + (w === 'S' ? ' on' : '');
+      if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
+      if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
+      if (w === 'M') { if (!$('mf').value) ui.mpreset('month'); else ui.loadMed(); }
+      if (w === 'S') ui.loadSheets();
+    } catch (e) {
+      show('Tab error: ' + (e.message || e), 'err');
+    }
   },
   presetRange: function (k) {
     var n = new Date(), y = n.getFullYear(), m = n.getMonth(), a, b;
@@ -1065,10 +1069,11 @@ var ui = {
     });
   },
   loadReport: function () {
-    var a = $('rf').value, b = $('rt').value;
-    var yr = $('ryear').value;
-    if (!a || !b) return;
-    var R = ui.report(a, b, yr);
+    try {
+      var a = $('rf').value, b = $('rt').value;
+      var yr = $('ryear').value;
+      if (!a || !b) return;
+      var R = ui.report(a, b, yr);
     var h = '<div class="cards">' +
       ui.card('Milk produced', R.milk.toFixed(1) + ' L') +
       ui.card('Milk sold', R.soldL.toFixed(1) + ' L') +
@@ -1157,6 +1162,9 @@ var ui = {
 
     $('rep').innerHTML = h;
     $('stamp').textContent = ui.ageText();
+    } catch (e) {
+      show('Report error: ' + (e.message || e), 'err');
+    }
   },
   card: function (label, val, cls) {
     return '<div class="card"><small>' + label + '</small><b class="' + (cls || '') + '">' + val + '</b></div>';
@@ -1220,10 +1228,11 @@ var ui = {
     return Object.keys(M).map(function (k) { return M[k]; }).sort(function (a, b) { return b.bal - a.bal; });
   },
   loadCust: function () {
-    var a = $('cf').value, b = $('ct').value, n = $('csel').value;
-    var yr = $('cyear').value;
-    if (!a || !b) return;
-    ST = null;
+    try {
+      var a = $('cf').value, b = $('ct').value, n = $('csel').value;
+      var yr = $('cyear').value;
+      if (!a || !b) return;
+      ST = null;
     if (!n) {
       var tl = 0, tb = 0, tp = 0, tbal = 0;
       var tr = ui.summary(a, b, yr).map(function (c) {
@@ -1254,10 +1263,14 @@ var ui = {
       $('crep').innerHTML = h;
     }
     $('cstamp').textContent = ui.ageText();
+    } catch (e) {
+      show('Customers error: ' + (e.message || e), 'err');
+    }
   },
   loadMed: function () {
-    var a = $('mf').value, b = $('mt').value;
-    if (!a || !b) return;
+    try {
+      var a = $('mf').value, b = $('mt').value;
+      if (!a || !b) return;
     var meds = (D.lists.medicines || []).map(function (m) { return [m[0], m[1]]; });
     Q.forEach(function (x) {
       if (x.status !== 'done' && x.kind === 'medicine' && !meds.some(function (m) { return m[0] === x.name; }))
@@ -1269,23 +1282,30 @@ var ui = {
       meds.map(function (m) { return [esc(m[0]), esc(m[1])]; }));
     $('mrep').innerHTML = h;
     $('mstamp').textContent = ui.ageText();
+    } catch (e) {
+      show('Medicine error: ' + (e.message || e), 'err');
+    }
   },
   loadSheets: function () {
-    var sheets = D.sheets || {};
-    var h = '';
-    Object.keys(sheets).forEach(function (name) {
-      var rows = sheets[name] || [];
-      var headerRows = [];
-      var dataRows = [];
-      rows.forEach(function (r, i) {
-        if (i < 1) headerRows.push(r);
-        else dataRows.push(r);
+    try {
+      var sheets = D.sheets || {};
+      var h = '';
+      Object.keys(sheets).forEach(function (name) {
+        var rows = sheets[name] || [];
+        var headerRows = [];
+        var dataRows = [];
+        rows.forEach(function (r, i) {
+          if (i < 1) headerRows.push(r);
+          else dataRows.push(r);
+        });
+        h += '<div style="margin-bottom:16px;"><b>' + esc(name) + '</b><br>Rows: ' + dataRows.length + '</div>';
+        h += ui.tbl(headerRows.map(function (c) { return esc(String(c)); }), dataRows);
       });
-      h += '<div style="margin-bottom:16px;"><b>' + esc(name) + '</b><br>Rows: ' + dataRows.length + '</div>';
-      h += ui.tbl(headerRows.map(function (c) { return esc(String(c)); }), dataRows);
-    });
-    if (!h) h = '<div class="rec">No sheet data yet. Connect and sync first.</div>';
-    $('sheetsRep').innerHTML = h;
+      if (!h) h = '<div class="rec">No sheet data yet. Connect and sync first.</div>';
+      $('sheetsRep').innerHTML = h;
+    } catch (e) {
+      show('Sheets error: ' + (e.message || e), 'err');
+    }
   },
   waSend: function () {
     var S = ST;
