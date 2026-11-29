@@ -867,6 +867,7 @@ var ui = {
     if (w === 'R') { if (!$('rf').value) ui.rpreset('month'); else ui.loadReport(); }
     if (w === 'C') { if (!$('cf').value) ui.cpreset('month'); else ui.loadCust(); }
     if (w === 'M') { if (!$('mf').value) ui.mpreset('month'); else ui.loadMed(); }
+    if (w === 'S') ui.loadSheets();
   },
   presetRange: function (k) {
     var n = new Date(), y = n.getFullYear(), m = n.getMonth(), a, b;
@@ -1268,6 +1269,23 @@ var ui = {
       meds.map(function (m) { return [esc(m[0]), esc(m[1])]; }));
     $('mrep').innerHTML = h;
     $('mstamp').textContent = ui.ageText();
+  },
+  loadSheets: function () {
+    var sheets = D.sheets || {};
+    var h = '';
+    Object.keys(sheets).forEach(function (name) {
+      var rows = sheets[name] || [];
+      var headerRows = [];
+      var dataRows = [];
+      rows.forEach(function (r, i) {
+        if (i < 1) headerRows.push(r);
+        else dataRows.push(r);
+      });
+      h += '<div style="margin-bottom:16px;"><b>' + esc(name) + '</b><br>Rows: ' + dataRows.length + '</div>';
+      h += ui.tbl(headerRows.map(function (c) { return esc(String(c)); }), dataRows);
+    });
+    if (!h) h = '<div class="rec">No sheet data yet. Connect and sync first.</div>';
+    $('sheetsRep').innerHTML = h;
   },
   waSend: function () {
     var S = ST;
