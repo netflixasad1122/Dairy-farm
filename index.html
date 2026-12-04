@@ -269,6 +269,11 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
 #modal5 h3{margin:0 0 4px}
 .logoprev{width:64px;height:64px;border-radius:14px;background:var(--g2);display:grid;place-items:center;overflow:hidden;flex:none}
 .logoprev img{width:100%;height:100%;object-fit:contain;background:#fff}
+.grp{margin:16px 2px 6px;font-weight:800;color:var(--g2);font-size:14px;border-top:2px dashed var(--line);padding-top:12px}.grp small{font-weight:600;color:var(--mut);margin-left:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:13px;color:var(--g2)}.chips button.on{background:var(--g2);color:#fff;border-color:var(--g2)}
+.dry{opacity:.55}.pm{border:0;background:none;color:var(--mut);font-size:18px;padding:0 6px}
+.cft{width:100%;border-collapse:collapse;font-size:12px}.cft th{font-size:9.5px!important;letter-spacing:0!important;text-transform:none!important}.cft th,.cft td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:right}.cft th:first-child,.cft td:first-child{text-align:left}
+.pos{color:var(--g2);font-weight:700}.neg{color:var(--red);font-weight:700}
 </style>
 </head>
 <body>
@@ -443,7 +448,8 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
   <div class="li" onclick="ui.tab('N')"><span class="ic">&#128276;</span><div>Reminder notes<small>Things to remember, with due dates</small></div><span class="ch">&rsaquo;</span></div>
   <div class="li" onclick="ui.tab('T')"><span class="ic">&#128228;</span><div>Send statements<small>PDF for all customers or one, by WhatsApp or email</small></div><span class="ch">&rsaquo;</span></div>
   <div class="li" onclick="ui.tab('F')"><span class="ic">&#129534;</span><div>Expense report<small>Detailed: category, month, partner, every entry</small></div><span class="ch">&rsaquo;</span></div>
-  <div class="li" onclick="ui.tab('V')"><span class="ic">&#128176;</span><div>Investment report<small>Animal purchases and other investments</small></div><span class="ch">&rsaquo;</span></div>
+  <div class="li" onclick="ui.tab('W')"><span class="ic">&#128200;</span><div>Cash flow<small>Money in, money out, by month and partner</small></div><span class="ch">&rsaquo;</span></div>
+  <div class="li" onclick="ui.tab('V')"><span class="ic">&#128176;</span><div>Partners &amp; investments<small>Investments + expenses, who spent, who received</small></div><span class="ch">&rsaquo;</span></div>
   <div class="li" onclick="ui.tab('Z')"><span class="ic">&#128210;</span><div>Daily closing<small>End-of-day summary you can share</small></div><span class="ch">&rsaquo;</span></div>
   <div class="li" onclick="ui.tab('M')"><span class="ic">&#128138;</span><div>Medicine list<small>Names and what each is used for</small></div><span class="ch">&rsaquo;</span></div>
   <div class="li" onclick="ui.tab('L')"><span class="ic">&#128220;</span><div>Activity log<small>Who added, changed or deleted what</small></div><span class="ch">&rsaquo;</span></div>
@@ -535,7 +541,7 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
 <script>
 /* ==================== STATE ==================== */
 /* The web app link is built in, so staff never type it. Paste yours between the quotes. */
-var APP_URL = 'https://script.google.com/macros/s/AKfycbw3IWQNgDJB-LBTfKJmHlvRhpbKZNdRvNJ87hgXmfAwzL37BVWxbgckzMl2SvdyxC0nig/exec';
+var APP_URL = 'PASTE_YOUR_WEB_APP_LINK_HERE';
 var CFG = null, D = null, Q = [], type = '', ST = null, busy = false, lastErr = '', online = false;
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var EMPTY = { lists: { animals: [], customers: [], expCats: [], invCats: [], partners: [], rates: {} }, entries: [], customers: [], sheets: [], at: 0 };
@@ -544,22 +550,22 @@ var reportScope = 'current';
 var F = {
   'Milk Production': [['animal','Animal','animals'],['morning','Morning (L)','num'],['evening','Evening (L)','num'],['fat','Fat % (optional)','num'],['notes','Notes','txt']],
   'Milk Sale': [['customer','Customer','customers'],['session','Session','sessions'],['litres','Litres Sold','num'],['rate','Rate per Litre','num'],['notes','Notes','txt']],
-  'Payment Received': [['customer','Customer','customers'],['amount','Amount (Rs)','num'],['notes','Notes','txt']],
+  'Payment Received': [['customer','Customer','customers'],['amount','Amount (Rs)','num'],['partner','Received by (partner)','partners'],['notes','Notes','txt']],
   'Expense': [['category','Category','expCats'],['split'],['notes','Notes','txt']],
-  'Animal Purchase': [['animal','New Animal Tag','txt'],['split'],['notes','Notes','txt']],
-  'Animal Sale': [['animal','Animal','animals'],['customer','Buyer (optional)','customers'],['amount','Amount (Rs)','num'],['notes','Notes','txt']],
+  'Animal Purchase': [['kind','Kind (Cow / Buffalo...)','kinds'],['animal','New Animal Tag (auto-suggested)','txt'],['split'],['notes','Notes','txt']],
+  'Animal Sale': [['animal','Animal','animals'],['customer','Buyer (optional)','customers'],['amount','Amount (Rs)','num'],['partner','Money received by (partner)','partners'],['notes','Notes','txt']],
   'Investment': [['category','Category (optional)','invCats'],['split'],['notes','Notes','txt']],
   'New Customer': [['cname','Customer name','txt'],['cphone','Phone','txt'],['caddr','Address / Shop','txt'],['copen','Opening balance Rs (optional)','num'],['crate','Usual rate Rs/L (optional)','num'],['csess','Usual session','sessionsB'],['cfm','Fixed morning litres per day (optional)','num'],['cfe','Fixed evening litres per day (optional)','num']],
-  'New Animal': [['atag','Animal tag','txt'],['akind','Kind','kinds']]
+  'New Animal': [['atag','Animal tag','txt'],['akind','Kind','kinds'],['born','Born on (new-born calf only)','date'],['mother','Mother tag (new-born calf only)','animals'],['sex','Sex (new-born calf only)','sexes']]
 };
 
 var NEED = {
   'Milk Production': ['animal'],
   'Milk Sale': ['customer', 'session', 'litres', 'rate'],
-  'Payment Received': ['customer', 'amount'],
+  'Payment Received': ['customer', 'amount', 'partner'],
   'Expense': ['category'],
-  'Animal Purchase': ['animal'],
-  'Animal Sale': ['animal', 'amount'],
+  'Animal Purchase': ['animal', 'kind'],
+  'Animal Sale': ['animal', 'amount', 'partner'],
   'Investment': [],
   'New Customer': ['cname'],
   'New Animal': ['atag']
@@ -787,7 +793,8 @@ var ui = {
       rates: Object.assign({}, (D.lists && D.lists.rates) || {}),
       sessions: ['Morning', 'Evening'],
       sessionsB: ['Morning', 'Evening', 'Both'],
-      kinds: KINDS
+      kinds: KINDS,
+      sexes: ['Female', 'Male']
     };
     Q.forEach(function (x) {
       if (x.status === 'done') return;
@@ -795,7 +802,7 @@ var ui = {
         L.customers.push(x.name);
         if (x.rate !== '') L.rates[x.name] = x.rate;
       }
-      if (x.kind === 'animal' && L.animals.indexOf(x.tag) < 0) L.animals.push(x.tag);
+      if (x.kind === 'animal' && L.animals.indexOf(x.tag) < 0) { L.animals.push(x.tag); if (x.akind) L.animalKinds[x.tag] = x.akind; }
     });
     L.customers.sort(natSort);
     L.animals.sort(natSort);
@@ -904,6 +911,7 @@ var ui = {
       h += '<label>' + f[1] + '</label>';
       if (f[2] === 'num') h += '<input id="f_' + f[0] + '" type="number" inputmode="decimal" step="any" oninput="ui.showBill()">';
       else if (f[2] === 'txt') h += '<input id="f_' + f[0] + '" type="text">';
+      else if (f[2] === 'date') h += '<input id="f_' + f[0] + '" type="date" max="' + ymd(new Date()) + '">';
       else {
         h += '<select id="f_' + f[0] + '"><option value="">-- choose --</option>';
         (L[f[2]] || []).forEach(function (v) { h += '<option>' + esc(v) + '</option>'; });
@@ -1468,7 +1476,7 @@ var ui = {
       list.forEach(function (x) { sum += num(x.amount); });
       msg = 'Saved Rs ' + fmt(sum) + '.';
       if (type === 'Animal Purchase' && e.animal && L.animals.indexOf(e.animal) < 0) {
-        Q.push({ id: uid(), kind: 'animal', tag: e.animal, akind: '', status: 'pending' });
+        Q.push({ id: uid(), kind: 'animal', tag: e.animal, akind: (base.kind || ''), status: 'pending' });
         msg += ' Animal added.';
       }
     }
@@ -1583,6 +1591,7 @@ var ui = {
     if (x.kind === 'customer') return 'New customer | ' + x.name + (x.phone ? ' | ' + x.phone : '');
     if (x.kind === 'animal') return 'New animal | ' + x.tag + (x.akind ? ' | ' + x.akind : '');
     if (x.kind === 'setUsual') return 'List change | ' + x.name + ' | ' + x.usual;
+    if (x.kind === 'animalStatus') return 'Animal | ' + x.tag + ' | ' + (x.status === 'Dry' ? 'marked dry' : 'back to milking');
     if (x.kind === 'deleteSale') return 'DELETE sale | ' + x.customer + ' | ' + x.session + ' | ' + fdm(x.date);
     if (x.kind === 'medicine') return 'New medicine | ' + x.name + (x.notes ? ' | ' + x.notes : '');
     var who = x.customer || x.animal || x.category || '',
@@ -1659,7 +1668,7 @@ var ui = {
       var t = v('atag');
       if (!t) { show('Enter the animal tag.', 'err'); return; }
       if (L.animals.some(function (a) { return a.toLowerCase() === t.toLowerCase(); })) { show('This animal already exists.', 'err'); return; }
-      Q.push({ id: uid(), kind: 'animal', tag: t, akind: $('f_akind').value, status: 'pending' });
+      Q.push({ id: uid(), kind: 'animal', tag: t, akind: $('f_akind').value, born: ($('f_born') || {}).value || '', mother: ($('f_mother') || {}).value || '', sex: ($('f_sex') || {}).value || '', status: 'pending' });
       ui.afterSave('Animal "' + t + '" added.');
     }
   },
@@ -1741,7 +1750,7 @@ var ui = {
       list.forEach(function (x) { sum += num(x.amount); });
       msg = 'Saved Rs ' + fmt(sum) + '.';
       if (type === 'Animal Purchase' && e.animal && L.animals.indexOf(e.animal) < 0) {
-        Q.push({ id: uid(), kind: 'animal', tag: e.animal, akind: '', status: 'pending' });
+        Q.push({ id: uid(), kind: 'animal', tag: e.animal, akind: (base.kind || ''), status: 'pending' });
         msg += ' Animal added.';
       }
     }
@@ -2373,7 +2382,7 @@ var backend = {
       for (var i = 0; i < Q.length; i++) {
         var it = Q[i];
         if (it.status !== 'pending') continue;
-        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : 'save';
+        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : 'save';
         try {
           var res = await backend.api(CFG.url, {
             method: 'POST',
@@ -3296,7 +3305,7 @@ ui.renderSale = function () {
   var draft = DRAFT[type + '|' + date] || {};
   var U = ui.usual(date), FX = ui.fixed();
   var onList = L.customers.filter(function (c) { return (U[c] && U[c][sess]) || existing[c]; });
-  var items = showAllCust ? L.customers : onList, hidden = L.customers.length - onList.length;
+  var items = showAllCust ? onList.concat(L.customers.filter(function (c) { return onList.indexOf(c) < 0; })) : onList, hidden = L.customers.length - onList.length;
 
   var h = '<div class="seg big"><button class="' + (sess === 'Morning' ? 'on' : '') + '" onclick="ui.setSession(\'Morning\')">🌞 Morning</button>' +
     '<button class="' + (sess === 'Evening' ? 'on' : '') + '" onclick="ui.setSession(\'Evening\')">🌙 Evening</button></div>' +
@@ -3304,7 +3313,7 @@ ui.renderSale = function () {
   $('sessionBar').innerHTML = '';
   if (!items.length) {
     h += '<div class="empty">No customers on the ' + sess.toLowerCase() + ' list yet.</div>';
-    h += '<div class="sfoot"><button onclick="ui.toggleManage()">Edit customer list</button>' + (hidden ? '<button onclick="ui.toggleAllCust(true)">Show all customers</button>' : '') + '</div>';
+    h += '<div class="sfoot"><button onclick="ui.toggleManage()">Edit customer list</button>' + (hidden ? '<button onclick="ui.toggleAllCust(true)">Occasional customers (' + hidden + ')</button>' : '') + '</div>';
     tableDiv.innerHTML = h; $('bulkBar').style.display = 'none';
     panel._bulkItems = []; panel._bulkType = type; panel._bulkDate = date; return;
   }
@@ -3313,6 +3322,7 @@ ui.renderSale = function () {
   h += '<div class="blist" id="blist">';
   items.forEach(function (name, i) {
     var ex = existing[name], dr = draft[name] || {}, fx = FX[name] || {};
+    if (showAllCust && hidden && i === onList.length) h += '<div class="grp">Occasional customers <small>not daily - tap litres to sell</small></div>';
     var val = dr[k] !== undefined ? dr[k] : (ex ? ex.l : (fx[k] || ''));
     var rate = dr.r !== undefined ? dr.r : (ex && ex.r ? ex.r : (L.rates[name] || ''));
     var saved = !!ex;
@@ -3324,7 +3334,7 @@ ui.renderSale = function () {
       (saved ? '<div class="acts" id="b_act_' + i + '"><button class="sm" onclick="ui.moveSale(\'' + date + '\',this.getAttribute(\'data-c\'),\'' + sess + '\')" data-c="' + esc(name) + '">Move to ' + (sess === 'Morning' ? 'Evening' : 'Morning') + '</button><button class="sm del" onclick="ui.delSale(\'' + date + '\',this.getAttribute(\'data-c\'),\'' + sess + '\')" data-c="' + esc(name) + '">Delete</button></div>' : '') + '</div>';
   });
   h += '</div><div class="sfoot"><button onclick="ui.copyYest()">Copy yesterday</button>' +
-    (showAllCust ? '<button onclick="ui.toggleAllCust(false)">Hide other customers</button>' : (hidden ? '<button onclick="ui.toggleAllCust(true)">Show other customers (' + hidden + ')</button>' : '')) +
+    (showAllCust ? '<button onclick="ui.toggleAllCust(false)">Hide occasional customers</button>' : (hidden ? '<button onclick="ui.toggleAllCust(true)">Occasional customers (' + hidden + ')</button>' : '')) +
     '<button onclick="ui.toggleManage()">Edit customer list</button></div>';
   tableDiv.innerHTML = h;
   tableDiv.oninput = function (e) { ui.rowCalc(e.target); ui.bulkSum(); };
@@ -3453,7 +3463,7 @@ pro.saveBrand = function () {
 /* ---------- tabs ---------- */
 var _tab5 = ui.tab;
 ui.tab = function (w) {
-  var extra = { N: 'pgNotes', F: 'pgFin', V: 'pgFin', T: 'pgSend' };
+  var extra = { N: 'pgNotes', F: 'pgFin', V: 'pgFin', W: 'pgFin', T: 'pgSend' };
   if (!extra[w]) { Object.keys(extra).forEach(function (k) { $(extra[k]).style.display = 'none'; }); return _tab5.apply(ui, arguments); }
   ['pgNotes', 'pgFin', 'pgSend'].forEach(function (id) { $(id).style.display = 'none'; });
   _tab5.call(ui, 'X');           /* hides the standard pages, highlights More */
@@ -3461,7 +3471,7 @@ ui.tab = function (w) {
   $(extra[w]).style.display = 'block';
   pro.cur = w;
   if (w === 'N') pro5.renderNotes();
-  if (w === 'F' || w === 'V') { fin.kind = w; fin.render(); }
+  if (w === 'F' || w === 'V' || w === 'W') { fin.kind = w; fin.render(); }
   if (w === 'T') snd.render();
   window.scrollTo(0, 0);
 };
@@ -3604,10 +3614,20 @@ snd.render = function () {
   }).join('') : '<div class="empty">No customers match.</div>';
   snd._L = L;
 };
+snd.days = function (S) {
+  var seen = {};
+  ui.rows().forEach(function (r) { if (r.c === S.name && r.t === 'Milk Sale' && r.d >= S.from && r.d <= S.to && num(r.l) > 0) seen[r.d] = 1; });
+  return Object.keys(seen).length;
+};
 snd.text = function (S) {
-  return '*Statement - ' + S.name + '*\n' + (pro.brand().name) + '\nPeriod: ' + fd(S.from) + ' to ' + fd(S.to) +
-    '\nPrevious balance: Rs ' + fmt(S.prev) + '\nMilk: ' + S.litres.toFixed(1) + ' L = Rs ' + fmt(S.billed) +
+  return '*Statement - ' + S.name + '*\n\nPeriod: ' + fd(S.from) + ' to ' + fd(S.to) +
+    '\nNumber of days milk taken: ' + snd.days(S) +
+    '\n\nPrevious balance: Rs ' + fmt(S.prev) + '\nMilk: ' + S.litres.toFixed(1) + ' L = Rs ' + fmt(S.billed) +
     '\nPayments received: Rs ' + fmt(S.received) + '\n*Balance due: Rs ' + fmt(S.due) + '*\n\nThank you.';
+};
+ui.waSend = function () {
+  var S = ST; if (!S) return;
+  window.open('https://wa.me/' + snd.phone(S.phone) + '?text=' + encodeURIComponent(snd.text(S)), '_blank');
 };
 snd.phone = function (p) {
   var ph = String(p || '').replace(/\D/g, '');
@@ -3688,7 +3708,7 @@ pdf.build = function (stmts) {
     if (S.phone) { c += txt('F2', 9.5, M, y, 'Phone: ' + S.phone); y -= 12; }
     if (S.address) { c += txt('F2', 9.5, M, y, 'Address: ' + S.address); y -= 12; }
     c += txt('F2', 9.5, M, y, 'Period: ' + fd(S.from) + ' to ' + fd(S.to)); y -= 22;
-    var kv = [['Previous balance', 'Rs ' + fmt(S.prev)], ['Milk bought', S.litres.toFixed(1) + ' L (Morning ' + S.ml.toFixed(1) + ' / Evening ' + S.el.toFixed(1) + ')'], ['Billed this period', 'Rs ' + fmt(S.billed)], ['Payments received', 'Rs ' + fmt(S.received)]];
+    var kv = [['Previous balance', 'Rs ' + fmt(S.prev)], ['Days milk taken', String(snd.days(S))], ['Milk bought', S.litres.toFixed(1) + ' L (Morning ' + S.ml.toFixed(1) + ' / Evening ' + S.el.toFixed(1) + ')'], ['Billed this period', 'Rs ' + fmt(S.billed)], ['Payments received', 'Rs ' + fmt(S.received)]];
     kv.forEach(function (r) { c += txt('F2', 10, M, y, r[0]) + txt('F2', 10, M + 130, y, r[1]); y -= 15; });
     c += '0.93 0.96 0.94 rg ' + M + ' ' + (y - 6) + ' ' + (W - 2 * M) + ' 22 re f\n' + txt('F1', 12, M + 6, y, 'Balance due') + txt('F1', 12, M + 136, y, 'Rs ' + fmt(S.due), S.due > 0 ? '0.75 0.22 0.17' : '0.12 0.38 0.25'); y -= 34;
     var cols = function (a, d, e, f, g) { return pad(a, 10) + ' ' + pad(d, 32) + ' ' + pad(e, 11, 1) + ' ' + pad(f, 11, 1) + ' ' + pad(g, 12, 1); };
@@ -3762,7 +3782,7 @@ ui.quickCust = function () {
     '<label>Name</label><input id="qcName" type="text" placeholder="Customer name" autocomplete="off">' +
     '<div class="row2"><div><label>Phone (optional)</label><input id="qcPhone" type="tel" placeholder="03xx xxxxxxx"></div><div><label>Rate Rs / L</label><input id="qcRate" type="number" inputmode="decimal" placeholder="Rs per litre" value="' + esc(pro5.defRate()) + '"></div></div>' +
     '<div class="row2"><div><label>' + sess + ' litres today</label><input id="qcL" type="number" inputmode="decimal" step="any" placeholder="0"></div>' +
-    '<div><label>Takes milk</label><select id="qcS"><option ' + (sess === 'Morning' ? 'selected' : '') + '>Morning</option><option ' + (sess === 'Evening' ? 'selected' : '') + '>Evening</option><option>Both</option></select></div></div>' +
+    '<div><label>Customer type</label><select id="qcS"><option ' + (sess === 'Morning' ? 'selected' : '') + '>Morning</option><option ' + (sess === 'Evening' ? 'selected' : '') + '>Evening</option><option>Both</option><option value="None">Occasional (not daily)</option></select></div></div>' +
     '<button class="save" onclick="ui.saveQuickCust()">Add customer</button><button class="sm" style="width:100%;margin-top:8px" onclick="ui.closeQC()">Cancel</button>';
   $('modal5').style.display = 'flex';
   setTimeout(function () { $('qcName').focus(); }, 80);
@@ -4003,6 +4023,202 @@ pro.renderHome = function () {
 };
 var _openApp7 = ui.openApp;
 ui.openApp = function () { _openApp7.call(ui); pro7.ensure().then(function () { if (pro.cur === 'H') pro.renderHome(); }); };
+
+/* ==================== PRO LAYER 8: partners cash flow, rates, kinds, dry animals ==================== */
+var pro8 = { kind: 'All', showDry: false, _rm: { k: '', v: {} }, busy: false };
+
+/* ---- lists: last used rate as fallback, queued animal info, dry animals ---- */
+var _eff8 = ui.effLists;
+ui.effLists = function () {
+  var L = _eff8.apply(ui, arguments);
+  if (pro8.busy) return L;
+  pro8.busy = true;
+  try {
+    var key = (D && D.entries ? D.entries.length : 0) + '|' + Q.length + '|' + ((D && D.at) || '');
+    if (pro8._rm.k !== key) {
+      var m = {}, dm = {};
+      ui.rows().forEach(function (r) { if (r.t === 'Milk Sale' && r.c && r.r) { if (!dm[r.c] || r.d >= dm[r.c]) { dm[r.c] = r.d; m[r.c] = r.r; } } });
+      pro8._rm = { k: key, v: m };
+    }
+    Object.keys(pro8._rm.v).forEach(function (c) { if (!L.rates[c]) L.rates[c] = pro8._rm.v[c]; });
+    var dry = Object.assign({}, (D && D.lists && D.lists.animalDry) || {});
+    Q.forEach(function (x) { if (x.kind === 'animalStatus' && x.status !== 'done') { if (x.value === 'Dry') dry[x.tag] = 1; else delete dry[x.tag]; } });
+    L.dry = dry;
+  } finally { pro8.busy = false; }
+  return L;
+};
+/* the server needs the new status in "status"; keep queue state separate in "value" */
+pro8.setDry = function (tag, flag) {
+  Q = Q.filter(function (x) { return !(x.status !== 'done' && x.kind === 'animalStatus' && x.tag === tag); });
+  Q.push({ id: uid(), kind: 'animalStatus', tag: tag, value: flag ? 'Dry' : '', status: 'pending' });
+  kvSet('queue', Q); backend.sync(); ui.renderBulkPanel();
+};
+/* send "value" as the status the server expects */
+var _api8 = backend.api;
+backend.api = function (url, opts) {
+  try {
+    var b = JSON.parse(opts.body);
+    if (b.action === 'setAnimalStatus' && b.entry) { b.entry.status = b.entry.value === 'Dry' ? 'Dry' : ''; opts.body = JSON.stringify(b); }
+  } catch (e) {}
+  return _api8.apply(backend, arguments);
+};
+
+/* ---- forms: partner memory, auto tag for purchases ---- */
+pro8.lastPartner = function () { try { return localStorage.getItem('lastPartner') || ''; } catch (e) { return ''; } };
+pro8.nextTag = function (kind) {
+  var pre = { Cow: 'C', Buffalo: 'B', Heifer: 'H', Calf: 'K', Bull: 'T' }[kind] || (kind ? kind.charAt(0).toUpperCase() : 'A'), mx = 0, w = 2;
+  ui.effLists().animals.forEach(function (t) {
+    var m = /^([A-Za-z]+)[-\s]?(\d+)$/.exec(String(t).trim());
+    if (m && m[1].toUpperCase() === pre) { mx = Math.max(mx, +m[2]); w = Math.max(w, m[2].length); }
+  });
+  var n = String(mx + 1); while (n.length < w) n = '0' + n;
+  return pre + '-' + n;
+};
+var _rf8 = ui.renderFields;
+ui.renderFields = function () {
+  _rf8.apply(ui, arguments);
+  var p = $('f_partner'); if (p) { if (!p.value) p.value = pro8.lastPartner(); p.onchange = function () { try { localStorage.setItem('lastPartner', p.value); } catch (e) {} }; if (!p.value && p.options.length === 2) p.selectedIndex = 1; }
+  var k = $('f_kind'), a = $('f_animal');
+  if (type === 'Animal Purchase' && k && a) {
+    k.onchange = function () { if (!a.value || a.getAttribute('data-auto')) { a.value = k.value ? pro8.nextTag(k.value) : ''; a.setAttribute('data-auto', '1'); } };
+    a.oninput = function () { a.removeAttribute('data-auto'); };
+  }
+};
+
+/* ---- money reports: partners & investments, cash flow ---- */
+fin.cf = function () {
+  var r = fin.range(), a = r[0], b = r[1], D2 = { a: a, b: b, M: {}, P: {}, inSrc: {}, outTy: {}, outCat: {}, inL: [], outL: [], cin: 0, cout: 0, billed: 0 };
+  function mo(d) { return D2.M[d.slice(0, 7)] || (D2.M[d.slice(0, 7)] = { i: 0, o: 0 }); }
+  function pp(n) { n = n || 'Not specified'; return D2.P[n] || (D2.P[n] = { inv: 0, exp: 0, rec: 0 }); }
+  ui.rows().forEach(function (x) {
+    if (x.d < a || x.d > b) return; var amt = num(x.amt), t = x.t;
+    if (t === 'Milk Sale') { D2.billed += ui.bill(x); return; }
+    if (t === 'Payment Received' || t === 'Animal Sale') {
+      D2.cin += amt; mo(x.d).i += amt; pp(x.p).rec += amt;
+      var src = t === 'Payment Received' ? 'Customer payments' : 'Animal sales'; D2.inSrc[src] = (D2.inSrc[src] || 0) + amt;
+      D2.inL.push({ d: x.d, who: (t === 'Animal Sale' ? 'Animal sale ' + (x.a || '') + (x.c ? ' to ' + x.c : '') : x.c) || '', p: x.p || '', amt: amt });
+    } else if (t === 'Expense' || t === 'Animal Purchase' || t === 'Investment') {
+      D2.cout += amt; mo(x.d).o += amt;
+      var ty = t === 'Expense' ? 'Expenses' : t === 'Animal Purchase' ? 'Animal purchases' : 'Investments';
+      D2.outTy[ty] = (D2.outTy[ty] || 0) + amt;
+      var cat = t === 'Expense' ? (x.cat || 'Other') : t === 'Animal Purchase' ? 'Animal purchase' : (x.cat || 'Other investment');
+      D2.outCat[cat] = (D2.outCat[cat] || 0) + amt;
+      var q = pp(x.p); if (t === 'Expense') q.exp += amt; else q.inv += amt;
+      D2.outL.push({ d: x.d, ty: ty, cat: cat + (x.a ? ': ' + x.a : ''), p: x.p || '', n: x.n || '', amt: amt });
+    }
+  });
+  return D2;
+};
+fin.cashHtml = function (forPdf) {
+  var d = fin.cf(), net = d.cin - d.cout, tr = 0, owed = 0, B = ui.balances('9999-12-31');
+  Object.keys(B).forEach(function (k) { if (B[k].bal > 0) owed += B[k].bal; });
+  var h = '<div class="kpis"><div class="kpi"><small>Cash in</small><b class="pos">Rs ' + fmt(d.cin) + '</b><span>payments + animal sales</span></div>' +
+    '<div class="kpi"><small>Cash out</small><b class="neg">Rs ' + fmt(d.cout) + '</b><span>expenses, animals, investments</span></div>' +
+    '<div class="kpi"><small>Net cash flow</small><b class="' + (net >= 0 ? 'pos' : 'neg') + '">' + (net < 0 ? '-' : '') + 'Rs ' + fmt(Math.abs(net)) + '</b><span>in minus out</span></div>' +
+    '<div class="kpi"><small>Still to collect</small><b>Rs ' + fmt(owed) + '</b><span>owed by customers today</span></div></div>' +
+    '<div class="bulk-hint">Milk sold in this period: Rs ' + fmt(d.billed) + ' (credit). It becomes cash only when the customer pays.</div>';
+  var ms = Object.keys(d.M).sort(), run = 0, mx = Math.max.apply(null, ms.map(function (k) { return Math.max(d.M[k].i, d.M[k].o); }).concat([1]));
+  if (ms.length) {
+    h += '<div class="panel"><h4 style="margin:0 0 6px">Month by month</h4><table class="cft"><tr><th>Month</th><th>In</th><th>Out</th><th>Net</th><th>Running</th></tr>' +
+      ms.map(function (k) { var m = d.M[k], n = m.i - m.o; run += n; return '<tr><td>' + MON[+k.slice(5) - 1] + ' ' + k.slice(2, 4) + '</td><td class="pos">' + fmt(m.i) + '</td><td class="neg">' + fmt(m.o) + '</td><td class="' + (n >= 0 ? 'pos' : 'neg') + '">' + fmt(n) + '</td><td>' + fmt(run) + '</td></tr>' +
+        '<tr><td colspan="5" style="border:0;padding:0 5px 6px"><div class="fbar" style="height:6px"><i style="width:' + (m.i * 100 / mx) + '%"></i></div><div class="fbar" style="height:6px;margin-top:2px"><i style="width:' + (m.o * 100 / mx) + '%;background:var(--red)"></i></div></td></tr>'; }).join('') + '</table></div>';
+  }
+  h += '<div class="panel"><h4 style="margin:0 0 6px">Cash in by source</h4>' + (Object.keys(d.inSrc).length ? fin.bars(d.inSrc, d.cin) : '<div class="empty">No money received.</div>') + '</div>';
+  h += '<div class="panel"><h4 style="margin:0 0 6px">Cash out by type</h4>' + (Object.keys(d.outTy).length ? fin.bars(d.outTy, d.cout) : '<div class="empty">Nothing spent.</div>') + '</div>';
+  h += '<div class="panel"><h4 style="margin:0 0 6px">Cash out by category</h4>' + (Object.keys(d.outCat).length ? fin.bars(d.outCat, d.cout) : '') + '</div>';
+  h += fin.partnerTable(d.P);
+  return h;
+};
+fin.partnerTable = function (P) {
+  var ks = Object.keys(P).sort(); if (!ks.length) return '';
+  var T = { inv: 0, exp: 0, rec: 0 };
+  var rows = ks.map(function (k) {
+    var q = P[k], sp = q.inv + q.exp, n = q.rec - sp; T.inv += q.inv; T.exp += q.exp; T.rec += q.rec;
+    return '<tr><td>' + esc(k) + '</td><td>' + fmt(q.inv) + '</td><td>' + fmt(q.exp) + '</td><td>' + fmt(sp) + '</td><td>' + fmt(q.rec) + '</td><td class="' + (n >= 0 ? 'pos' : 'neg') + '">' + fmt(n) + '</td></tr>';
+  }).join('');
+  var sp = T.inv + T.exp, n = T.rec - sp;
+  return '<div class="panel"><h4 style="margin:0 0 6px">By partner</h4><div style="overflow-x:auto"><table class="cft"><tr><th>Partner</th><th>Invested</th><th>Expenses</th><th>Spent</th><th>Received</th><th>Net</th></tr>' + rows +
+    '<tr><td><b>Total</b></td><td><b>' + fmt(T.inv) + '</b></td><td><b>' + fmt(T.exp) + '</b></td><td><b>' + fmt(sp) + '</b></td><td><b>' + fmt(T.rec) + '</b></td><td class="' + (n >= 0 ? 'pos' : 'neg') + '"><b>' + fmt(n) + '</b></td></tr></table></div>' +
+    '<small style="color:var(--mut)">Net = money the partner received (customer payments and animal sales) minus what the partner spent. A negative net means the partner has put in more than they have received back.</small></div>';
+};
+fin.vHtml = function (forPdf) {
+  var d = fin.cf(), inv = d.outTy['Animal purchases'] || 0, ivs = d.outTy['Investments'] || 0, ex = d.outTy['Expenses'] || 0, sold = d.inSrc['Animal sales'] || 0;
+  var h = '<div class="kpis"><div class="kpi"><small>Investments</small><b>Rs ' + fmt(inv + ivs) + '</b><span>animals + other</span></div>' +
+    '<div class="kpi"><small>Expenses</small><b>Rs ' + fmt(ex) + '</b><span>paid by partners</span></div>' +
+    '<div class="kpi"><small>Total spent</small><b>Rs ' + fmt(d.cout) + '</b><span>investments + expenses</span></div>' +
+    '<div class="kpi"><small>Recovered</small><b class="pos">Rs ' + fmt(d.cin) + '</b><span>customer payments + animal sales (' + fmt(sold) + ')</span></div></div>';
+  h += fin.partnerTable(d.P);
+  if (d.outL.length) {
+    h += '<div class="panel"><h4 style="margin:0 0 6px">Spending by category</h4>' + fin.bars(d.outCat, d.cout) + '</div>';
+    var rows = d.outL.sort(function (p, q) { return p.d < q.d ? 1 : -1; }).map(function (x) { return '<tr><td>' + fdm(x.d) + '-' + x.d.slice(2, 4) + '</td><td>' + esc(x.ty + ' - ' + x.cat) + '</td><td>' + esc(x.p) + '</td><td>' + esc(x.n) + '</td><td>' + fmt(x.amt) + '</td></tr>'; }).join('');
+    var tbl = '<table class="rt"><tr><th>Date</th><th>What</th><th>Partner</th><th>Notes</th><th style="text-align:right">Rs</th></tr>' + rows + '<tr><td colspan="4"><b>Total spent</b></td><td><b>' + fmt(d.cout) + '</b></td></tr></table>';
+    h += forPdf ? '<h4>All spending</h4>' + tbl : '<details class="cust"><summary>All spending (' + d.outL.length + ')</summary><div style="overflow-x:auto">' + tbl + '</div></details>';
+  } else h += '<div class="empty">Nothing spent in this period.</div>';
+  if (d.inL.length) {
+    var r2 = d.inL.sort(function (p, q) { return p.d < q.d ? 1 : -1; }).slice(0, 300).map(function (x) { return '<tr><td>' + fdm(x.d) + '-' + x.d.slice(2, 4) + '</td><td>' + esc(x.who) + '</td><td>' + esc(x.p || 'Not specified') + '</td><td>' + fmt(x.amt) + '</td></tr>'; }).join('');
+    var t2 = '<table class="rt"><tr><th>Date</th><th>From</th><th>Received by</th><th style="text-align:right">Rs</th></tr>' + r2 + '<tr><td colspan="3"><b>Total received</b></td><td><b>' + fmt(d.cin) + '</b></td></tr></table>';
+    h += forPdf ? '<h4>Money received</h4>' + t2 : '<details class="cust"><summary>Money received (' + d.inL.length + ')</summary><div style="overflow-x:auto">' + t2 + '</div></details>';
+  }
+  return h;
+};
+var _fhtml8 = fin.html;
+fin.html = function (forPdf) { return fin.kind === 'W' ? fin.cashHtml(forPdf) : fin.kind === 'V' ? fin.vHtml(forPdf) : _fhtml8.apply(fin, arguments); };
+var _frender8 = fin.render;
+fin.render = function () {
+  _frender8.apply(fin, arguments);
+  var w = fin.kind;
+  $('finTitle').textContent = w === 'W' ? 'Cash flow' : w === 'V' ? 'Partners & investments' : 'Expense report';
+  $('finSub').textContent = w === 'W' ? 'Money in and out, by month and partner' : w === 'V' ? 'Investments and expenses by partner, and who received the money' : 'Where the money went, in detail';
+};
+fin.pdf = function () {
+  var d = fin.range(), lab = d[0] < '2001-01-01' ? 'All time' : fd(d[0]) + ' to ' + fd(d[1]);
+  ui.printHtml(fin.kind === 'W' ? 'Cash flow report' : fin.kind === 'V' ? 'Partners and investments' : 'Expense report', fin.html(true), lab);
+};
+
+/* ---- milk production: Cow / Buffalo filter, dry animals, zeros ---- */
+var _rbp8 = ui.renderBulkPanel;
+ui.renderBulkPanel = function () {
+  _rbp8.apply(ui, arguments);
+  if (type !== 'Milk Production') return;
+  var panel = $('bulkPanel'), items = panel._bulkItems || [], L = ui.effLists(), kinds = {}, dry = L.dry || {}, nd = 0;
+  items.forEach(function (n) { var k = L.animalKinds[n] || 'Other'; kinds[k] = (kinds[k] || 0) + 1; if (dry[n]) nd++; });
+  if (pro8.kind !== 'All' && !kinds[pro8.kind]) pro8.kind = 'All';
+  var bar = '<div class="chips"><button class="' + (pro8.kind === 'All' ? 'on' : '') + '" onclick="pro8.setKind(\'All\')">All (' + (items.length - (pro8.showDry ? 0 : nd)) + ')</button>' +
+    Object.keys(kinds).sort().map(function (k) { return '<button class="' + (pro8.kind === k ? 'on' : '') + '" onclick="pro8.setKind(\'' + esc(k) + '\')">' + esc(k) + ' (' + kinds[k] + ')</button>'; }).join('') +
+    (nd ? '<button class="' + (pro8.showDry ? 'on' : '') + '" onclick="pro8.toggleDry()">Dry (' + nd + ')</button>' : '') +
+    '<button onclick="pro8.fillZero()">Fill empty with 0</button></div>';
+  var t = $('bulkTable'); if (!t) return;
+  t.insertAdjacentHTML('afterbegin', bar);
+  Array.prototype.forEach.call(t.querySelectorAll('.brow.prod'), function (row, i) {
+    var n = items[i], isDry = !!dry[n];
+    row.setAttribute('data-kind', L.animalKinds[n] || 'Other'); row.setAttribute('data-dry', isDry ? '1' : '');
+    row.querySelector('.bn').insertAdjacentHTML('beforeend', '<button class="pm" onclick="pro8.rowMenu(\'' + esc(n).replace(/'/g, "\\'") + '\',' + (isDry ? 1 : 0) + ')">&#8943;</button>' + (isDry ? '<small style="color:#a55"> dry</small>' : ''));
+    if (isDry) row.classList.add('dry');
+  });
+  pro8.applyFilter();
+};
+pro8.applyFilter = function () {
+  var q = String(ui._q || '').toLowerCase();
+  Array.prototype.forEach.call(document.querySelectorAll('#blist .brow.prod'), function (r) {
+    var okK = pro8.kind === 'All' || r.getAttribute('data-kind') === pro8.kind, okD = pro8.showDry || !r.getAttribute('data-dry'), okQ = (r.getAttribute('data-n') || '').indexOf(q) > -1;
+    r.style.display = okK && okD && okQ ? '' : 'none';
+  });
+};
+var _bq8 = ui.bq;
+ui.bq = function (q) { _bq8.apply(ui, arguments); if (type === 'Milk Production') pro8.applyFilter(); };
+pro8.setKind = function (k) { pro8.kind = k; ui.renderBulkPanel(); };
+pro8.toggleDry = function () { pro8.showDry = !pro8.showDry; ui.renderBulkPanel(); };
+pro8.rowMenu = function (n, isDry) {
+  if (confirm(isDry ? n + ' is milking again?' : 'Mark ' + n + ' as DRY (not milking)? It is hidden from milk entry. You can bring it back any time.')) pro8.setDry(n, !isDry);
+};
+pro8.fillZero = function () {
+  var panel = $('bulkPanel'), items = panel._bulkItems || [], c = 0;
+  items.forEach(function (n, i) {
+    var row = $('b_m_' + i) && $('b_m_' + i).closest('.brow'); if (!row || row.style.display === 'none') return;
+    ['m', 'e'].forEach(function (k) { var el = $('b_' + k + '_' + i); if (el && el.value === '') { el.value = '0'; ui.rowCalc(el); c++; } });
+  });
+  ui.bulkSum(); ui.stashDraft(); show(c ? c + ' empty boxes set to 0. Change any that gave milk, then Save.' : 'No empty boxes.', c ? 'ok' : 'err');
+};
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
