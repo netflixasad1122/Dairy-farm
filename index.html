@@ -513,8 +513,8 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
     <div id="snCount"></div>
     <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0"><input type="checkbox" id="snOnly" onchange="snd.onlyDue=this.checked;snd.render()" style="width:auto"> Only customers who owe money</label>
     <input type="search" placeholder="Search customer..." oninput="snd.q=this.value.toLowerCase();snd.render()" style="margin-top:8px">
-    <div class="mini-t"><button class="save" style="margin:0" onclick="snd.allPdf()">All statements in one PDF</button><button class="save" style="margin:0;background:#25d366" onclick="snd.waAll()">WhatsApp them one by one</button></div>
-    <small style="color:var(--mut)">Tip: on your phone, the WhatsApp and PDF buttons next to a name attach the real PDF file; choose WhatsApp or Gmail in the share sheet.</small>
+    <div class="mini-t"><button class="save" style="margin:0" onclick="snd.allPdf()">All statements in one PDF</button><button class="save" style="margin:0;background:#25d366" onclick="snd.waAll()">WhatsApp them one by one</button><button class="save" style="margin:0;background:#c5221f" onclick="snd.mailAll()">Gmail them one by one</button></div>
+    <small style="color:var(--mut)">WhatsApp sends the summary text to that customer's number. Gmail opens a ready email to their address. PDF makes the full statement file, so you can attach it in WhatsApp or Gmail. Tap the pencil to save a customer's number and email.</small>
   </div>
   <div id="snList"></div>
 </main>
@@ -555,7 +555,7 @@ var F = {
   'Animal Purchase': [['kind','Kind (Cow / Buffalo...)','kinds'],['animal','New Animal Tag (auto-suggested)','txt'],['split'],['notes','Notes','txt']],
   'Animal Sale': [['animal','Animal','animals'],['customer','Buyer (optional)','customers'],['amount','Amount (Rs)','num'],['partner','Money received by (partner)','partners'],['notes','Notes','txt']],
   'Investment': [['category','Category (optional)','invCats'],['split'],['notes','Notes','txt']],
-  'New Customer': [['cname','Customer name','txt'],['cphone','Phone','txt'],['caddr','Address / Shop','txt'],['copen','Opening balance Rs (optional)','num'],['crate','Usual rate Rs/L (optional)','num'],['csess','Usual session','sessionsB'],['cfm','Fixed morning litres per day (optional)','num'],['cfe','Fixed evening litres per day (optional)','num']],
+  'New Customer': [['cname','Customer name','txt'],['cphone','WhatsApp / phone','txt'],['cemail','Gmail / email (for statements)','txt'],['caddr','Address / Shop','txt'],['copen','Opening balance Rs (optional)','num'],['crate','Usual rate Rs/L (optional)','num'],['csess','Usual session','sessionsB'],['cfm','Fixed morning litres per day (optional)','num'],['cfe','Fixed evening litres per day (optional)','num']],
   'New Animal': [['atag','Animal tag','txt'],['akind','Kind','kinds'],['born','Born on (new-born calf only)','date'],['mother','Mother tag (new-born calf only)','animals'],['sex','Sex (new-born calf only)','sexes']]
 };
 
@@ -584,7 +584,8 @@ function ymd(d) {
   return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
 }
 function fmt(n) {
-  return Math.round(n).toLocaleString('en-US');
+  n = Number(n) || 0;
+  return Math.abs(n - Math.round(n)) < 0.005 ? Math.round(n).toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 function fd(s) {
   return s.split('-').reverse().join('-');
@@ -1591,6 +1592,7 @@ var ui = {
     if (x.kind === 'customer') return 'New customer | ' + x.name + (x.phone ? ' | ' + x.phone : '');
     if (x.kind === 'animal') return 'New animal | ' + x.tag + (x.akind ? ' | ' + x.akind : '');
     if (x.kind === 'setUsual') return 'List change | ' + x.name + ' | ' + x.usual;
+    if (x.kind === 'setContact') return 'Contact | ' + x.name + (x.phone ? ' | ' + x.phone : '') + (x.email ? ' | ' + x.email : '');
     if (x.kind === 'animalStatus') return 'Animal | ' + x.tag + ' | ' + (x.status === 'Dry' ? 'marked dry' : 'back to milking');
     if (x.kind === 'deleteSale') return 'DELETE sale | ' + x.customer + ' | ' + x.session + ' | ' + fdm(x.date);
     if (x.kind === 'medicine') return 'New medicine | ' + x.name + (x.notes ? ' | ' + x.notes : '');
@@ -1656,7 +1658,7 @@ var ui = {
       var n = v('cname');
       if (!n) { show('Enter the customer name.', 'err'); return; }
       if (L.allCustomers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists.', 'err'); return; }
-      Q.push({ id: uid(), kind: 'customer', name: n, phone: v('cphone'), address: v('caddr'), opening: v('copen'), rate: v('crate'), usual: v('csess'), fm: v('cfm'), fe: v('cfe'), status: 'pending' });
+      Q.push({ id: uid(), kind: 'customer', name: n, phone: v('cphone'), email: v('cemail'), address: v('caddr'), opening: v('copen'), rate: v('crate'), usual: v('csess'), fm: v('cfm'), fe: v('cfe'), status: 'pending' });
       ui.afterSave('Customer "' + n + '" added.');
     } else if (type === 'Medicine') {
       var mname = v('medicine');
@@ -1964,10 +1966,10 @@ var ui = {
     if (!a || !b) return;
     var R = ui.report(a, b);
     var h = '<div class="cards">' +
-      ui.card('Milk produced', R.milk.toFixed(1) + ' L') +
-      ui.card('Milk sold (total)', R.soldL.toFixed(1) + ' L') +
-      ui.card('Morning sold', R.bySess.Morning.l.toFixed(1) + ' L') +
-      ui.card('Evening sold', R.bySess.Evening.l.toFixed(1) + ' L') +
+      ui.card('Milk produced', R.milk.toFixed(2) + ' L') +
+      ui.card('Milk sold (total)', R.soldL.toFixed(2) + ' L') +
+      ui.card('Morning sold', R.bySess.Morning.l.toFixed(2) + ' L') +
+      ui.card('Evening sold', R.bySess.Evening.l.toFixed(2) + ' L') +
       ui.card('Milk sales', 'Rs ' + fmt(R.sales)) +
       ui.card('Payments received', 'Rs ' + fmt(R.paid)) +
       ui.card('Expenses', 'Rs ' + fmt(R.exp), 'neg') +
@@ -2056,7 +2058,7 @@ var ui = {
     h += '<h4>Customers in this period</h4>' + ui.tbl(['Customer', 'Morning L', 'Evening L', 'Total L', 'Billed', 'Paid'],
       ui.sortObj(R.byCust).map(function (k) {
         var c = R.byCust[k];
-        return [esc(k || '-'), c.ml.toFixed(1), c.el.toFixed(1), c.l.toFixed(1), fmt(c.b), fmt(c.p)];
+        return [esc(k || '-'), c.ml.toFixed(2), c.el.toFixed(2), c.l.toFixed(2), fmt(c.b), fmt(c.p)];
       }));
 
     h += '<h4>Expenses by category</h4>' + ui.tbl(['Category', 'Rs'],
@@ -2158,9 +2160,9 @@ var ui = {
       var tl = 0, tml = 0, tel = 0, tb = 0, tp = 0, tbal = 0;
       var tr = ui.summary(a, b).map(function (c) {
         tl += c.l; tml += c.ml; tel += c.el; tb += c.b; tp += c.p; tbal += c.bal;
-        return [esc(c.n), c.ml.toFixed(1), c.el.toFixed(1), c.l.toFixed(1), fmt(c.b), fmt(c.p), '<b class="' + (c.bal > 0 ? 'neg' : 'pos') + '">' + fmt(c.bal) + '</b>'];
+        return [esc(c.n), c.ml.toFixed(2), c.el.toFixed(2), c.l.toFixed(2), fmt(c.b), fmt(c.p), '<b class="' + (c.bal > 0 ? 'neg' : 'pos') + '">' + fmt(c.bal) + '</b>'];
       });
-      if (tr.length) tr.push(['<b>Total</b>', '<b>' + tml.toFixed(1) + '</b>', '<b>' + tel.toFixed(1) + '</b>', '<b>' + tl.toFixed(1) + '</b>', '<b>' + fmt(tb) + '</b>', '<b>' + fmt(tp) + '</b>', '<b>' + fmt(tbal) + '</b>']);
+      if (tr.length) tr.push(['<b>Total</b>', '<b>' + tml.toFixed(2) + '</b>', '<b>' + tel.toFixed(2) + '</b>', '<b>' + tl.toFixed(2) + '</b>', '<b>' + fmt(tb) + '</b>', '<b>' + fmt(tp) + '</b>', '<b>' + fmt(tbal) + '</b>']);
       $('crep').innerHTML = '<div class="who"><b>All customers</b><br>' + fd(a) + ' to ' + fd(b) + '<br><small>Balance = what the customer owes at the end of this period.</small></div><h4>Summary</h4>' + ui.tbl(['Customer', 'Morning L', 'Evening L', 'Total L', 'Billed', 'Paid', 'Balance'], tr);
     } else {
       var S = ST = ui.statement(n, a, b);
@@ -2170,9 +2172,9 @@ var ui = {
         'Statement: ' + fd(S.from) + ' to ' + fd(S.to) + '</div>' +
         '<div class="cards">' +
         ui.card('Previous balance', 'Rs ' + fmt(S.prev)) +
-        ui.card('Milk bought (total)', S.litres.toFixed(1) + ' L') +
-        ui.card('Morning milk', S.ml.toFixed(1) + ' L') +
-        ui.card('Evening milk', S.el.toFixed(1) + ' L') +
+        ui.card('Milk bought (total)', S.litres.toFixed(2) + ' L') +
+        ui.card('Morning milk', S.ml.toFixed(2) + ' L') +
+        ui.card('Evening milk', S.el.toFixed(2) + ' L') +
         ui.card('Billed in period', 'Rs ' + fmt(S.billed)) +
         ui.card('Received in period', 'Rs ' + fmt(S.received)) +
         ui.card('Balance due', 'Rs ' + fmt(S.due), S.due > 0 ? 'neg' : 'pos') +
@@ -2273,7 +2275,7 @@ var ui = {
     if (!S) return;
     var t = '*Statement - ' + S.name + '*\nPeriod: ' + fd(S.from) + ' to ' + fd(S.to) +
       '\nPrevious balance: Rs ' + fmt(S.prev) +
-      '\nMilk: ' + S.litres.toFixed(1) + ' L (Morning ' + S.ml.toFixed(1) + ' L, Evening ' + S.el.toFixed(1) + ' L) = Rs ' + fmt(S.billed) +
+      '\nMilk: ' + S.litres.toFixed(2) + ' L (Morning ' + S.ml.toFixed(2) + ' L, Evening ' + S.el.toFixed(2) + ' L) = Rs ' + fmt(S.billed) +
       '\nPayments received: Rs ' + fmt(S.received) +
       '\n*Balance due: Rs ' + fmt(S.due) + '*\n\nThank you.';
     var ph = String(S.phone || '').replace(/\D/g, '');
@@ -2382,7 +2384,7 @@ var backend = {
       for (var i = 0; i < Q.length; i++) {
         var it = Q[i];
         if (it.status !== 'pending') continue;
-        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : 'save';
+        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : 'save';
         try {
           var res = await backend.api(CFG.url, {
             method: 'POST',
@@ -2435,7 +2437,7 @@ var pro = {
   logoSvg: function (c, s) {
     return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="' + c + '"><path d="M12 2.5C9 7 5.5 10.2 5.5 14.2a6.5 6.5 0 0 0 13 0C18.5 10.2 15 7 12 2.5z"/></svg>';
   },
-  L: function (n) { return (Math.round(n * 10) / 10).toFixed(1); },
+  L: function (n) { return (Math.round(n * 100) / 100).toFixed(2); },
 
   /* ---- one day, split by session ---- */
   day: function (date) {
@@ -2772,8 +2774,8 @@ ui.exportCustomerPDF = function () {
   if (!S || !$('csel').value) { show('Select a customer first.', 'err'); return; }
   var html = '<div class="who"><b>Bill to:</b> ' + esc(S.name) + (S.phone ? '<br>Phone: ' + esc(S.phone) : '') + (S.address ? '<br>Address: ' + esc(S.address) : '') + '</div>' +
     '<table style="width:60%;margin-left:auto"><tr><td>Previous balance</td><td>Rs ' + fmt(S.prev) + '</td></tr>' +
-    '<tr><td>Morning milk</td><td>' + S.ml.toFixed(1) + ' L</td></tr><tr><td>Evening milk</td><td>' + S.el.toFixed(1) + ' L</td></tr>' +
-    '<tr><td>Total milk</td><td>' + S.litres.toFixed(1) + ' L</td></tr><tr><td>Billed this period</td><td>Rs ' + fmt(S.billed) + '</td></tr>' +
+    '<tr><td>Morning milk</td><td>' + S.ml.toFixed(2) + ' L</td></tr><tr><td>Evening milk</td><td>' + S.el.toFixed(2) + ' L</td></tr>' +
+    '<tr><td>Total milk</td><td>' + S.litres.toFixed(2) + ' L</td></tr><tr><td>Billed this period</td><td>Rs ' + fmt(S.billed) + '</td></tr>' +
     '<tr><td>Received</td><td>Rs ' + fmt(S.received) + '</td></tr>' +
     '<tr><td><b>Balance due</b></td><td><b class="' + (S.due > 0 ? 'neg' : 'pos') + '">Rs ' + fmt(S.due) + '</b></td></tr></table>' +
     '<h4>Details</h4><table><tr><th>Date</th><th>Detail</th><th>Bill</th><th>Paid</th><th>Balance</th></tr>' +
@@ -3186,7 +3188,7 @@ ui.loadReport = function () {
   h += '<div class="rp-kpis">' +
     '<div class="rp-kpi"><small>Milk produced</small><b>' + pro.L(R.milk) + ' L</b><span>' + (dayCount ? 'Avg ' + pro.L(R.milk / dayCount) + ' L / day' : 'No production entered') + '</span><span>' + rp.dl(R.milk, P.milk, true) + '</span></div>' +
     '<div class="rp-kpi"><small>Milk sold</small><b>' + pro.L(R.soldL) + ' L</b><span>🌞 ' + pro.L(R.bySess.Morning.l) + ' · 🌙 ' + pro.L(R.bySess.Evening.l) + '</span><span>' + rp.dl(R.soldL, P.soldL, true) + '</span></div>' +
-    '<div class="rp-kpi"><small>Milk sales</small><b>Rs ' + fmt(R.sales) + '</b><span>' + (R.soldL ? 'Rs ' + (R.sales / R.soldL).toFixed(1) + ' per litre' : '—') + '</span><span>' + rp.dl(R.sales, P.sales, true) + '</span></div>' +
+    '<div class="rp-kpi"><small>Milk sales</small><b>Rs ' + fmt(R.sales) + '</b><span>' + (R.soldL ? 'Rs ' + (R.sales / R.soldL).toFixed(2) + ' per litre' : '—') + '</span><span>' + rp.dl(R.sales, P.sales, true) + '</span></div>' +
     '<div class="rp-kpi"><small>Expenses</small><b class="neg">Rs ' + fmt(R.exp) + '</b><span>' + (topCat ? 'Mostly ' + esc(topCat) : '—') + '</span><span>' + rp.dl(R.exp, P.exp, false) + '</span></div>' +
     '</div>';
   var ch = rp.chart(R, a, effB);
@@ -3252,6 +3254,41 @@ ui.loadReport = function () {
     '<h5>Expenses by category</h5>' + (cats || '<div class="rp-empty">No expenses in this period</div>') +
     (prow.length ? '<h5>Partner contributions</h5>' + rp.tbl(['Partner', 'Invested', 'Expenses', 'Total'], prow, prow.length > 1 ? ['Total', fmt(pi), fmt(pe), fmt(pi + pe)] : null) : '');
   h += rp.acc('💰', 'Money', 'Rs ' + fmt(R.profit), money, false);
+
+  /* ---- Expenses & investments by partner ---- */
+  (function () {
+    var ex = [], inv = [];
+    ui.rows().forEach(function (x) {
+      if (x.d < a || x.d > b) return;
+      var amt = num(x.amt);
+      if (x.t === 'Expense') ex.push({ d: x.d, c: x.cat || 'Other', p: x.p || 'Not specified', n: x.n || '', amt: amt });
+      else if (x.t === 'Animal Purchase') inv.push({ d: x.d, c: 'Animal purchase' + (x.a ? ': ' + x.a : ''), p: x.p || 'Not specified', n: x.n || '', amt: amt });
+      else if (x.t === 'Investment') inv.push({ d: x.d, c: x.cat || 'Other investment', p: x.p || 'Not specified', n: x.n || '', amt: amt });
+    });
+    function sec(ico, title, list, emptyTxt, cls) {
+      var tot = 0, byP = {}, byC = {};
+      list.forEach(function (e) { tot += e.amt; (byP[e.p] = byP[e.p] || {})[e.c] = ((byP[e.p] || {})[e.c] || 0) + e.amt; byC[e.c] = (byC[e.c] || 0) + e.amt; });
+      var ps = Object.keys(byP).sort(function (x, y) { var sx = 0, sy = 0; for (var k in byP[x]) sx += byP[x][k]; for (var j in byP[y]) sy += byP[y][j]; return sy - sx; });
+      var body = '';
+      if (!list.length) body = '<div class="rp-empty">' + emptyTxt + '</div>';
+      else {
+        var prow = ps.map(function (k) { var t = 0, n = 0; for (var c in byP[k]) { t += byP[k][c]; n++; } return [esc(k), String(n), '<b>' + fmt(t) + '</b>']; });
+        body += '<h5>By partner (who paid)</h5>' + rp.tbl(['Partner', 'Items', 'Rs'], prow, ps.length > 1 ? ['Total', String(list.length), fmt(tot)] : null);
+        ps.forEach(function (k) {
+          var t = 0; for (var c in byP[k]) t += byP[k][c];
+          var cr = Object.keys(byP[k]).sort(function (x, y) { return byP[k][y] - byP[k][x]; }).map(function (c) { return [esc(c), fmt(byP[k][c])]; });
+          body += '<h5>' + esc(k) + ' · Rs ' + fmt(t) + '</h5>' + rp.tbl(['Category', 'Rs'], cr);
+        });
+        var ck2 = Object.keys(byC).sort(function (x, y) { return byC[y] - byC[x]; }).map(function (c) { return [esc(c), fmt(byC[c]), tot ? (byC[c] / tot * 100).toFixed(1) + '%' : '']; });
+        body += '<h5>By category</h5>' + rp.tbl(['Category', 'Rs', 'Share'], ck2);
+        var det = list.slice().sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; }).map(function (e) { return [e.d, esc(e.c), esc(e.p), esc(e.n), fmt(e.amt)]; });
+        body += '<h5>All entries</h5><div style="overflow-x:auto">' + rp.tbl(['Date', 'Category', 'Paid by', 'Note', 'Rs'], det, ['Total', '', '', '', fmt(tot)]) + '</div>';
+      }
+      return rp.acc(ico, title, 'Rs ' + fmt(tot), body, false);
+    }
+    h += sec('🧾', 'Expenses', ex, 'No expenses in this period');
+    h += sec('🏦', 'Investments', inv, 'No investments or animal purchases in this period');
+  })();
 
   /* ---- Activity ---- */
   var uk = Object.keys(R.byUser).sort(function (x, y) { return R.byUser[y] - R.byUser[x]; }), maxU = uk.length ? R.byUser[uk[0]] : 0;
@@ -3608,7 +3645,7 @@ snd.render = function () {
   $('snOnly').checked = snd.onlyDue;
   $('snList').innerHTML = L.length ? L.map(function (c, i) {
     var cu = ui.custs().filter(function (x) { return x[0] === c.n; })[0] || [];
-    return '<div class="sendrow"><div class="nm"><b>' + esc(c.n) + '</b><small>' + (cu[1] ? esc(cu[1]) : 'No phone saved') + ' &middot; ' + c.l.toFixed(1) + ' L</small></div>' +
+    return '<div class="sendrow"><div class="nm"><b>' + esc(c.n) + '</b><small>' + (cu[1] ? esc(cu[1]) : 'No phone saved') + ' &middot; ' + c.l.toFixed(2) + ' L</small></div>' +
       '<div style="text-align:right;font-weight:800;color:' + (c.bal > 0 ? 'var(--red)' : 'var(--g2)') + '">Rs ' + fmt(c.bal) + '</div>' +
       '<button class="w" onclick="snd.one(' + i + ',\'wa\')">WhatsApp</button><button class="p" onclick="snd.one(' + i + ',\'pdf\')">PDF</button></div>';
   }).join('') : '<div class="empty">No customers match.</div>';
@@ -3622,7 +3659,7 @@ snd.days = function (S) {
 snd.text = function (S) {
   return '*Statement - ' + S.name + '*\n\nPeriod: ' + fd(S.from) + ' to ' + fd(S.to) +
     '\nNumber of days milk taken: ' + snd.days(S) +
-    '\n\nPrevious balance: Rs ' + fmt(S.prev) + '\nMilk: ' + S.litres.toFixed(1) + ' L = Rs ' + fmt(S.billed) +
+    '\n\nPrevious balance: Rs ' + fmt(S.prev) + '\nMilk: ' + S.litres.toFixed(2) + ' L = Rs ' + fmt(S.billed) +
     '\nPayments received: Rs ' + fmt(S.received) + '\n*Balance due: Rs ' + fmt(S.due) + '*\n\nThank you.';
 };
 ui.waSend = function () {
@@ -3661,7 +3698,7 @@ snd.allPrint = function () {
   var html = L.map(function (c, i) {
     var S = snd.stmt(c.n);
     return '<div style="' + (i ? 'page-break-before:always;' : '') + '"><div class="who"><b>Bill to:</b> ' + esc(S.name) + (S.phone ? '<br>Phone: ' + esc(S.phone) : '') + '<br>Period: ' + fd(S.from) + ' to ' + fd(S.to) + '</div>' +
-      '<table><tr><td>Previous balance</td><td>Rs ' + fmt(S.prev) + '</td></tr><tr><td>Billed</td><td>Rs ' + fmt(S.billed) + ' (' + S.litres.toFixed(1) + ' L)</td></tr><tr><td>Received</td><td>Rs ' + fmt(S.received) + '</td></tr><tr><td><b>Balance due</b></td><td><b>Rs ' + fmt(S.due) + '</b></td></tr></table></div>';
+      '<table><tr><td>Previous balance</td><td>Rs ' + fmt(S.prev) + '</td></tr><tr><td>Billed</td><td>Rs ' + fmt(S.billed) + ' (' + S.litres.toFixed(2) + ' L)</td></tr><tr><td>Received</td><td>Rs ' + fmt(S.received) + '</td></tr><tr><td><b>Balance due</b></td><td><b>Rs ' + fmt(S.due) + '</b></td></tr></table></div>';
   }).join('');
   ui.printHtml('Customer statements', html, fd(snd.range()[0]) + ' to ' + fd(snd.range()[1]));
 };
@@ -3701,25 +3738,45 @@ pdf.build = function (stmts) {
     return o;
   }
   function pad(s, n, right) { s = String(s); if (s.length > n) s = s.slice(0, n); var sp = new Array(n - s.length + 1).join(' '); return right ? sp + s : s + sp; }
+  function rect(x, y, w, h, fill, stroke) { return (fill ? fill + ' rg ' : '') + (stroke ? stroke + ' RG 0.8 w ' : '') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ' + w.toFixed(1) + ' ' + h.toFixed(1) + ' re ' + (fill && stroke ? 'B' : fill ? 'f' : 'S') + '\n'; }
+  var CW2 = 6.0, G = '0.12 0.38 0.25', GR = '0.36 0.45 0.4', RED = '0.75 0.22 0.17';
   stmts.forEach(function (S) {
-    var c = head(), y = H - 120;
-    c += txt('F1', 14, M, y, 'Statement of Account'); y -= 20;
-    c += txt('F1', 11, M, y, S.name); y -= 14;
-    if (S.phone) { c += txt('F2', 9.5, M, y, 'Phone: ' + S.phone); y -= 12; }
-    if (S.address) { c += txt('F2', 9.5, M, y, 'Address: ' + S.address); y -= 12; }
-    c += txt('F2', 9.5, M, y, 'Period: ' + fd(S.from) + ' to ' + fd(S.to)); y -= 22;
-    var kv = [['Previous balance', 'Rs ' + fmt(S.prev)], ['Days milk taken', String(snd.days(S))], ['Milk bought', S.litres.toFixed(1) + ' L (Morning ' + S.ml.toFixed(1) + ' / Evening ' + S.el.toFixed(1) + ')'], ['Billed this period', 'Rs ' + fmt(S.billed)], ['Payments received', 'Rs ' + fmt(S.received)]];
-    kv.forEach(function (r) { c += txt('F2', 10, M, y, r[0]) + txt('F2', 10, M + 130, y, r[1]); y -= 15; });
-    c += '0.93 0.96 0.94 rg ' + M + ' ' + (y - 6) + ' ' + (W - 2 * M) + ' 22 re f\n' + txt('F1', 12, M + 6, y, 'Balance due') + txt('F1', 12, M + 136, y, 'Rs ' + fmt(S.due), S.due > 0 ? '0.75 0.22 0.17' : '0.12 0.38 0.25'); y -= 34;
-    var cols = function (a, d, e, f, g) { return pad(a, 10) + ' ' + pad(d, 32) + ' ' + pad(e, 11, 1) + ' ' + pad(f, 11, 1) + ' ' + pad(g, 12, 1); };
-    function th() { var o = '0.88 0.93 0.9 rg ' + M + ' ' + (y - 4) + ' ' + (W - 2 * M) + ' 15 re f\n' + txt('F3', 9, M + 2, y, cols('Date', 'Detail', 'Bill', 'Paid', 'Balance')); y -= 16; return o; }
-    c += th();
-    S.rows.forEach(function (r, i) {
-      if (y < 70) { pages.push(c); c = head(); y = H - 120; c += th(); }
-      c += txt('F3', 9, M + 2, y, cols(r.d, r.desc, r.bill ? fmt(r.bill) : '', r.pay ? fmt(r.pay) : '', fmt(r.bal))); y -= 13;
+    var c = head(), y = H - 118;
+    c += txt('F1', 9, W - M - 118, H - 52, 'STATEMENT OF ACCOUNT', G);
+    c += txt('F2', 9, W - M - 118, H - 66, fd(S.from) + ' to ' + fd(S.to), GR);
+    /* customer block */
+    c += txt('F2', 8.5, M, y, 'BILL TO', GR); y -= 15;
+    c += txt('F1', 14, M, y, S.name); y -= 15;
+    if (S.phone) { c += txt('F2', 10, M, y, 'Phone: ' + S.phone); y -= 13; }
+    if (S.address) { c += txt('F2', 10, M, y, S.address); y -= 13; }
+    c += txt('F2', 10, W - M - 150, H - 133, 'Days milk taken: ' + snd.days(S));
+    c += txt('F2', 10, W - M - 150, H - 147, 'Milk: ' + S.litres.toFixed(2) + ' L');
+    y -= 14;
+    /* four summary cards */
+    var cw = (W - 2 * M - 3 * 8) / 4, ch = 46, cards = [['Previous balance', 'Rs ' + fmt(S.prev), '0.09 0.15 0.11'], ['Billed this period', 'Rs ' + fmt(S.billed), '0.09 0.15 0.11'], ['Payments received', 'Rs ' + fmt(S.received), '0.09 0.15 0.11'], ['BALANCE DUE', 'Rs ' + fmt(S.due), S.due > 0 ? RED : G]];
+    cards.forEach(function (k, i) {
+      var x = M + i * (cw + 8), last = i === 3;
+      c += rect(x, y - ch, cw, ch, last ? '0.93 0.96 0.94' : '1 1 1', last ? G : '0.80 0.86 0.83');
+      c += txt('F2', 8, x + 8, y - 15, k[0], GR) + txt('F1', 13, x + 8, y - 34, k[1], k[2]);
     });
-    if (!S.rows.length) c += txt('F2', 10, M + 2, y, 'No milk or payments in this period.');
-    c += txt('F2', 9, M, 40, 'Generated ' + new Date().toLocaleDateString('en-GB') + '. Thank you for your business.', '0.36 0.45 0.4');
+    y -= ch + 26;
+    /* table */
+    var cols = function (a2, d2, e2, f2, g2) { return pad(a2, 10) + ' ' + pad(d2, 34) + ' ' + pad(e2, 11, 1) + ' ' + pad(f2, 11, 1) + ' ' + pad(g2, 13, 1); };
+    function th() { var o = rect(M, y - 6, W - 2 * M, 20, G) + txt('F3', 10, M + 6, y, cols('Date', 'Detail', 'Bill', 'Paid', 'Balance'), '1 1 1'); y -= 22; return o; }
+    c += th();
+    var sb = 0, sp = 0;
+    S.rows.forEach(function (r, i) {
+      if (y < 80) { pages.push(c); c = head(); y = H - 118; c += th(); }
+      if (i % 2 === 0) c += rect(M, y - 4, W - 2 * M, 16, '0.96 0.98 0.97');
+      c += txt('F3', 10, M + 6, y, cols(r.d, r.desc, r.bill ? fmt(r.bill) : '', r.pay ? fmt(r.pay) : '', fmt(r.bal))); y -= 16;
+      sb += r.bill || 0; sp += r.pay || 0;
+    });
+    if (!S.rows.length) c += txt('F2', 10, M + 6, y, 'No milk or payments in this period.');
+    else {
+      c += G + ' RG 1 w ' + M + ' ' + (y + 10) + ' m ' + (W - M) + ' ' + (y + 10) + ' l S\n';
+      c += txt('F3', 10, M + 6, y - 6, cols('', 'Totals', fmt(sb), fmt(sp), fmt(S.due)), '0.09 0.15 0.11'); y -= 22;
+    }
+    c += txt('F2', 9, M, 40, 'Generated ' + new Date().toLocaleDateString('en-GB') + '.  Thank you for your business.', GR);
     pages.push(c);
   });
   /* assemble objects */
@@ -3780,7 +3837,8 @@ ui.quickCust = function () {
   var sess = (typeof saleSession !== 'undefined' && saleSession) || 'Morning';
   $('mq').innerHTML = '<h3>New customer</h3><div style="color:var(--mut);font-size:13px">Added to the ' + sess.toLowerCase() + ' list and ready to sell right now.</div>' +
     '<label>Name</label><input id="qcName" type="text" placeholder="Customer name" autocomplete="off">' +
-    '<div class="row2"><div><label>Phone (optional)</label><input id="qcPhone" type="tel" placeholder="03xx xxxxxxx"></div><div><label>Rate Rs / L</label><input id="qcRate" type="number" inputmode="decimal" placeholder="Rs per litre" value="' + esc(pro5.defRate()) + '"></div></div>' +
+    '<div class="row2"><div><label>WhatsApp / phone</label><input id="qcPhone" type="tel" placeholder="03xx xxxxxxx"></div><div><label>Rate Rs / L</label><input id="qcRate" type="number" inputmode="decimal" placeholder="Rs per litre" value="' + esc(pro5.defRate()) + '"></div></div>' +
+    '<label>Gmail / email (optional, for statements)</label><input id="qcMail" type="email" inputmode="email" placeholder="name@gmail.com">' +
     '<div class="row2"><div><label>' + sess + ' litres today</label><input id="qcL" type="number" inputmode="decimal" step="any" placeholder="0"></div>' +
     '<div><label>Customer type</label><select id="qcS"><option ' + (sess === 'Morning' ? 'selected' : '') + '>Morning</option><option ' + (sess === 'Evening' ? 'selected' : '') + '>Evening</option><option>Both</option><option value="None">Occasional (not daily)</option></select></div></div>' +
     '<button class="save" onclick="ui.saveQuickCust()">Add customer</button><button class="sm" style="width:100%;margin-top:8px" onclick="ui.closeQC()">Cancel</button>';
@@ -3793,7 +3851,7 @@ ui.saveQuickCust = function () {
   if (!n) { show('Enter the customer name.', 'err'); return; }
   if (L.allCustomers.some(function (c) { return c.toLowerCase() === n.toLowerCase(); })) { show('This customer already exists (maybe inactive - see Edit customer list).', 'err'); return; }
   var sess = (typeof saleSession !== 'undefined' && saleSession) || 'Morning', us = $('qcS').value, lit = $('qcL').value.trim(), rate = $('qcRate').value.trim();
-  Q.push({ id: uid(), kind: 'customer', name: n, phone: $('qcPhone').value.trim(), address: '', opening: '', rate: rate, usual: us, fm: '', fe: '', status: 'pending' });
+  Q.push({ id: uid(), kind: 'customer', name: n, phone: $('qcPhone').value.trim(), email: $('qcMail').value.trim(), address: '', opening: '', rate: rate, usual: us, fm: '', fe: '', status: 'pending' });
   if (lit) {
     var key = type + '|' + $('date').value, k = sess === 'Morning' ? 'm' : 'e';
     DRAFT[key] = DRAFT[key] || {}; DRAFT[key][n] = { l: lit }; DRAFT[key][n][k] = lit; if (rate) DRAFT[key][n].r = rate;
@@ -4219,6 +4277,126 @@ pro8.fillZero = function () {
   });
   ui.bulkSum(); ui.stashDraft(); show(c ? c + ' empty boxes set to 0. Change any that gave milk, then Save.' : 'No empty boxes.', c ? 'ok' : 'err');
 };
+
+/* ==================== PRO LAYER 9: statements by WhatsApp text and Gmail ==================== */
+var pro9 = {};
+var _custs9 = ui.custs;
+ui.custs = function () {
+  var A = _custs9.apply(ui, arguments).map(function (c) { return c.slice(); });
+  Q.forEach(function (x) {
+    if (x.status === 'done' || x.kind !== 'setContact') return;
+    A.forEach(function (c) { if (c[0] === x.name && x.phone != null) c[1] = x.phone; });
+  });
+  return A;
+};
+pro9.emailOf = function (name) {
+  var e = '';
+  ((D && D.customers) || []).forEach(function (c) { if (c[0] === name && c[5]) e = c[5]; });
+  Q.forEach(function (x) {
+    if (x.status === 'done') return;
+    if (x.kind === 'customer' && x.name === name && x.email) e = x.email;
+    if (x.kind === 'setContact' && x.name === name && x.email != null) e = x.email;
+  });
+  return e;
+};
+pro9.go = function (u) { window.location.href = u; };
+pro9.phoneOf = function (name) { var c = ui.custs().filter(function (x) { return x[0] === name; })[0]; return c ? c[1] : ''; };
+
+/* edit a customer's number / Gmail */
+pro9.editContact = function (i) {
+  var c = snd._L[i]; if (!c) return;
+  $('mq').innerHTML = '<h3>' + esc(c.n) + '</h3><div style="color:var(--mut);font-size:13px">Saved in your Customers sheet, so you only enter it once.</div>' +
+    '<label>WhatsApp / phone number</label><input id="ctPhone" type="tel" placeholder="03xx xxxxxxx" value="' + esc(pro9.phoneOf(c.n)) + '">' +
+    '<label>Gmail / email</label><input id="ctMail" type="email" inputmode="email" placeholder="name@gmail.com" value="' + esc(pro9.emailOf(c.n)) + '">' +
+    '<button class="save" onclick="pro9.saveContact(' + i + ')">Save</button><button class="sm" style="width:100%;margin-top:8px" onclick="ui.closeQC()">Cancel</button>';
+  $('modal5').style.display = 'flex';
+};
+pro9.saveContact = function (i) {
+  var c = snd._L[i], ph = $('ctPhone').value.trim(), em = $('ctMail').value.trim();
+  if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { show('That email does not look right.', 'err'); return; }
+  Q = Q.filter(function (x) { return !(x.status !== 'done' && x.kind === 'setContact' && x.name === c.n); });
+  Q.push({ id: uid(), kind: 'setContact', name: c.n, phone: ph, email: em, status: 'pending' });
+  kvSet('queue', Q); ui.closeQC(); show('Saved.', 'ok'); snd.render(); backend.sync();
+};
+
+/* the Send statements list: WhatsApp (text), Gmail, PDF, edit */
+snd.render = function () {
+  var pr = snd.preset, chips = [['month', 'This month'], ['last', 'Last month'], ['year', 'This year'], ['custom', 'Custom']];
+  var r = snd.range();
+  $('snSeg').innerHTML = '<div class="seg">' + chips.map(function (c) { return '<button class="' + (pr === c[0] ? 'on' : '') + '" onclick="snd.setPreset(\'' + c[0] + '\')">' + c[1] + '</button>'; }).join('') + '</div>' +
+    (pr === 'custom' ? '<div class="row2"><div><label>From</label><input type="date" id="snA" value="' + (snd._a || ymd(new Date())) + '" onchange="snd._a=this.value;snd.render()"></div><div><label>To</label><input type="date" id="snB" value="' + (snd._b || ymd(new Date())) + '" onchange="snd._b=this.value;snd.render()"></div></div>' : '');
+  if (pr === 'custom') { snd._a = $('snA').value; snd._b = $('snB').value; }
+  var L = snd.list(), tot = 0;
+  L.forEach(function (c) { tot += c.bal; });
+  $('snCount').innerHTML = '<b>' + L.length + '</b> customer' + (L.length === 1 ? '' : 's') + (snd.onlyDue ? ' with balance due' : '') + ' &middot; total Rs ' + fmt(tot) + '<br><small>' + fd(r[0]) + ' to ' + fd(r[1]) + '</small>';
+  $('snOnly').checked = snd.onlyDue;
+  snd._L = L;
+  $('snList').innerHTML = L.length ? L.map(function (c, i) {
+    var ph = pro9.phoneOf(c.n), em = pro9.emailOf(c.n);
+    return '<div class="sendrow" style="flex-wrap:wrap"><div class="nm"><b>' + esc(c.n) + '</b><small>' + (ph ? esc(ph) : 'no WhatsApp number') + ' &middot; ' + (em ? esc(em) : 'no email') + '</small></div>' +
+      '<div style="text-align:right;font-weight:800;color:' + (c.bal > 0 ? 'var(--red)' : 'var(--g2)') + '">Rs ' + fmt(c.bal) + '</div>' +
+      '<div style="display:flex;gap:6px;width:100%;margin-top:6px"><button class="w" style="flex:1" onclick="snd.one(' + i + ',\'wa\')">WhatsApp</button>' +
+      '<button class="p" style="flex:1;background:#fde8e6;color:#b3261e" onclick="snd.one(' + i + ',\'mail\')">Gmail</button>' +
+      '<button class="p" style="flex:1" onclick="snd.one(' + i + ',\'pdf\')">PDF</button>' +
+      '<button class="p" onclick="pro9.editContact(' + i + ')" aria-label="Edit number and email">&#9998;</button></div></div>';
+  }).join('') : '<div class="empty">No customers match.</div>';
+};
+snd.mailText = function (S) { return snd.text(S).replace(/\*/g, ''); };
+snd.one = function (i, how) {
+  var c = snd._L[i]; if (!c) return;
+  var S = snd.stmt(c.n), txt = snd.text(S), fn = 'Statement-' + c.n.replace(/[^A-Za-z0-9]+/g, '_') + '.pdf';
+  if (how === 'wa') {
+    if (!S.phone) { show('No WhatsApp number saved for ' + c.n + '. Tap the pencil to add it.', 'err'); pro9.editContact(i); return; }
+    window.open('https://wa.me/' + snd.phone(S.phone) + '?text=' + encodeURIComponent(txt), '_blank'); return;
+  }
+  if (how === 'mail') {
+    var em = pro9.emailOf(c.n);
+    if (!em) { show('No email saved for ' + c.n + '. Tap the pencil to add it.', 'err'); pro9.editContact(i); return; }
+    pro9.go('mailto:' + encodeURIComponent(em).replace('%40', '@') + '?subject=' + encodeURIComponent('Statement - ' + c.n + ' (' + fd(S.from) + ' to ' + fd(S.to) + ')') + '&body=' + encodeURIComponent(snd.mailText(S))); return;
+  }
+  var blob = pdf.build([S]), f;
+  try { f = new File([blob], fn, { type: 'application/pdf' }); } catch (e) { f = null; }
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: fn }).catch(function () {});
+  else pdf.save(blob, fn);
+};
+/* one by one through the whole list */
+snd.waAll = function () { snd.seq('wa'); };
+snd.mailAll = function () { snd.seq('mail'); };
+snd.seq = function (how) {
+  var L = snd._L || []; if (!L.length) return;
+  var key = '_next_' + how, i = snd[key] || 0;
+  while (i < L.length && ((how === 'wa' && !pro9.phoneOf(L[i].n)) || (how === 'mail' && !pro9.emailOf(L[i].n)))) i++;
+  if (i >= L.length) { snd[key] = 0; show('Done. Everyone with a ' + (how === 'wa' ? 'WhatsApp number' : 'email') + ' has been opened.', 'ok'); return; }
+  snd[key] = i + 1;
+  show('Customer ' + (i + 1) + ' of ' + L.length + ': ' + L[i].n + '. Send it, come back and tap again for the next.', 'ok');
+  snd.one(i, how);
+};
+
+/* ==================== pro10: remaining litres on Milk Sale ==================== */
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '.remn{margin:8px 0;padding:10px 12px;border-radius:12px;background:#e9f5ee;border:1px solid #cfe5d8;font-size:13px;color:#16251d;line-height:1.4}' +
+    '.remn b{font-size:17px}.remn.low{background:#fff4dc;border-color:#f0d9a0}.remn.over{background:#fde8e6;border-color:#f0b9b3;color:#8a1f15}.remn small{display:block;color:#5d7366;font-size:11.5px}.remn.over small{color:#8a1f15}';
+  document.head.appendChild(css);
+  ui.remain = function () {
+    var panel = $('bulkPanel'); if (!panel || panel._bulkType !== 'Milk Sale') return;
+    var date = panel._bulkDate, k = saleSession === 'Morning' ? 'm' : 'e', prod = 0, hasProd = false;
+    ui.rows().forEach(function (r) { if (r.t === 'Milk Production' && r.d === date) { prod += num(k === 'm' ? r.m : r.e); hasProd = true; } });
+    var items = panel._bulkItems || [], shown = {}, sold = 0;
+    items.forEach(function (n, i) { shown[n] = 1; var el = $('b_' + k + '_' + i); if (el) sold += num(el.value); });
+    ui.rows().forEach(function (r) { if (r.t === 'Milk Sale' && r.d === date && r.s === saleSession && !shown[r.c]) sold += num(r.l); });
+    var box = $('remBox');
+    if (!box) { box = document.createElement('div'); box.id = 'remBox'; var pr = panel.querySelector('.prog'); if (pr && pr.parentNode) pr.parentNode.insertBefore(box, pr); else return; }
+    var left = prod - sold, cls = 'remn';
+    if (!hasProd || prod <= 0) { box.className = 'remn'; box.innerHTML = '<small>No ' + saleSession.toLowerCase() + ' milk production entered for this date yet. Sold so far: <b>' + pro.L(sold) + ' L</b></small>'; return; }
+    if (left < -0.004) cls += ' over'; else if (left < prod * 0.1) cls += ' low';
+    box.className = cls;
+    box.innerHTML = (left < -0.004 ? '⚠️ Over production by <b>' + pro.L(-left) + ' L</b>' : 'Remaining: <b>' + pro.L(left) + ' L</b>') +
+      '<small>' + saleSession + ' production ' + pro.L(prod) + ' L − sold ' + pro.L(sold) + ' L</small>';
+  };
+  var _bs10 = ui.bulkSum;
+  ui.bulkSum = function () { _bs10.apply(ui, arguments); try { ui.remain(); } catch (e) {} };
+})();
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
