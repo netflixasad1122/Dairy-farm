@@ -368,6 +368,10 @@ body.simple #pgEnter .types>*{width:auto!important;min-width:0;white-space:norma
 #kgBox .kgl>div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px}
 #kgBox .kgl .kgsum{border-top:1px solid var(--line);font-weight:700;margin-top:4px}
 html[data-theme=dark] #kgBox .kgb.on{background:#1d3a2b;color:#8fe0b3}
+.fbrow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0}
+.fbrow input{margin:0 0 6px}.fbrow .fbg{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}.fbrow .fbg input{margin:0}
+.fbtot{font-size:16px;margin:8px 0}
+.fbrow small{display:block;color:var(--mut);font-size:12px;margin-bottom:2px}.fbrow .fbg{grid-template-columns:1fr 1fr}.fbrow .fbg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.fbrow .fbg2 input{margin:0}
 </style>
 </head>
 <body>
@@ -5632,7 +5636,7 @@ fdx.render = function () {
     (O.length ? '<div class="owebox"><div class="oh"><span>You still owe suppliers</span><b>Rs ' + fmt(owe) + '</b></div>' + O.map(function (s) {
       return '<div class="or"><div><b>' + esc(s.name) + '</b><small>Rs ' + fmt(s.left) + ' left of Rs ' + fmt(s.bought) + ' bought</small></div><button class="sm" data-s="' + esc(s.name) + '" onclick="fdx.payForm(this.getAttribute(\'data-s\'))">Pay</button></div>';
     }).join('') + '</div>' : '') +
-    '<div class="btns" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px"><button class="save" style="flex:1;margin:0" onclick="fdx.form(\'Bought\')">+ Bought</button><button class="save" style="flex:1;margin:0;background:#4f6fb6" onclick="fdx.form(\'Used\')">+ Used</button><button class="sm" style="flex:1;margin:0" onclick="fdx.form(\'Opening\')">Opening stock</button></div>' +
+    '<div class="btns" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px"><button class="save" style="flex:1;margin:0" onclick="fb.open()">+ Bought</button><button class="save" style="flex:1;margin:0;background:#4f6fb6" onclick="fdx.form(\'Used\')">+ Used</button><button class="sm" style="flex:1;margin:0" onclick="fdx.form(\'Opening\')">Opening stock</button></div>' +
     (ks.length ? ks.map(function (k) {
       var s = S[k], low = s.days !== null && s.days < 7;
       return '<div class="stc fcard"><div class="h"><b>' + esc(s.item) + '</b>' + (low ? '<span class="tagw r">Low: about ' + Math.max(0, Math.floor(s.days)) + ' days</span>' : s.left <= 0 ? '<span class="tagw r">Finished</span>' : '<span class="tagw g">OK</span>') + '</div>' +
@@ -5992,6 +5996,82 @@ stf.payForm = function (i, mode) {
   var d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1);
   var prev = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2), c = stf.calc(stf._L[i], stf._yr);
   if (c.months.indexOf(prev) >= 0 && Array.prototype.some.call(sel.options, function (o) { return o.value === prev; })) sel.value = prev;
+};
+
+/* ==================== pro21: one shop bill with several feed items ==================== */
+var fb = { n: 0 };
+fb.row = function () {
+  var k = fb.n++;
+  return '<div class="fbrow" id="fbr' + k + '"><input id="fbI' + k + '" list="fbIL" placeholder="Item (e.g. Wanda, Khal)" oninput="fb.sum()">' +
+    '<div class="fbg"><div><small>Quantity</small><input id="fbQ' + k + '" type="number" inputmode="decimal" step="any" oninput="fb.calc(' + k + ',\'q\')"></div><div><small>Unit</small><input id="fbU' + k + '" list="fxUL" value="bags" oninput="fb.calc(' + k + ',\'u\')"></div></div>' +
+    '<div class="fbg2"><div><small id="fbRL' + k + '">Rate per bag (Rs)</small><input id="fbR' + k + '" type="number" inputmode="decimal" step="any" oninput="fb.calc(' + k + ',\'r\')"></div><div><small>Amount (Rs)</small><input id="fbA' + k + '" type="number" inputmode="decimal" step="any" oninput="fb.calc(' + k + ',\'a\')"></div></div></div>';
+};
+fb.open = function () {
+  var P = ui.effLists().partners || [], items = Object.keys(fdx.stock()).sort(); fb.n = 0;
+  stf.open('<h3>Feed bought from a shop</h3><div style="color:var(--mut);font-size:13px">Add every item on the bill. Type the quantity and the rate per kg, bag or ton and the amount is worked out. Or type the amount and the rate is worked out.</div>' +
+    '<label>Shop / supplier</label><input id="fbS" list="fbSL" placeholder="Shop name"><datalist id="fbSL">' + fdx.suppliers().map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</datalist>' +
+    '<datalist id="fbIL">' + items.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</datalist><datalist id="fxUL"><option>bags</option><option>kg</option><option>ton</option><option>maund</option><option>trolley</option></datalist>' +
+    '<div id="fbRows">' + fb.row() + fb.row() + '</div>' +
+    '<button type="button" class="sm" style="margin:6px 0" onclick="fb.add()">+ Add another item</button>' +
+    '<div class="fbtot" id="fbTot">Bill total: <b>Rs 0</b></div>' +
+    '<label>Paid now (Rs) <small style="color:var(--mut)">leave empty if you paid all</small></label><input id="fbP" type="number" inputmode="decimal" step="any" oninput="fb.sum()"><div id="fbH" style="font-weight:700;margin:4px 0;color:var(--red)"></div>' +
+    '<label>Paid by (partner)</label><select id="fbW"><option value="">Choose...</option>' + P.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select>' +
+    pro17.box(true) + stf.fld('fbD', 'Date', ymd(new Date()), 'date') + stf.fld('fbO', 'Note (optional)', '') +
+    '<button class="save" onclick="fb.save()">Save bill</button>' + stf.cancel);
+};
+fb.calc = function (k, src) {
+  var q = num($('fbQ' + k).value), r = $('fbR' + k), a = $('fbA' + k), u = ($('fbU' + k).value.trim() || 'unit'), lab = $('fbRL' + k);
+  if (lab) lab.textContent = 'Rate per ' + u.replace(/s$/i, '') + ' (Rs)';
+  if (src === 'a') { if (q > 0 && num(a.value) > 0) r.value = String(Math.round(num(a.value) / q * 100) / 100); else r.value = ''; }
+  else if (src !== 'u' && num(r.value) > 0) a.value = String(Math.round(q * num(r.value) * 100) / 100);
+  fb.sum();
+};
+fb.add = function () { $('fbRows').insertAdjacentHTML('beforeend', fb.row()); };
+fb.items = function () {
+  var out = [];
+  for (var k = 0; k < fb.n; k++) {
+    var i = $('fbI' + k); if (!i) continue;
+    var name = i.value.trim(), q = num($('fbQ' + k).value), a = num($('fbA' + k).value), u = $('fbU' + k).value.trim() || 'bags';
+    if (!name && !q && !a) continue;
+    out.push({ name: name, q: q, a: a, u: u });
+  }
+  return out;
+};
+fb.sum = function () {
+  var L = fb.items(), t = 0; L.forEach(function (x) { t += x.a; });
+  $('fbTot').innerHTML = 'Bill total: <b>Rs ' + fmt(t) + '</b>' + (L.length ? ' <span style="color:var(--mut)">(' + L.length + ' item' + (L.length > 1 ? 's' : '') + ')</span>' : '');
+  var pe = $('fbP').value, p = pe === '' ? t : num(pe);
+  $('fbH').textContent = t > 0 && p < t ? 'You will still owe Rs ' + fmt(t - p) : '';
+};
+fb.save = function () {
+  var L = fb.items(), sup = $('fbS').value.trim(), p = $('fbW').value, d = $('fbD').value, note = $('fbO').value.trim();
+  if (!L.length) { show('Add at least one item.', 'err'); return; }
+  var known = {}; Object.keys(fdx.stock()).forEach(function (k) { known[k.toLowerCase()] = k; });
+  for (var i = 0; i < L.length; i++) {
+    var x = L[i];
+    if (!x.name) { show('Item ' + (i + 1) + ': type the item name.', 'err'); return; }
+    if (!(x.q > 0)) { show(x.name + ': enter the quantity.', 'err'); return; }
+    if (!(x.a > 0)) { show(x.name + ': enter its price in Rs.', 'err'); return; }
+    x.name = known[x.name.toLowerCase()] || x.name;
+  }
+  if (!d || d > ymd(new Date())) { show('Pick a date that is not in the future.', 'err'); return; }
+  var total = 0; L.forEach(function (x) { total += x.a; });
+  var paid = $('fbP').value === '' ? total : num($('fbP').value);
+  if (paid > total + 0.001) { show('Paid now cannot be more than the bill total (Rs ' + fmt(total) + ').', 'err'); return; }
+  if (paid < total - 0.001 && !sup) { show('Type the shop name so you can track what you owe.', 'err'); return; }
+  if (paid > 0 && !p) { show('Choose which partner paid.', 'err'); return; }
+  var left = paid, bill = uid();
+  L.forEach(function (x, i) {
+    var share = i === L.length - 1 ? Math.round(left * 100) / 100 : Math.round(paid * x.a / total * 100) / 100; left -= share;
+    Q.push({ id: uid(), kind: 'feed', date: d, ftype: 'Bought', item: x.name, qty: x.q, unit: x.u, amount: x.a, paid: share, supplier: sup, partner: p, notes: note, status: 'pending' });
+  });
+  if (paid > 0) {
+    var what = L.map(function (x) { return x.name + ' ' + x.q + ' ' + x.u; }).join(', ');
+    Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(paid), category: 'Feed', notes: ('Feed - ' + what + (sup ? ' (' + sup + ')' : '') + (paid < total ? ' part payment' : '') + (note ? ' ' + note : '')).slice(0, 240), partner: p, fat: '', session: '', by: CFG && CFG.name, photo: pro17.photo || undefined, status: 'pending' });
+  }
+  pro17.photo = ''; kvSet('queue', Q); ui.closeQC();
+  show('Saved ' + L.length + ' item' + (L.length > 1 ? 's' : '') + '. ' + (paid > 0 ? 'Rs ' + fmt(paid) + ' added to Expenses (Feed)' : 'Nothing paid yet') + (paid < total ? '. You still owe Rs ' + fmt(total - paid) + '.' : '.'), 'ok');
+  ui.renderAll(); fdx.render(); backend.sync();
 };
 
 /* ==================== INIT ==================== */
