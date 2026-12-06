@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#1f6140">
+<script>try{var __t=localStorage.getItem("theme");if(__t==="dark"||(__t==="auto"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <title>Dairy Farm</title>
 <style>
@@ -275,6 +276,86 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
 .cft{width:100%;border-collapse:collapse;font-size:12px}.cft th{font-size:9.5px!important;letter-spacing:0!important;text-transform:none!important}.cft th,.cft td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:right}.cft th:first-child,.cft td:first-child{text-align:left}
 .pos{color:var(--g2);font-weight:700}.neg{color:var(--red);font-weight:700}
 </style>
+<style id="pro16css">
+/* ---- Milk Sale redesign ---- */
+#remBox.remn{margin:10px 0;padding:12px 14px;border-radius:14px;background:#fff4dc;border:1px solid #f0d9a0;color:#5a4410}
+.remn .rml{display:block;font-size:13px;color:#5a4410}.remn .rmv{display:block;font-size:26px;font-weight:800;color:#8a6410;line-height:1.2}
+.remn small{display:block;font-size:12px;color:#5a4410}.remn .rbar{height:6px;border-radius:99px;background:#f0e2b8;margin-top:8px;overflow:hidden}.remn .rbar i{display:block;height:100%;background:#d89b1d}
+#remBox.remn.low{background:#ffeccc;border-color:#f0c880}.remn.low .rmv{color:#a35a00}
+#remBox.remn.over{background:#fde8e6;border-color:#f0b9b3}.remn.over .rml,.remn.over small{color:#8a1f15}.remn.over .rmv{color:#b3261e}.remn.over .rbar{background:#f4c9c4}.remn.over .rbar i{background:#c0392b}
+.srow,.srow.has,.srow.st-due,.srow.st-fixed{border-left:1px solid var(--line);border-radius:14px}
+.srow .top{gap:8px}
+.srow .ratebtn{color:var(--g2);font-weight:700}
+.srow .lit input{width:92px;border:1px dashed #9ab;font-size:20px}
+.srow.has .lit input{border:2px solid var(--g2)}
+.pl5{width:36px;height:36px;border-radius:10px;border:0;background:#e9f5ee;color:var(--g2);font-weight:800;font-size:14px;margin:0;padding:0;flex:none;align-self:flex-start;margin-top:4px}
+.sfoot{gap:8px}
+.sfoot button{flex:1 1 44%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 8px;font-size:13px}
+.sfoot button:nth-child(3){flex-basis:100%;border:0;background:none}
+#bulkBar{border-radius:0;border-left:0;border-right:0;margin-left:-14px;margin-right:-14px;padding:12px 14px}
+#bulkSum .tl{display:block;font-size:12px;color:var(--mut);font-weight:500}#bulkSum b{font-size:17px}
+/* ---- supplier dues, statements ---- */
+.owebox{background:#fdeceb;border:1px solid #f0b9b3;border-radius:14px;padding:12px 14px;margin:10px 0}
+.owebox .oh{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;color:#8a1f15}.owebox .oh b{font-size:20px}
+.owebox .or{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0 0;margin-top:8px;border-top:1px solid #f0c9c4}.owebox .or small{display:block;color:#8a1f15;font-size:12px}
+.owebox .or .sm{margin:0}
+.sentbar{margin-top:6px;font-size:13px;color:var(--g2)}
+#themeBtn{cursor:pointer;font-size:17px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.16);margin-right:6px;line-height:1}
+/* ---- dark mode ---- */
+html[data-theme=dark]{color-scheme:dark;--g1:#1f6140;--g2:#33a06c;--g3:#3fae78;--cream:#2a2414;--amber:#e0a93a;--ink:#e7efe9;--mut:#9db1a5;--line:#2a3b31;--bg:#0e1511;--card:#16211b;--red:#ff7b6b;--shadow:0 1px 2px rgba(0,0,0,.45)}
+html[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+html[data-theme=dark] #bulkPanel,html[data-theme=dark] #modal5 .sheet,html[data-theme=dark] .card,html[data-theme=dark] .chip,html[data-theme=dark] .chips button,html[data-theme=dark] .datebar button,html[data-theme=dark] .empty,html[data-theme=dark] .mc,html[data-theme=dark] .setup-card,html[data-theme=dark] .t,html[data-theme=dark] .tabs,html[data-theme=dark] .who,html[data-theme=dark] button.sel,html[data-theme=dark] button.sm,html[data-theme=dark] table,html[data-theme=dark] .nt .ck{background:var(--card);color:var(--ink)}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea,html[data-theme=dark] input.bulk-input,html[data-theme=dark] .bi input,html[data-theme=dark] .brow.prod input{background:#0f1913;color:var(--ink);border-color:#34493c}
+html[data-theme=dark] input::placeholder{color:#5f7568}
+html[data-theme=dark] .seg,html[data-theme=dark] .fbar,html[data-theme=dark] .sendrow .p,html[data-theme=dark] .srow .rk,html[data-theme=dark] button.refresh,html[data-theme=dark] #pull-to-refresh{background:#1e2c24;color:var(--ink)}
+html[data-theme=dark] .seg button{color:var(--mut)}
+html[data-theme=dark] .seg button.on{background:var(--card);color:var(--g3)}
+html[data-theme=dark] .li span.ic,html[data-theme=dark] .logrow .a,html[data-theme=dark] .tagx,html[data-theme=dark] .tagx.fix,html[data-theme=dark] .pl5{background:#1d3a2b;color:#8fe0b3}
+html[data-theme=dark] .att{background:#2b2615;color:var(--ink)}html[data-theme=dark] .att.bad,html[data-theme=dark] .logrow .a.del,html[data-theme=dark] .err,html[data-theme=dark] .qi.conflict,html[data-theme=dark] .qi.error{background:#3a1f1c;color:#ffb4a8}html[data-theme=dark] .att.good,html[data-theme=dark] .ok{background:#16301f;color:#9fe3b8}
+html[data-theme=dark] th{background:#1b2a22;color:var(--mut)}
+html[data-theme=dark] td,html[data-theme=dark] th{border-color:var(--line)}
+html[data-theme=dark] .prog .pb{background:#25382d}
+html[data-theme=dark] #bulkBar{background:rgba(22,33,27,.97);border-color:var(--line)}
+html[data-theme=dark] #remBox.remn{background:#2b2615;border-color:#4a3d1a;color:#e8d9a8}html[data-theme=dark] .remn .rml,html[data-theme=dark] .remn small{color:#d6c48a}html[data-theme=dark] .remn .rmv{color:#f0c04a}html[data-theme=dark] .remn .rbar{background:#44391a}
+html[data-theme=dark] #remBox.remn.over{background:#3a1f1c;border-color:#6b2e28}html[data-theme=dark] .remn.over .rmv{color:#ff9b8d}html[data-theme=dark] .remn.over .rml,html[data-theme=dark] .remn.over small{color:#ffb4a8}
+html[data-theme=dark] .owebox{background:#3a1f1c;border-color:#6b2e28}html[data-theme=dark] .owebox .oh,html[data-theme=dark] .owebox .or small{color:#ffb4a8}html[data-theme=dark] .owebox .or{border-color:#5a2a26}
+html[data-theme=dark] .srow .lit input{border-color:#4a6355}html[data-theme=dark] .srow.has .lit input{border-color:var(--g2)}
+html[data-theme=dark] .srow,html[data-theme=dark] .brow{border-color:var(--line)}
+html[data-theme=dark] [style*="background:#fff"],html[data-theme=dark] [style*="background: #fff"],html[data-theme=dark] [style*="background:white"]{background:var(--card)!important;color:var(--ink)!important}
+html[data-theme=dark] [style*="background:#e9f5ee"],html[data-theme=dark] [style*="background:#eaf4ee"],html[data-theme=dark] [style*="background:#e6f2ec"],html[data-theme=dark] [style*="background:#eef4f0"],html[data-theme=dark] [style*="background:#f0f6f4"]{background:#1d3a2b!important;color:var(--ink)!important}
+html[data-theme=dark] [style*="background:#fff8e1"],html[data-theme=dark] [style*="background:#fff4dc"],html[data-theme=dark] [style*="background:#fff7e0"],html[data-theme=dark] [style*="background:#fffbe6"]{background:#2b2615!important;color:var(--ink)!important}
+html[data-theme=dark] [style*="background:#fde8e6"],html[data-theme=dark] [style*="background:#fdeceb"],html[data-theme=dark] [style*="background:#fadada"]{background:#3a1f1c!important;color:#ffb4a8!important}
+html[data-theme=dark] [style*="background:#eef3fb"],html[data-theme=dark] [style*="background:#e8eefb"]{background:#1b2740!important;color:var(--ink)!important}
+html[data-theme=dark] [style*="color:#16251d"],html[data-theme=dark] [style*="color:#14231a"],html[data-theme=dark] [style*="color:#000"]{color:var(--ink)!important}
+html[data-theme=dark] [style*="color:#5d7366"],html[data-theme=dark] [style*="color:#4a6355"]{color:var(--mut)!important}
+html[data-theme=dark] h3,html[data-theme=dark] h4,html[data-theme=dark] .page-title{color:var(--ink)}
+html[data-theme=dark] .logo{background:rgba(255,255,255,.12)}
+html[data-theme=dark] #bulkTitle{color:var(--g3)}html[data-theme=dark] #bulkPanel h3,html[data-theme=dark] #bulkPanel h4{color:var(--g3);border-color:var(--line)}
+html[data-theme=dark] .mbal,html[data-theme=dark] .pbar .pnav,html[data-theme=dark] .pbar .plabel,html[data-theme=dark] details.cust,html[data-theme=dark] .rp-kpi,html[data-theme=dark] .rp-card,html[data-theme=dark] .rp-acc,html[data-theme=dark] .anr,html[data-theme=dark] .erow,html[data-theme=dark] .stc,html[data-theme=dark] .sendrow,html[data-theme=dark] .li,html[data-theme=dark] .kpi,html[data-theme=dark] .panel,html[data-theme=dark] .nt{background:var(--card);border-color:var(--line);color:var(--ink)}
+html[data-theme=dark] .pbar .pnav{color:var(--g3);border-color:#34493c}html[data-theme=dark] .pbar .plabel{border-color:#34493c}
+html[data-theme=dark] .rp-sp,html[data-theme=dark] .stc .m3 div{background:#1b2a22;border-color:var(--line);color:var(--ink)}
+html[data-theme=dark] .rp-sbar,html[data-theme=dark] .rl .bw,html[data-theme=dark] .bw{background:#25382d}
+html[data-theme=dark] .rp-acc>summary .ico,html[data-theme=dark] .anc,html[data-theme=dark] .stc .chip{background:#1d3a2b;color:#8fe0b3}html[data-theme=dark] .stc .chip.l{background:#2a3b31;color:#b5c4bb}
+html[data-theme=dark] .anc.w,html[data-theme=dark] .tagw{background:#3a3217;color:#f0c04a}html[data-theme=dark] .tagw.r{background:#3a1f1c;color:#ffb4a8}html[data-theme=dark] .tagw.g{background:#16301f;color:#9fe3b8}
+html[data-theme=dark] td{background:transparent;color:var(--ink)}html[data-theme=dark] tr:nth-child(even) td{background:rgba(255,255,255,.03)}
+html[data-theme=dark] .chip.active,html[data-theme=dark] .chips button.on{background:#1d3a2b;color:#8fe0b3;border-color:var(--g2)}
+html[data-theme=dark] button:not([class]){background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] .rp-kpi b,html[data-theme=dark] .rp-card b,html[data-theme=dark] .kpi b{color:var(--ink)}
+html[data-theme=dark] .mbal td,html[data-theme=dark] .mbal th{background:transparent}
+html[data-theme=dark] button[class=""],html[data-theme=dark] button:not([class]){background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] summary,html[data-theme=dark] h5,html[data-theme=dark] .rp-acc .hd,html[data-theme=dark] .rp-card b,html[data-theme=dark] .rp-acc b{color:var(--ink)}
+html[data-theme=dark] .hd{color:var(--mut)}
+html[data-theme=dark] .pbar .plabel b,html[data-theme=dark] .pbar .plabel{color:var(--ink)}html[data-theme=dark] .pbar .plabel small{color:var(--mut)}
+body.simple #themeBtn{display:none}
+body.simple #pgEnter #recent .sm{display:none}
+body.simple #pgEnter .types{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible!important;flex-wrap:wrap}
+body.simple #pgEnter .types>*{width:auto!important;min-width:0;white-space:normal;text-align:left;margin:0!important}
+.mbal.fold{display:none}.mbal.fold.open{display:block}
+.mbsum{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin:0 0 12px;cursor:pointer}
+.mbsum span{flex:1;font-weight:600}.mbsum b{font-size:18px;color:var(--g2)}.mbsum small{color:var(--mut)}
+#moreAdv{display:none}#moreAdv.open{display:block}
+#moreAdvBtn .ch{transition:transform .15s}#moreAdvBtn.open .ch{transform:rotate(180deg)}
+</style>
 </head>
 <body>
 <header>
@@ -284,6 +365,7 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
   </div>
   <span id="stat" onclick="ui.sync()">...</span>
   <span id="sheetSwitcher" onclick="ui.tab('Y')">Years</span>
+  <span id="themeBtn" onclick="pro16.toggle()" aria-label="Dark mode">&#127769;</span>
   <span id="gear" onclick="pro6.account()">&#9881;</span>
 </header>
 
@@ -446,6 +528,8 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
   <div class="page-title">More</div>
   <div class="page-sub">Tools, security and settings</div>
   <div class="li" onclick="ui.tab('N')"><span class="ic">&#128276;</span><div>Reminder notes<small>Things to remember, with due dates</small></div><span class="ch">&rsaquo;</span></div>
+  <div class="li" onclick="pro16.toggle()"><span class="ic">&#127769;</span><div>Dark mode<small id="dmState">Off</small></div><span class="ch">&rsaquo;</span></div>
+  <div class="li" id="liStaff" onclick="ui.tab('K')"><span class="ic">&#128119;</span><div>Staff and salaries<small>Hiring date, monthly salary, raises, payments</small></div><span class="ch">&rsaquo;</span></div>
   <div class="li" onclick="ui.tab('T')"><span class="ic">&#128228;</span><div>Send statements<small>PDF for all customers or one, by WhatsApp or email</small></div><span class="ch">&rsaquo;</span></div>
   <div class="li" onclick="ui.tab('F')"><span class="ic">&#129534;</span><div>Expense report<small>Detailed: category, month, partner, every entry</small></div><span class="ch">&rsaquo;</span></div>
   <div class="li" onclick="ui.tab('W')"><span class="ic">&#128200;</span><div>Cash flow<small>Money in, money out, by month and partner</small></div><span class="ch">&rsaquo;</span></div>
@@ -517,6 +601,11 @@ h4 { color:var(--g2); border-bottom:0; font-size:13px; text-transform:uppercase;
     <small style="color:var(--mut)">WhatsApp sends the summary text to that customer's number. Gmail opens a ready email to their address. PDF makes the full statement file, so you can attach it in WhatsApp or Gmail. Tap the pencil to save a customer's number and email.</small>
   </div>
   <div id="snList"></div>
+</main>
+<main id="pgStaff" style="display:none">
+  <div class="page-title">Staff and salaries</div>
+  <div class="page-sub">Who works for you, hiring date, monthly salary, raises and payments.</div>
+  <div id="stfBody"></div>
 </main>
 <div id="modal5" onclick="if(event.target===this)ui.closeQC()"><div class="sheet" id="mq"></div></div>
 <nav id="nav">
@@ -1540,7 +1629,7 @@ var ui = {
 
     // Convert to objects, keeping the year if it exists as the 15th element
     var synced = entries.map(function(a) {
-      var obj = { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13], s: (a[15] === 'Morning' || a[15] === 'Evening') ? a[15] : '' };
+      var obj = { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13], s: (a[15] === 'Morning' || a[15] === 'Evening') ? a[15] : '', row: a[16] };
       if (a.length > 14) obj.year = a[14];
       return obj;
     });
@@ -1572,10 +1661,10 @@ var ui = {
     return result.concat(pending);
   },
   toObj: function (a) {
-    return { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13], s: (a[15] === 'Morning' || a[15] === 'Evening') ? a[15] : '' };
+    return { d: a[0], t: a[1], a: a[2], c: a[3], m: a[4], e: a[5], l: a[6], r: a[7], amt: a[8], cat: a[9], n: a[10], p: a[11], f: a[12], u: a[13], s: (a[15] === 'Morning' || a[15] === 'Evening') ? a[15] : '', row: a[16] };
   },
   qObj: function (x) {
-    return { d: x.date, t: x.type, a: x.animal, c: x.customer, m: x.morning, e: x.evening, l: x.litres, r: x.rate, amt: x.amount, cat: x.category, n: x.notes, p: x.partner, f: x.fat, u: x.by, s: x.session || '', q: 1 };
+    return { d: x.date, t: x.type, a: x.animal, c: x.customer, m: x.morning, e: x.evening, l: x.litres, r: x.rate, amt: x.amount, cat: x.category, n: x.notes, p: x.partner, f: x.fat, u: x.by, s: x.session || '', q: 1, qid: x.id };
   },
   isEntry: function (x) { return !x.kind || x.kind === 'entry'; },
   bill: function (r) { return Math.round(num(r.l) * num(r.r)); },
@@ -1592,6 +1681,7 @@ var ui = {
     if (x.kind === 'customer') return 'New customer | ' + x.name + (x.phone ? ' | ' + x.phone : '');
     if (x.kind === 'animal') return 'New animal | ' + x.tag + (x.akind ? ' | ' + x.akind : '');
     if (x.kind === 'setUsual') return 'List change | ' + x.name + ' | ' + x.usual;
+    if (x.kind === 'staff') return 'Staff | ' + x.name + ' | ' + ({ add: 'new person', edit: 'details', raise: 'salary change', status: x.status === 'Left' ? 'left' : 'rejoined' }[x.op] || x.op);
     if (x.kind === 'setContact') return 'Contact | ' + x.name + (x.phone ? ' | ' + x.phone : '') + (x.email ? ' | ' + x.email : '');
     if (x.kind === 'animalStatus') return 'Animal | ' + x.tag + ' | ' + (x.status === 'Dry' ? 'marked dry' : 'back to milking');
     if (x.kind === 'deleteSale') return 'DELETE sale | ' + x.customer + ' | ' + x.session + ' | ' + fdm(x.date);
@@ -2338,7 +2428,7 @@ var ui = {
     if (keepAll) D.all = keepAll;
     return kvSet('data', D);
   },
-  sync: function () { backend.sync(); }
+  sync: function () { backend._force = true; backend.sync(); }
 };
 
 /* ==================== BACKEND ==================== */
@@ -2381,10 +2471,41 @@ var backend = {
     busy = true;
     ui.setStat();
     (async function () {
+      var syncResp = null, force = backend._force; backend._force = false;
+      function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'breeding' ? 'saveBreeding' : 'save'; }
+      var pend = Q.filter(function (x) { return x.status === 'pending'; });
+      if (pend.length && !backend._noBatch) {
+        var chunks = [], cur = [], csz = 0;
+        pend.forEach(function (it) { var n = it.photo ? it.photo.length : 400; if (cur.length && (cur.length >= 40 || csz + n > 1500000)) { chunks.push(cur); cur = []; csz = 0; } cur.push(it); csz += n; });
+        if (cur.length) chunks.push(cur);
+        for (var s = 0; s < chunks.length; s++) {
+          var chunk = chunks[s], r = null;
+          try {
+            r = await backend.api(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ email: CFG.email, dev: CFG.dev, action: 'batch', have: '',
+                items: chunk.map(function (it) { return { action: actOf(it), entry: it }; }) }) });
+          } catch (e) { throw e; }
+          if (r && r.ok && Array.isArray(r.results) && r.results.length === chunk.length) {
+            chunk.forEach(function (it, n) {
+              var res = r.results[n] || {};
+              if (res.ok) it.status = 'done';
+              else if (res.conflict) { it.status = 'conflict'; it.err = res.error; }
+              else { it.status = 'error'; it.err = res.error || 'Error'; }
+            });
+            if (r.sync && r.sync.ok && !r.sync.same) syncResp = r.sync;
+          } else {
+            if (r && (r.error === 'bad key' || r.error === 'unauthorized')) throw new Error('Wrong secret key. Tap ⚙ to fix.');
+            if (r && r.code) break;
+            backend._noBatch = true; break;
+          }
+        }
+        Q = Q.filter(function (x) { return x.status !== 'done'; });
+        await kvSet('queue', Q);
+      }
       for (var i = 0; i < Q.length; i++) {
         var it = Q[i];
         if (it.status !== 'pending') continue;
-        var act = it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : 'save';
+        var act = actOf(it);
         try {
           var res = await backend.api(CFG.url, {
             method: 'POST',
@@ -2401,13 +2522,18 @@ var backend = {
       }
       Q = Q.filter(function (x) { return x.status !== 'done'; });
       await kvSet('queue', Q);
-      var d = await backend.api(CFG.url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ email: CFG.email, dev: CFG.dev, action: 'sync' })
-      });
+      var d = syncResp;
+      if (!d) {
+        var have = (!force && D && D.stamp && !pend.length && !Q.some(function (x) { return x.status === 'pending'; })) ? D.stamp : '';
+        d = await backend.api(CFG.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ email: CFG.email, dev: CFG.dev, action: 'sync', have: have })
+        });
+      }
       if (!d.ok) throw new Error(d.error === 'bad key' ? 'Wrong secret key' : (d.error || 'sync failed'));
-      await ui.applySync(d);
+      if (d.same) { D.at = Date.now(); }
+      else await ui.applySync(d);
       if (reportScope === 'all') await ui.loadAllYears();
       online = true;
       lastErr = '';
@@ -2581,7 +2707,7 @@ var pro = {
       '<tr><td>Evening</td><td>' + pro.L(d.pe) + '</td><td>' + pro.L(d.se) + '</td><td>' + fmt(d.be) + '</td></tr>' +
       (d.sn ? '<tr><td>No session</td><td>-</td><td>' + pro.L(d.sn) + '</td><td>' + fmt(d.bn) + '</td></tr>' : '') +
       '<tr><td><b>Total</b></td><td><b>' + pro.L(d.prod) + '</b></td><td><b>' + pro.L(d.sold) + '</b></td><td><b>' + fmt(d.sales) + '</b></td></tr></table>' +
-      '<div class="crow"><span>Not sold (home use, calves, loss)</span><b>' + pro.L(c.notSold) + ' L</b></div></div>' +
+      pro13.closeRows(c) + '</div>' +
       '<div class="panel"><div class="crow"><span>Milk sales (credit + cash)</span><b>Rs ' + fmt(d.sales) + '</b></div>' +
       '<div class="crow"><span>Payments received</span><b class="pos">Rs ' + fmt(d.paid) + '</b></div>' +
       '<div class="crow"><span>Expenses</span><b class="neg">Rs ' + fmt(d.exp) + '</b></div>' +
@@ -2598,7 +2724,7 @@ var pro = {
     return '*' + b.name + ' - Daily closing*\n' + fd(c.date) +
       '\n\nMilk produced: ' + pro.L(d.prod) + ' L (Morning ' + pro.L(d.pm) + ', Evening ' + pro.L(d.pe) + ')' +
       '\nMilk sold: ' + pro.L(d.sold) + ' L (Morning ' + pro.L(d.sm) + ', Evening ' + pro.L(d.se) + ')' +
-      '\nNot sold: ' + pro.L(c.notSold) + ' L' +
+      pro13.closeText(c) +
       '\n\nSales: Rs ' + fmt(d.sales) + '\nPayments received: Rs ' + fmt(d.paid) + '\nExpenses: Rs ' + fmt(d.exp) +
       '\n*Net cash: Rs ' + fmt(c.net) + '*' + (CFG && CFG.name ? '\n\nEntered by ' + CFG.name : '');
   },
@@ -2610,7 +2736,7 @@ var pro = {
       '<tr><td>Evening</td><td>' + pro.L(d.pe) + '</td><td>' + pro.L(d.se) + '</td><td>' + fmt(d.be) + '</td></tr>' +
       (d.sn ? '<tr><td>No session</td><td>-</td><td>' + pro.L(d.sn) + '</td><td>' + fmt(d.bn) + '</td></tr>' : '') +
       '<tr><td><b>Total</b></td><td><b>' + pro.L(d.prod) + '</b></td><td><b>' + pro.L(d.sold) + '</b></td><td><b>' + fmt(d.sales) + '</b></td></tr></table>' +
-      '<table><tr><td>Not sold (home use, calves, loss)</td><td>' + pro.L(c.notSold) + ' L</td></tr>' +
+      '<table>' + pro13.closePrint(c) +
       '<tr><td>Payments received</td><td>Rs ' + fmt(d.paid) + '</td></tr><tr><td>Expenses</td><td>Rs ' + fmt(d.exp) + '</td></tr>' +
       '<tr><td><b>Net cash</b></td><td><b>Rs ' + fmt(c.net) + '</b></td></tr></table>';
     ui.printHtml('Daily closing', html, fd(c.date));
@@ -3232,6 +3358,16 @@ ui.loadReport = function () {
   var soldTbl = rp.tbl([sdB.monthly ? 'Month' : 'Date', 'Morning', 'Evening', 'Total'], sk.map(function (k) { var v = sdB.data[k]; return [rp.lbl(k, sdB.monthly), pro.L(v.m), pro.L(v.e), '<b>' + pro.L(v.m + v.e + v.n) + '</b>']; }));
   h += rp.acc('🥛', 'Milk sales', 'Rs ' + fmt(R.sales), spl + '<h5>By ' + (sdB.monthly ? 'month' : 'day') + '</h5>' + soldTbl, true);
 
+  /* ---- Milk accounting ---- */
+  (function () {
+    var u = pro13.uses(a, b), un = R.milk - R.soldL - u.total;
+    var rows = '<div class="kv"><span>Milk produced</span><b>' + pro.L(R.milk) + ' L</b></div><div class="kv"><span>Milk sold</span><b>' + pro.L(R.soldL) + ' L</b></div>' +
+      Object.keys(u.by).map(function (k) { return '<div class="kv"><span>' + esc(k) + '</span><b>' + pro.L(u.by[k]) + ' L</b></div>'; }).join('') +
+      '<div class="kv tot"><span>Not recorded</span><b class="' + (un < -0.004 ? 'neg' : '') + '">' + pro.L(un) + ' L</b></div>' +
+      '<div class="bulk-hint">Not recorded = produced − sold − used. Add what was used (home, calves, waste) under Enter &gt; Milk Use so this reaches zero.</div>';
+    h += rp.acc('&#9878;&#65039;', 'Milk accounting', pro.L(un) + ' L unrecorded', rows, false);
+  })();
+
   /* ---- Customers ---- */
   var B = ui.balances('9999-12-31'), ck = ui.sortObj(R.byCust);
   var crow = ck.map(function (k) { var c = R.byCust[k], bal = B[k] ? B[k].bal : 0; return [esc(k || '-'), pro.L(c.l), fmt(c.b), fmt(c.p), { cls: bal > 0.5 ? 'neg' : 'pos', v: fmt(bal) }]; });
@@ -3366,7 +3502,7 @@ ui.renderSale = function () {
     h += '<div class="srow' + (saved ? ' has' : '') + '" data-n="' + esc(name).toLowerCase() + '"><div class="top"><div class="nm"><b>' + esc(name) + '</b>' +
       '<button class="ratebtn" id="b_rb_' + i + '" onclick="ui.editRate(' + i + ')">' + (rate ? 'Rs ' + esc(rate) + ' / L ✎' : 'Set rate ✎') + '</button>' +
       '<input class="rin" type="number" inputmode="decimal" step="any" id="b_r_' + i + '" value="' + esc(rate) + '" placeholder="Rs/L"></div>' +
-      '<div class="lit"><input type="number" inputmode="decimal" step="any" id="b_' + k + '_' + i + '" value="' + esc(val) + '" placeholder="' + esc(yest[name] || '0') + '" data-o="' + esc(ex ? ex.l : '') + '" data-or="' + esc(ex && ex.r ? ex.r : '') + '"><span class="bamt" id="b_amt_' + i + '">Rs 0</span></div>' +
+      '<div class="lit"><input type="number" inputmode="decimal" step="any" id="b_' + k + '_' + i + '" value="' + esc(val) + '" placeholder="0" data-o="' + esc(ex ? ex.l : '') + '" data-or="' + esc(ex && ex.r ? ex.r : '') + '"><span class="bamt" id="b_amt_' + i + '">Rs 0</span></div>' +
       (saved ? '<button class="rk" onclick="ui.rowMenu(' + i + ')" aria-label="More">⋯</button>' : '') + '</div>' +
       (saved ? '<div class="acts" id="b_act_' + i + '"><button class="sm" onclick="ui.moveSale(\'' + date + '\',this.getAttribute(\'data-c\'),\'' + sess + '\')" data-c="' + esc(name) + '">Move to ' + (sess === 'Morning' ? 'Evening' : 'Morning') + '</button><button class="sm del" onclick="ui.delSale(\'' + date + '\',this.getAttribute(\'data-c\'),\'' + sess + '\')" data-c="' + esc(name) + '">Delete</button></div>' : '') + '</div>';
   });
@@ -4397,6 +4533,1313 @@ snd.seq = function (how) {
   var _bs10 = ui.bulkSum;
   ui.bulkSum = function () { _bs10.apply(ui, arguments); try { ui.remain(); } catch (e) {} };
 })();
+
+/* ==================== pro11: staff and salaries ==================== */
+var stf = { _L: [] };
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '.stc{background:#fff;border:1px solid #dfe9e3;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 1px 2px rgba(20,60,40,.06)}' +
+    '.stc.left{opacity:.72}.stc .h{display:flex;align-items:center;gap:8px}.stc .h b{font-size:16px;flex:1}' +
+    '.stc .chip{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:#e6f2ec;color:#1f6140}.stc .chip.l{background:#eee;color:#666}' +
+    '.stc .sub{color:var(--mut);font-size:12.5px;margin-top:2px}' +
+    '.stc .m3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}' +
+    '.stc .m3 div{background:#f3f7f4;border-radius:10px;padding:8px 6px;text-align:center}.stc .m3 small{display:block;color:var(--mut);font-size:11px}.stc .m3 b{font-size:14px}' +
+    '.stc .btns{display:flex;flex-wrap:wrap;gap:6px}.stc .btns button{flex:1 1 auto;margin:0;min-width:70px}' +
+    '.stc details{margin-top:10px;font-size:13px}.stc summary{cursor:pointer;color:#1f6140;font-weight:700}' +
+    '.stc .pl{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #edf3ef}.stc .pl small{color:var(--mut);display:block}';
+  document.head.appendChild(css);
+})();
+stf.owner = function () { return !CFG || CFG.role === 'Owner' || !CFG.role; };
+stf.list = function () {
+  var L = ((D && D.staff) || []).map(function (s) {
+    return { name: s.name, role: s.role || '', phone: s.phone || '', hired: s.hired || '', salary: Number(s.salary) || 0, status: s.status === 'Left' ? 'Left' : 'Active', left: s.left || '', notes: s.notes || '',
+      hist: (s.hist || []).map(function (h) { return [h[0], Number(h[1]) || 0]; }) };
+  });
+  function find(n) { n = String(n).toLowerCase(); return L.filter(function (y) { return y.name.toLowerCase() === n; })[0]; }
+  Q.forEach(function (x) {
+    if (x.kind !== 'staff' || x.status !== 'pending') return;
+    var s = find(x.name);
+    if (x.op === 'add') { if (!s) L.push({ name: x.name, role: x.role || '', phone: x.phone || '', hired: x.hired, salary: Number(x.salary) || 0, status: 'Active', left: '', notes: x.notes || '', hist: [[x.hired, Number(x.salary) || 0]] }); return; }
+    if (!s) return;
+    if (x.op === 'edit') {
+      if (s.hist.length && s.hist[0][0] === s.hired && x.hired) s.hist[0][0] = x.hired;
+      s.role = x.role || ''; s.phone = x.phone || ''; s.notes = x.notes || ''; if (x.hired) s.hired = x.hired;
+    } else if (x.op === 'raise') {
+      s.hist = s.hist.filter(function (h) { return h[0] !== x.from; }); s.hist.push([x.from, Number(x.salary) || 0]);
+      s.hist.sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+      if (x.from <= ymd(new Date())) s.salary = Number(x.salary) || 0;
+    } else if (x.op === 'status') { s.status = x.status; s.left = x.status === 'Left' ? (x.left || '') : ''; }
+  });
+  return L.sort(function (a, b) { return (a.status === 'Left') - (b.status === 'Left') || a.name.toLowerCase().localeCompare(b.name.toLowerCase()); });
+};
+stf.salaryFor = function (s, ym) {
+  var first = ym + '-01', v = 0;
+  s.hist.forEach(function (h) { if (h[0] <= first) v = h[1]; });
+  if (!v && s.hist.length) v = s.hist[0][1];
+  return v || s.salary;
+};
+stf.months = function (s, year) {
+  var cur = ymd(new Date()).slice(0, 7), out = [];
+  for (var m = 1; m <= 12; m++) {
+    var ym = year + '-' + ('0' + m).slice(-2);
+    if (ym > cur) break;
+    if (s.hired && ym < s.hired.slice(0, 7)) continue;
+    if (s.status === 'Left' && s.left && ym > s.left.slice(0, 7)) continue;
+    out.push(ym);
+  }
+  return out;
+};
+stf.nameOf = function (note) { var m = /^Salary - (.+?) \(/.exec(String(note || '')); return m ? m[1].trim().toLowerCase() : ''; };
+stf.paid = function (name, year) {
+  var n = name.toLowerCase();
+  return ui.rows().filter(function (x) { return x.t === 'Expense' && x.cat === 'Salary' && stf.nameOf(x.n) === n && String(x.d).slice(0, 4) === String(year); })
+    .sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+};
+stf.calc = function (s, year) {
+  var ms = stf.months(s, year), earned = 0, paid = 0, pl = stf.paid(s.name, year);
+  ms.forEach(function (ym) { earned += stf.salaryFor(s, ym); });
+  pl.forEach(function (x) { paid += num(x.amt); });
+  return { earned: earned, paid: paid, due: earned - paid, pays: pl, months: ms };
+};
+stf.render = function () {
+  var yr = new Date().getFullYear(), L = stf.list(), cm = ymd(new Date()).slice(0, 7);
+  stf._L = L; stf._yr = yr;
+  var act = L.filter(function (s) { return s.status !== 'Left'; }), payroll = 0, dueAll = 0, paidMonth = 0;
+  act.forEach(function (s) { payroll += s.salary; });
+  var cards = L.map(function (s, i) {
+    var c = stf.calc(s, yr); if (c.due > 0.5) dueAll += c.due;
+    c.pays.forEach(function (x) { if (String(x.d).slice(0, 7) === cm) paidMonth += num(x.amt); });
+    var pays = c.pays.map(function (x) { return '<div class="pl"><span>' + fd(x.d) + ' · ' + (stf.cats[x.cat] || 'Salary') + '<small>' + esc(x.n || '') + (x.p ? ' · paid by ' + esc(x.p) : '') + '</small></span><b>Rs ' + fmt(num(x.amt)) + '</b></div>'; }).join('');
+    var hist = s.hist.map(function (h) { return '<div class="pl"><span>From ' + fd(h[0]) + '</span><b>Rs ' + fmt(h[1]) + ' / month</b></div>'; }).join('');
+    return '<div class="stc' + (s.status === 'Left' ? ' left' : '') + '"><div class="h"><b>' + esc(s.name) + '</b><span class="chip' + (s.status === 'Left' ? ' l' : '') + '">' + (s.status === 'Left' ? 'Left' + (s.left ? ' ' + fd(s.left) : '') : 'Working') + '</span></div>' +
+      '<div class="sub">' + esc(s.role || 'No role set') + (s.phone ? ' · ' + esc(s.phone) : '') + ' · Hired ' + (s.hired ? fd(s.hired) : '-') + '</div>' +
+      '<div class="sub"><b>Rs ' + fmt(s.salary) + '</b> per month</div>' +
+      '<div class="m3"><div><small>Earned ' + yr + '</small><b>' + fmt(c.earned) + '</b></div><div><small>Paid</small><b>' + fmt(c.paid) + '</b></div><div><small>' + (c.due < -0.5 ? 'Advance' : 'Due') + '</small><b class="' + (c.due > 0.5 ? 'neg' : 'pos') + '">' + fmt(Math.abs(c.due)) + '</b></div></div>' +
+      (c.adv || c.bonus ? '<div class="sub" style="margin:-4px 0 8px">Paid includes advances Rs ' + fmt(c.adv) + (c.bonus ? ' · bonus (not counted) Rs ' + fmt(c.bonus) : '') + '</div>' : '') +
+      '<div class="btns"><button class="save" onclick="stf.payForm(' + i + ')">Pay salary</button><button class="sm" onclick="stf.payForm(' + i + ',\'adv\')">Advance</button><button class="sm" onclick="stf.raiseForm(' + i + ')">Raise</button><button class="sm" onclick="stf.editForm(' + i + ')">Edit</button>' +
+      (s.status === 'Left' ? '<button class="sm" onclick="stf.rejoin(' + i + ')">Rejoin</button>' : '<button class="sm" onclick="stf.leftForm(' + i + ')">Left</button>') + '</div>' +
+      '<details><summary>Payments ' + yr + ' (' + c.pays.length + ')</summary>' + (pays || '<div class="empty">No salary paid yet this year.</div>') + '</details>' +
+      '<details><summary>Salary changes</summary>' + (hist || '<div class="empty">None</div>') + '</details>' +
+      (s.notes ? '<div class="sub" style="margin-top:8px">' + esc(s.notes) + '</div>' : '') + '</div>';
+  }).join('');
+  $('stfBody').innerHTML =
+    '<div class="kpis"><div class="kpi"><small>Working now</small><b>' + act.length + '</b><span>staff</span></div>' +
+    '<div class="kpi"><small>Monthly payroll</small><b>Rs ' + fmt(payroll) + '</b><span>all working staff</span></div>' +
+    '<div class="kpi"><small>Paid this month</small><b class="pos">Rs ' + fmt(paidMonth) + '</b><span>' + MON[+cm.slice(5) - 1] + ' ' + yr + '</span></div>' +
+    '<div class="kpi"><small>Salary still due</small><b class="' + (dueAll > 0.5 ? 'neg' : 'pos') + '">Rs ' + fmt(dueAll) + '</b><span>' + yr + ' so far</span></div></div>' +
+    '<button class="save" onclick="stf.addForm()">+ Add a person</button>' +
+    (cards || '<div class="empty">No staff yet. Tap "Add a person" with the hiring date and monthly salary.</div>') +
+    '<div class="bulk-hint">Every month counts in full, starting from the month of hiring. A raise dated in the middle of a month starts from the next month. Salary you pay is saved as an Expense (category Salary) with the partner who paid, so it also shows in the Expense reports. This page shows ' + yr + '.</div>';
+};
+stf.queue = function (o) {
+  Q.push(Object.assign({ id: uid(), kind: 'staff', by: CFG && CFG.name, status: 'pending' }, o));
+  kvSet('queue', Q); ui.closeQC(); stf.render(); backend.sync();
+};
+stf.fld = function (id, label, val, type, ph) { return '<label>' + label + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(val == null ? '' : val) + '"' + (ph ? ' placeholder="' + esc(ph) + '"' : '') + (type === 'number' ? ' inputmode="decimal" step="any"' : '') + '>'; };
+stf.open = function (html) { $('mq').innerHTML = html; $('modal5').style.display = 'flex'; };
+stf.cancel = '<button class="sm" style="width:100%;margin-top:8px" onclick="ui.closeQC()">Cancel</button>';
+stf.addForm = function () {
+  stf.open('<h3>Add a person</h3>' + stf.fld('sfN', 'Name', '') + stf.fld('sfR', 'Work (e.g. Milker, Driver, Cleaner)', '') + stf.fld('sfP', 'Phone (optional)', '', 'tel') +
+    stf.fld('sfH', 'Hiring date', ymd(new Date()), 'date') + stf.fld('sfS', 'Salary per month (Rs)', '', 'number') + stf.fld('sfO', 'Notes (optional)', '') +
+    '<button class="save" onclick="stf.addSave()">Save</button>' + stf.cancel);
+};
+stf.addSave = function () {
+  var n = $('sfN').value.trim(), sal = num($('sfS').value), h = $('sfH').value;
+  if (!n) { show('Enter the name.', 'err'); return; }
+  if (!h) { show('Pick the hiring date.', 'err'); return; }
+  if (!(sal > 0)) { show('Enter the monthly salary.', 'err'); return; }
+  if (stf.list().some(function (s) { return s.name.toLowerCase() === n.toLowerCase(); })) { show(n + ' is already in the list.', 'err'); return; }
+  stf.queue({ op: 'add', name: n, role: $('sfR').value.trim(), phone: $('sfP').value.trim(), hired: h, salary: sal, notes: $('sfO').value.trim() });
+  show('Saved.', 'ok');
+};
+stf.editForm = function (i) {
+  var s = stf._L[i]; if (!s) return;
+  stf.open('<h3>' + esc(s.name) + '</h3>' + stf.fld('sfR', 'Work', s.role) + stf.fld('sfP', 'Phone', s.phone, 'tel') + stf.fld('sfH', 'Hiring date', s.hired, 'date') + stf.fld('sfO', 'Notes', s.notes) +
+    '<button class="save" onclick="stf.editSave(' + i + ')">Save</button>' + stf.cancel);
+};
+stf.editSave = function (i) {
+  var s = stf._L[i]; if (!s) return;
+  if (!$('sfH').value) { show('Pick the hiring date.', 'err'); return; }
+  stf.queue({ op: 'edit', name: s.name, role: $('sfR').value.trim(), phone: $('sfP').value.trim(), hired: $('sfH').value, notes: $('sfO').value.trim() }); show('Saved.', 'ok');
+};
+stf.raiseForm = function (i) {
+  var s = stf._L[i]; if (!s) return;
+  var t = new Date(); var nx = ymd(new Date(t.getFullYear(), t.getMonth() + 1, 1));
+  stf.open('<h3>Salary change: ' + esc(s.name) + '</h3><div style="color:var(--mut);font-size:13px">Now Rs ' + fmt(s.salary) + ' per month</div>' +
+    stf.fld('sfS', 'New salary per month (Rs)', '', 'number') + stf.fld('sfH', 'Starts from', nx, 'date') +
+    '<small style="color:var(--mut)">Use the 1st of a month. A date in the middle of a month starts from the next month.</small>' +
+    '<button class="save" onclick="stf.raiseSave(' + i + ')">Save</button>' + stf.cancel);
+};
+stf.raiseSave = function (i) {
+  var s = stf._L[i], sal = num($('sfS').value), f = $('sfH').value; if (!s) return;
+  if (!(sal > 0)) { show('Enter the new salary.', 'err'); return; }
+  if (!f) { show('Pick the starting date.', 'err'); return; }
+  stf.queue({ op: 'raise', name: s.name, salary: sal, from: f }); show('Salary updated.', 'ok');
+};
+stf.leftForm = function (i) {
+  var s = stf._L[i]; if (!s) return;
+  stf.open('<h3>' + esc(s.name) + ' has left</h3>' + stf.fld('sfH', 'Last working date', ymd(new Date()), 'date') +
+    '<small style="color:var(--mut)">Salary stops after this month. Any balance still due stays on the page.</small>' +
+    '<button class="save" onclick="stf.leftSave(' + i + ')">Save</button>' + stf.cancel);
+};
+stf.leftSave = function (i) { var s = stf._L[i]; if (!s) return; stf.queue({ op: 'status', name: s.name, status: 'Left', left: $('sfH').value || ymd(new Date()) }); show('Saved.', 'ok'); };
+stf.rejoin = function (i) { var s = stf._L[i]; if (!s || !confirm(s.name + ' is working again?')) return; stf.queue({ op: 'status', name: s.name, status: 'Active', left: '' }); show('Saved.', 'ok'); };
+stf.payForm = function (i) {
+  var s = stf._L[i]; if (!s) return;
+  var P = (ui.effLists().partners || []);
+  if (!P.length) { show('Add a partner first (Investments page), so we know who paid.', 'err'); return; }
+  var c = stf.calc(s, stf._yr), cur = ymd(new Date()).slice(0, 7), opts = '';
+  for (var m = 1; m <= 12; m++) { var ym = stf._yr + '-' + ('0' + m).slice(-2); if (ym > cur) break; opts += '<option value="' + ym + '"' + (ym === cur ? ' selected' : '') + '>' + MON[m - 1] + ' ' + stf._yr + '</option>'; }
+  var amt = c.due > 0.5 ? Math.round(c.due) : s.salary;
+  stf.open('<h3>Pay ' + esc(s.name) + '</h3><div style="color:var(--mut);font-size:13px">Salary Rs ' + fmt(s.salary) + ' per month · due so far Rs ' + fmt(Math.max(0, c.due)) + '</div>' +
+    '<label>For month</label><select id="sfM">' + opts + '</select>' + stf.fld('sfA', 'Amount (Rs)', amt, 'number') + stf.fld('sfD', 'Date paid', ymd(new Date()), 'date') +
+    '<label>Paid by (partner)</label><select id="sfW"><option value="">Choose...</option>' + P.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select>' +
+    stf.fld('sfO', 'Note (optional, e.g. advance, bonus)', '') +
+    '<button class="save" onclick="stf.paySave(' + i + ')">Save payment</button>' + stf.cancel);
+};
+stf.paySave = function (i) {
+  var s = stf._L[i]; if (!s) return;
+  var a = num($('sfA').value), p = $('sfW').value, d = $('sfD').value, ym = $('sfM').value;
+  if (!(a > 0)) { show('Enter the amount.', 'err'); return; }
+  if (!p) { show('Choose which partner paid.', 'err'); return; }
+  if (!d) { show('Pick the date.', 'err'); return; }
+  if (d > ymd(new Date())) { show('The date cannot be in the future.', 'err'); return; }
+  var note = 'Salary - ' + s.name + ' (' + MON[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4) + ')' + ($('sfO').value.trim() ? ' ' + $('sfO').value.trim() : '');
+  Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(a), category: 'Salary', notes: note, partner: p, fat: '', session: '', by: CFG && CFG.name, status: 'pending' });
+  kvSet('queue', Q); ui.closeQC(); show('Salary saved.', 'ok'); ui.renderAll(); stf.render(); backend.sync();
+};
+
+/* page + menu wiring */
+var _tab11 = ui.tab;
+ui.tab = function (w) {
+  var pg = $('pgStaff');
+  if (w !== 'K') {
+    if (pg) pg.style.display = 'none';
+    var r = _tab11.apply(ui, arguments);
+    var li = $('liStaff'); if (li) li.style.display = stf.owner() ? '' : 'none';
+    return r;
+  }
+  _tab11.call(ui, 'X'); $('pgMore').style.display = 'none'; pg.style.display = 'block'; pro.cur = 'K';
+  stf.render(); window.scrollTo(0, 0);
+};
+var _el11 = ui.effLists;
+ui.effLists = function () {
+  var L = _el11.apply(ui, arguments);
+  if (L && L.expCats && L.expCats.indexOf('Salary') < 0) L.expCats = L.expCats.concat(['Salary']);
+  return L;
+};
+var _as11 = ui.applySync;
+ui.applySync = function (d) {
+  var p = _as11.apply(ui, arguments);
+  if (D) D.staff = (d && d.staff) || [];
+  return p.then(function () { return kvSet('data', D); });
+};
+
+/* ==================== pro12: home milk balance, payment reminders, salary alert ==================== */
+var pro12 = {};
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '.mbal{background:#fff;border:1px solid #dfe9e3;border-radius:16px;padding:14px;margin:14px 0 0;box-shadow:0 1px 2px rgba(20,60,40,.06)}' +
+    '.mbal h5{margin:0 0 8px;font-size:12px;color:#5d7366;text-transform:uppercase;letter-spacing:.06em}' +
+    '.mbal .r{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1fr;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #edf3ef;font-size:13px}' +
+    '.mbal .r:last-child{border:0}.mbal .r.hd{font-size:11px;color:#5d7366;font-weight:700}.mbal .r b.gl{color:#b3382c}.mbal .r b.gk{color:#1f6140}' +
+    '.crow .wa{display:inline-block;width:auto;min-width:0;margin:0 0 0 8px;line-height:1.2;border:0;background:#25d366;color:#fff;border-radius:8px;padding:5px 9px;font-weight:700;font-size:12px}';
+  document.head.appendChild(css);
+})();
+pro12.balance = function () {
+  var t = ymd(new Date()), S = { Morning: { p: 0, s: 0, u: 0 }, Evening: { p: 0, s: 0, u: 0 }, other: 0 }, any = false;
+  ui.rows().forEach(function (r) {
+    if (r.d !== t) return;
+    if (r.t === 'Milk Production') { S.Morning.p += num(r.m); S.Evening.p += num(r.e); any = true; }
+    else if (r.t === 'Milk Sale' && S[r.s]) { S[r.s].s += num(r.l); any = true; }
+    else if (r.t === 'Milk Use') { if (S[r.s]) S[r.s].u += num(r.l); else S.other += num(r.l); any = true; }
+  });
+  return any ? S : null;
+};
+pro12.phone = function (name) { var c = ui.custs().filter(function (x) { return x[0] === name; })[0]; return c ? c[1] : ''; };
+pro12.remind = function (name) {
+  var ph = pro12.phone(name);
+  if (!ph) { show('No WhatsApp number for ' + name + '. Add it in More > Send statements (the pencil button).', 'err'); return; }
+  var b = ui.balances('9999-12-31')[name], bal = b ? b.bal : 0;
+  if (bal <= 0.5) { show(name + ' has nothing pending.', 'ok'); return; }
+  var txt = 'Assalam o Alaikum ' + name + ',\n\nYour pending milk balance is Rs ' + fmt(bal) + '.\nPlease arrange the payment when convenient.\n\nThank you,\n' + ((CFG && CFG.farm) || 'Satti Dairy Farm');
+  window.open('https://wa.me/' + snd.phone(ph) + '?text=' + encodeURIComponent(txt));
+};
+var _rh12 = pro.renderHome;
+pro.renderHome = function () {
+  _rh12.apply(pro, arguments);
+  var box = $('pgHome'); if (!box) return;
+  var h4s = [].slice.call(box.querySelectorAll('h4'));
+  var q = h4s.filter(function (h) { return /quick entry/i.test(h.textContent); })[0];
+  var ins = '';
+  var S = pro12.balance();
+  if (S) {
+    function row(lab, p, s, u) { var l = p - s - u; return '<div class="r"><span>' + lab + '</span><span>' + pro.L(p) + '</span><span>' + pro.L(s) + '</span><span>' + pro.L(u) + '</span><b class="' + (l < -0.004 ? 'neg' : 'ok') + '">' + pro.L(l) + '</b></div>'; }
+    ins += '<div class="mbal"><h5>Milk balance today (litres)</h5><div class="r hd"><span></span><span>Produced</span><span>Sold</span><span>Used</span><span>Left</span></div>' +
+      row('Morning', S.Morning.p, S.Morning.s, S.Morning.u) + row('Evening', S.Evening.p, S.Evening.s, S.Evening.u) + row('Total', S.Morning.p + S.Evening.p, S.Morning.s + S.Evening.s, S.Morning.u + S.Evening.u + S.other) + '</div>';
+  }
+  if (stf.owner() && D && D.staff && D.staff.length) {
+    var due = 0, n = 0, yr = new Date().getFullYear();
+    stf.list().forEach(function (s) { var c = stf.calc(s, yr); if (s.status !== 'Left' && c.due > 0.5) { due += c.due; n++; } });
+    if (n) ins += '<div style="margin-top:12px"><div class="att" onclick="ui.tab(\'K\')">&#128119;<b>Salary due: Rs ' + fmt(due) + ' for ' + n + ' staff</b><span>&rsaquo;</span></div></div>';
+  }
+  if (ins) { if (q) q.insertAdjacentHTML('beforebegin', ins); else box.insertAdjacentHTML('beforeend', ins); }
+  var od = h4s.filter(function (h) { return /owe you/i.test(h.textContent); })[0];
+  if (od && od.nextElementSibling) {
+    var rows = od.nextElementSibling.querySelectorAll('.crow');
+    for (var i = 1; i < rows.length; i++) {
+      var sp = rows[i].querySelector('span'); if (!sp) continue;
+      var nm = sp.textContent.trim(), b = document.createElement('button');
+      b.className = 'wa'; b.textContent = 'Remind'; b.setAttribute('data-n', nm);
+      b.onclick = function (e) { e.stopPropagation(); pro12.remind(this.getAttribute('data-n')); };
+      sp.appendChild(b);
+    }
+  }
+};
+
+/* ==================== pro13: milk use, change history, global search ==================== */
+var pro13 = { use: ['Home use', 'Calves', 'Waste / spoiled', 'Gift / free'] };
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '#srch{font-size:18px;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.14);margin-right:6px}' +
+    '#srchBox{position:fixed;inset:0;background:#f3f7f4;z-index:9000;display:none;flex-direction:column}' +
+    '#srchBox .top{display:flex;gap:8px;padding:12px;background:#1f6140}#srchBox .top input{flex:1;margin:0;font-size:16px}#srchBox .top button{margin:0;width:auto;padding:0 14px;border:0;border-radius:10px;background:rgba(255,255,255,.18);color:#fff;font-weight:700}' +
+    '#srchRes{flex:1;overflow:auto;padding:4px 14px 90px}#srchRes h5{margin:16px 0 6px;font-size:12px;color:#5d7366;text-transform:uppercase;letter-spacing:.06em}' +
+    '.sri{background:#fff;border:1px solid #dfe9e3;border-radius:12px;padding:10px 12px;margin:6px 0;display:flex;justify-content:space-between;gap:10px;font-size:14px}' +
+    '.sri small{display:block;color:var(--mut);font-size:12px}.sri.tap{cursor:pointer}.sri b.neg{color:#b3382c}' +
+    '.lgf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.lgf button{margin:0;width:auto;padding:7px 12px;border:1px solid #d6e3da;background:#fff;border-radius:99px;font-size:12.5px;font-weight:600}.lgf button.on{background:#1f6140;color:#fff;border-color:#1f6140}' +
+    '.lgr{padding:10px 0;border-bottom:1px solid #edf3ef;font-size:13.5px}.lgr .w{display:flex;justify-content:space-between;gap:8px}.lgr .w b{font-size:13px}.lgr small{display:block;color:var(--mut);font-size:12px;margin-top:2px}' +
+    '.lgr .tg{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e6f2ec;color:#1f6140;white-space:nowrap}.lgr .tg.c{background:#fff4dc;color:#8a6410}.lgr .tg.d{background:#fde8e6;color:#a8321f}';
+  document.head.appendChild(css);
+  /* header search button + overlay */
+  var g = $('gear');
+  if (g) g.insertAdjacentHTML('beforebegin', '<span id="srch" onclick="pro13.openSearch()" aria-label="Search">&#128269;</span>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="srchBox"><div class="top"><input id="srchIn" type="search" placeholder="Search customer, animal, staff, entry, note..." oninput="pro13.search(this.value)"><button onclick="pro13.closeSearch()">Close</button></div><div id="srchRes"></div></div>');
+  /* put Milk Use after Milk Sale in the type list */
+  var mu = [['category', 'Used for', 'useCats'], ['session', 'Session', 'sessions'], ['litres', 'Litres', 'num'], ['notes', 'Notes', 'txt']];
+  NEED['Milk Use'] = ['category', 'session', 'litres'];
+  var keys = Object.keys(F), i = keys.indexOf('Milk Sale'), rest = keys.slice(i + 1).map(function (k) { return [k, F[k]]; });
+  rest.forEach(function (p) { delete F[p[0]]; });
+  F['Milk Use'] = mu;
+  rest.forEach(function (p) { F[p[0]] = p[1]; });
+})();
+var _el13 = ui.effLists;
+ui.effLists = function () { var L = _el13.apply(ui, arguments); if (L) L.useCats = pro13.use; return L; };
+var _ql13 = ui.qLine;
+ui.qLine = function (x) {
+  if (x.type === 'Milk Use') return fdm(x.date) + ' | Milk use | ' + (x.category || '') + ' | ' + (x.session ? x.session + ' ' : '') + x.litres + ' L' + (x.by ? ' | ' + x.by : '');
+  return _ql13.apply(ui, arguments);
+};
+
+/* ---- milk accounting helpers ---- */
+pro13.uses = function (from, to, sess) {
+  var o = { by: {}, total: 0 };
+  ui.rows().forEach(function (r) {
+    if (r.t !== 'Milk Use' || r.d < from || r.d > to) return;
+    if (sess && r.s !== sess) return;
+    var l = num(r.l), k = r.cat || 'Other'; o.by[k] = (o.by[k] || 0) + l; o.total += l;
+  });
+  return o;
+};
+pro13.closeRows = function (c) {
+  var u = pro13.uses(c.date, c.date), un = c.notSold - u.total;
+  var h = '<div class="crow"><span>Not sold</span><b>' + pro.L(c.notSold) + ' L</b></div>';
+  Object.keys(u.by).forEach(function (k) { h += '<div class="crow"><span>&nbsp;&nbsp;' + esc(k) + '</span><b>' + pro.L(u.by[k]) + ' L</b></div>'; });
+  h += '<div class="crow"><span>&nbsp;&nbsp;Not recorded</span><b class="' + (un < -0.004 ? 'neg' : '') + '">' + pro.L(un) + ' L</b></div>';
+  return h;
+};
+pro13.closeText = function (c) {
+  var u = pro13.uses(c.date, c.date), t = '\nNot sold: ' + pro.L(c.notSold) + ' L';
+  Object.keys(u.by).forEach(function (k) { t += '\n  ' + k + ': ' + pro.L(u.by[k]) + ' L'; });
+  return t + '\n  Not recorded: ' + pro.L(c.notSold - u.total) + ' L';
+};
+pro13.closePrint = function (c) {
+  var u = pro13.uses(c.date, c.date), t = '<tr><td>Not sold</td><td>' + pro.L(c.notSold) + ' L</td></tr>';
+  Object.keys(u.by).forEach(function (k) { t += '<tr><td>&nbsp;&nbsp;' + esc(k) + '</td><td>' + pro.L(u.by[k]) + ' L</td></tr>'; });
+  return t + '<tr><td>&nbsp;&nbsp;Not recorded</td><td>' + pro.L(c.notSold - u.total) + ' L</td></tr>';
+};
+/* remaining litres on the Milk Sale screen now also subtract milk use */
+ui.remain = function () {
+  var panel = $('bulkPanel'); if (!panel || panel._bulkType !== 'Milk Sale') return;
+  var date = panel._bulkDate, k = saleSession === 'Morning' ? 'm' : 'e', prod = 0, hasProd = false;
+  ui.rows().forEach(function (r) { if (r.t === 'Milk Production' && r.d === date) { prod += num(k === 'm' ? r.m : r.e); hasProd = true; } });
+  var items = panel._bulkItems || [], shown = {}, sold = 0, used = pro13.uses(date, date, saleSession).total;
+  items.forEach(function (n, i) { shown[n] = 1; var el = $('b_' + k + '_' + i); if (el) sold += num(el.value); });
+  ui.rows().forEach(function (r) { if (r.t === 'Milk Sale' && r.d === date && r.s === saleSession && !shown[r.c]) sold += num(r.l); });
+  var box = $('remBox');
+  if (!box) { box = document.createElement('div'); box.id = 'remBox'; var pr = panel.querySelector('.prog'); if (pr && pr.parentNode) pr.parentNode.insertBefore(box, pr); else return; }
+  var left = prod - sold - used, cls = 'remn';
+  if (!hasProd || prod <= 0) { box.className = 'remn'; box.innerHTML = '<small>No ' + saleSession.toLowerCase() + ' milk production entered for this date yet. Sold so far: <b>' + pro.L(sold) + ' L</b></small>'; return; }
+  if (left < -0.004) cls += ' over'; else if (left < prod * 0.1) cls += ' low';
+  box.className = cls;
+  box.innerHTML = (left < -0.004 ? '&#9888;&#65039; Over production by <b>' + pro.L(-left) + ' L</b>' : 'Remaining: <b>' + pro.L(left) + ' L</b>') +
+    '<small>' + saleSession + ' production ' + pro.L(prod) + ' L − sold ' + pro.L(sold) + ' L' + (used ? ' − used ' + pro.L(used) + ' L' : '') + '</small>';
+};
+
+/* ---- change history (Owner) ---- */
+pro13.logF = 'all'; pro13.logQ = ''; pro13.logRows = [];
+pro13.logKind = function (a) { return /delete/i.test(a) ? 'd' : /^(update|set|saveStaff|move)/i.test(a) ? 'c' : 'n'; };
+pro13.logTitle = function (a) {
+  return ({ saveEntry: 'Added entry', updateMilk: 'Changed milk', updateMilkSale: 'Changed sale', deleteSale: 'Deleted sale', addCustomer: 'New customer', addAnimal: 'New animal',
+    addMedicine: 'New medicine', setUsual: 'Customer list changed', setContact: 'Contact changed', setAnimalStatus: 'Animal status', saveStaff: 'Staff changed' })[a] || a;
+};
+pro13.logRender = function () {
+  var box = $('logBox'), F2 = pro13.logF, q = pro13.logQ.toLowerCase();
+  var rows = pro13.logRows.filter(function (x) {
+    if (F2 !== 'all' && pro13.logKind(x[1]) !== F2) return false;
+    return !q || (x[1] + ' ' + pro13.logTitle(x[1]) + ' ' + x[2] + ' ' + x[3]).toLowerCase().indexOf(q) >= 0;
+  });
+  function chip(k, t) { return '<button class="' + (F2 === k ? 'on' : '') + '" onclick="pro13.logF=\'' + k + '\';pro13.logRender()">' + t + '</button>'; }
+  box.innerHTML = '<div class="lgf">' + chip('all', 'All') + chip('n', 'Added') + chip('c', 'Changed') + chip('d', 'Deleted') + '</div>' +
+    '<input type="search" placeholder="Search who, what, name..." value="' + esc(pro13.logQ) + '" oninput="pro13.logQ=this.value;pro13.logRender()" style="margin:0 0 6px">' +
+    (rows.length ? rows.map(function (x) {
+      var k = pro13.logKind(x[1]);
+      return '<div class="lgr"><div class="w"><b>' + esc(pro13.logTitle(x[1])) + '</b><span class="tg ' + k + '">' + (k === 'd' ? 'Deleted' : k === 'c' ? 'Changed' : 'Added') + '</span></div>' +
+        '<div>' + esc(x[3]) + '</div><small>by ' + esc(x[2] || 'unknown') + ' · ' + esc(x[0]) + '</small></div>';
+    }).join('') : '<div class="rec">Nothing matches.</div>');
+  var f = box.querySelector('input[type=search]');
+  if (q && f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+};
+ui.loadLog = function () {
+  var box = $('logBox');
+  if (!navigator.onLine || !CFG) { box.innerHTML = '<div class="rec">Connect to the internet to see the change history.</div>'; return; }
+  box.innerHTML = '<div class="rec">Loading…</div>';
+  backend.api(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email: CFG.email, dev: CFG.dev, action: 'getAudit' }) })
+    .then(function (r) {
+      if (!r || !r.ok) throw new Error((r && r.error) || 'failed');
+      if (!r.rows.length) { box.innerHTML = '<div class="rec">No activity recorded yet.</div>'; return; }
+      pro13.logRows = r.rows; pro13.logRender();
+    }).catch(function (e) { box.innerHTML = '<div class="rec">' + (/unknown action/i.test(e.message) ? 'Update Code.gs and redeploy to use the change history.' : esc(e.message)) + '</div>'; });
+};
+
+/* ---- global search ---- */
+pro13.openSearch = function () { $('srchBox').style.display = 'flex'; var i = $('srchIn'); i.value = ''; pro13.search(''); setTimeout(function () { i.focus(); }, 50); };
+pro13.closeSearch = function () { $('srchBox').style.display = 'none'; };
+pro13.go = function (kind, v) {
+  pro13.closeSearch();
+  if (kind === 'cust') { ui.tab('C'); var s = $('csel'); if (s) { s.value = v; s.dispatchEvent(new Event('change')); } }
+  else if (kind === 'staff') ui.tab('K');
+  else if (kind === 'note') ui.tab('N');
+};
+pro13.search = function (q) {
+  var box = $('srchRes'); q = String(q || '').trim().toLowerCase();
+  if (!q) { box.innerHTML = '<div class="rec" style="margin-top:14px">Type a name, an animal tag, a place, a note, an amount or a date. Example: <b>ali</b>, <b>C-01</b>, <b>feed</b>, <b>5000</b>.</div>'; return; }
+  var W = q.split(/\s+/), has = function (s) { s = String(s).toLowerCase(); return W.every(function (w) { return s.indexOf(w) >= 0; }); };
+  var h = '', B = ui.balances('9999-12-31');
+  var cs = ui.custs().filter(function (c) { return has(c[0] + ' ' + (c[1] || '') + ' ' + (c[2] || '')); }).slice(0, 8);
+  if (cs.length) h += '<h5>Customers</h5>' + cs.map(function (c) { var b = B[c[0]] ? B[c[0]].bal : 0; return '<div class="sri tap" onclick="pro13.go(\'cust\',this.getAttribute(\'data-n\'))" data-n="' + esc(c[0]) + '"><span>' + esc(c[0]) + '<small>' + esc(c[1] || 'no phone') + '</small></span><b class="' + (b > 0.5 ? 'neg' : '') + '">' + (b > 0.5 ? 'Owes Rs ' + fmt(b) : 'Clear') + '</b></div>'; }).join('');
+  var L = ui.effLists(), an = L.animals.filter(function (a) { return has(a + ' ' + (L.animalKinds[a] || '')); }).slice(0, 8);
+  if (an.length) {
+    var wk = ymd(new Date(Date.now() - 7 * 86400000));
+    h += '<h5>Animals</h5>' + an.map(function (a) {
+      var tl = 0; ui.rows().forEach(function (r) { if (r.t === 'Milk Production' && r.a === a && r.d >= wk) tl += num(r.m) + num(r.e); });
+      return '<div class="sri tap" onclick="pro13.go(\'animal\',this.getAttribute(\'data-t\'))" data-t="' + esc(a) + '"><span>' + esc(a) + '<small>' + esc(L.animalKinds[a] || '') + '</small></span><span>' + pro.L(tl) + ' L<small>last 7 days</small></span></div>';
+    }).join('');
+  }
+  if (stf.owner() && D && D.staff) {
+    var sf = stf.list().filter(function (s) { return has(s.name + ' ' + s.role + ' ' + s.phone); }).slice(0, 6);
+    if (sf.length) h += '<h5>Staff</h5>' + sf.map(function (s) { return '<div class="sri tap" onclick="pro13.go(\'staff\')"><span>' + esc(s.name) + '<small>' + esc(s.role || '') + '</small></span><b>Rs ' + fmt(s.salary) + '</b></div>'; }).join('');
+  }
+  var nt = (typeof NOTES !== 'undefined' ? NOTES : []).filter(function (n) { return has(n.text); }).slice(0, 5);
+  if (nt.length) h += '<h5>Reminders</h5>' + nt.map(function (n) { return '<div class="sri tap" onclick="pro13.go(\'note\')"><span>' + esc(n.text) + '<small>' + (n.due ? 'Due ' + fd(n.due) : '') + (n.done ? ' · done' : '') + '</small></span></div>'; }).join('');
+  var es = ui.rows().filter(function (r) { return has([r.d, fd(r.d), r.t, r.a, r.c, r.cat, r.n, r.p, r.u, r.s, r.amt, r.l].join(' ')); })
+    .sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  if (es.length) h += '<h5>Entries (' + es.length + (es.length > 30 ? ', newest 30' : '') + ')</h5>' + es.slice(0, 30).map(function (r) {
+    var who = r.c || r.a || r.cat || '', q2 = r.t === 'Milk Sale' ? (r.s ? r.s + ' ' : '') + pro.L(num(r.l)) + ' L @ ' + r.r : r.t === 'Milk Use' ? pro.L(num(r.l)) + ' L' : r.t === 'Milk Production' ? pro.L(num(r.m) + num(r.e)) + ' L' : (r.amt ? 'Rs ' + fmt(num(r.amt)) : '');
+    return '<div class="sri"><span>' + esc(who || r.t) + '<small>' + fd(r.d) + ' · ' + esc(r.t) + (r.p ? ' · ' + esc(r.p) : '') + (r.n ? ' · ' + esc(r.n) : '') + (r.u ? ' · by ' + esc(r.u) : '') + '</small></span><b>' + esc(q2) + '</b></div>';
+  }).join('');
+  box.innerHTML = h || '<div class="rec" style="margin-top:14px">Nothing found for "' + esc(q) + '".</div>';
+};
+
+/* ==================== pro14: staff advances + animal profile ==================== */
+/* ---- staff: salary, advance, bonus ---- */
+stf.cats = { 'Salary': 'Salary', 'Salary advance': 'Advance', 'Salary bonus': 'Bonus' };
+stf.nameOf = function (note) { var m = /^(?:Salary|Advance|Bonus) - (.+?) \(/.exec(String(note || '')); return m ? m[1].trim().toLowerCase() : ''; };
+stf.paid = function (name, year) {
+  var n = name.toLowerCase();
+  return ui.rows().filter(function (x) { return x.t === 'Expense' && stf.cats[x.cat] && stf.nameOf(x.n) === n && String(x.d).slice(0, 4) === String(year); })
+    .sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+};
+stf.calc = function (s, year) {
+  var ms = stf.months(s, year), earned = 0, paid = 0, adv = 0, bonus = 0, pl = stf.paid(s.name, year);
+  ms.forEach(function (ym) { earned += stf.salaryFor(s, ym); });
+  pl.forEach(function (x) { var a = num(x.amt); if (x.cat === 'Salary bonus') bonus += a; else { paid += a; if (x.cat === 'Salary advance') adv += a; } });
+  return { earned: earned, paid: paid, adv: adv, bonus: bonus, due: earned - paid, pays: pl, months: ms };
+};
+stf.payForm = function (i, mode) {
+  var s = stf._L[i]; if (!s) return;
+  var P = (ui.effLists().partners || []);
+  if (!P.length) { show('Add a partner first (Investments page), so we know who paid.', 'err'); return; }
+  var c = stf.calc(s, stf._yr), cur = ymd(new Date()).slice(0, 7), opts = '';
+  for (var m = 1; m <= 12; m++) { var ym = stf._yr + '-' + ('0' + m).slice(-2); if (ym > cur) break; opts += '<option value="' + ym + '"' + (ym === cur ? ' selected' : '') + '>' + MON[m - 1] + ' ' + stf._yr + '</option>'; }
+  var adv = mode === 'adv', amt = adv ? '' : (c.due > 0.5 ? Math.round(c.due) : s.salary);
+  stf.open('<h3>' + (adv ? 'Advance for ' : 'Pay ') + esc(s.name) + '</h3><div style="color:var(--mut);font-size:13px">Salary Rs ' + fmt(s.salary) + ' per month · due so far Rs ' + fmt(Math.max(0, c.due)) + (c.adv ? ' · advances taken Rs ' + fmt(c.adv) : '') + '</div>' +
+    '<label>What is this?</label><select id="sfT" onchange="stf.typeHint()"><option value="Salary"' + (adv ? '' : ' selected') + '>Salary</option><option value="Advance"' + (adv ? ' selected' : '') + '>Advance (before payday)</option><option value="Bonus">Bonus / extra (not part of salary)</option></select>' +
+    '<small id="sfHint" style="color:var(--mut)"></small>' +
+    '<label>For month</label><select id="sfM">' + opts + '</select>' + stf.fld('sfA', 'Amount (Rs)', amt, 'number') + stf.fld('sfD', 'Date paid', ymd(new Date()), 'date') +
+    '<label>Paid by (partner)</label><select id="sfW"><option value="">Choose...</option>' + P.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select>' +
+    stf.fld('sfO', 'Note (optional)', '') +
+    '<button class="save" onclick="stf.paySave(' + i + ')">Save</button>' + stf.cancel);
+  stf.typeHint();
+};
+stf.typeHint = function () {
+  var t = $('sfT') && $('sfT').value, h = $('sfHint'); if (!h) return;
+  h.textContent = t === 'Advance' ? 'An advance counts as salary already paid, so it reduces the salary still due.' : t === 'Bonus' ? 'A bonus is an expense but does not reduce the salary due.' : '';
+};
+stf.paySave = function (i) {
+  var s = stf._L[i]; if (!s) return;
+  var a = num($('sfA').value), p = $('sfW').value, d = $('sfD').value, ym = $('sfM').value, t = $('sfT').value;
+  if (!(a > 0)) { show('Enter the amount.', 'err'); return; }
+  if (!p) { show('Choose which partner paid.', 'err'); return; }
+  if (!d) { show('Pick the date.', 'err'); return; }
+  if (d > ymd(new Date())) { show('The date cannot be in the future.', 'err'); return; }
+  var cat = t === 'Advance' ? 'Salary advance' : t === 'Bonus' ? 'Salary bonus' : 'Salary';
+  var note = t + ' - ' + s.name + ' (' + MON[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4) + ')' + ($('sfO').value.trim() ? ' ' + $('sfO').value.trim() : '');
+  Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(a), category: cat, notes: note, partner: p, fat: '', session: '', by: CFG && CFG.name, status: 'pending' });
+  kvSet('queue', Q); ui.closeQC(); show(t + ' saved.', 'ok'); ui.renderAll(); stf.render(); backend.sync();
+};
+var _el14 = ui.effLists;
+ui.effLists = function () {
+  var L = _el14.apply(ui, arguments);
+  if (L && L.expCats) ['Salary advance', 'Salary bonus'].forEach(function (c) { if (L.expCats.indexOf(c) < 0) L.expCats = L.expCats.concat([c]); });
+  return L;
+};
+
+/* ---- animals list and profile ---- */
+var ani = { sel: '', q: '', k: 'All' };
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '.anr{background:#fff;border:1px solid #dfe9e3;border-radius:14px;padding:12px 14px;margin:8px 0;display:flex;align-items:center;gap:10px;cursor:pointer}' +
+    '.anr .t{flex:1}.anr .t b{font-size:15.5px}.anr .t small{display:block;color:var(--mut);font-size:12px}.anr .v{text-align:right}.anr .v b{font-size:15px}.anr .v small{display:block;color:var(--mut);font-size:11.5px}' +
+    '.anr.off{opacity:.6}.anc{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#e6f2ec;color:#1f6140;margin-left:6px}.anc.w{background:#fff4dc;color:#8a6410}.anc.g{background:#eee;color:#666}' +
+    '.anw{background:#fde8e6;border:1px solid #f0b9b3;color:#8a1f15;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:13.5px}' +
+    '.ant{width:100%;border-collapse:collapse;font-size:13px}.ant td,.ant th{padding:6px 4px;text-align:right;border-bottom:1px solid #edf3ef}.ant td:first-child,.ant th:first-child{text-align:left}.ant th{font-size:11px;color:var(--mut)}';
+  document.head.appendChild(css);
+  var pgs = document.getElementById('modal5');
+  pgs.insertAdjacentHTML('beforebegin', '<main id="pgAnimal" style="display:none"><div id="aniBody"></div></main>');
+  var li = document.getElementById('liStaff');
+  if (li) li.insertAdjacentHTML('beforebegin', '<div class="li" onclick="ui.tab(\'J\')"><span class="ic">&#128004;</span><div>Animals<small>Every animal: milk, status, purchase and sale</small></div><span class="ch">&rsaquo;</span></div>');
+})();
+ani.milk = function (tag) {
+  var M = {}, first = '', last = '', life = 0;
+  ui.rows().forEach(function (r) {
+    if (r.t !== 'Milk Production' || r.a !== tag) return;
+    var o = M[r.d] || (M[r.d] = { m: 0, e: 0 }); o.m += num(r.m); o.e += num(r.e);
+  });
+  Object.keys(M).forEach(function (d) { var t = M[d].m + M[d].e; if (t <= 0) return; life += t; if (!first || d < first) first = d; if (!last || d > last) last = d; });
+  return { M: M, first: first, last: last, life: life };
+};
+ani.sum = function (M, from, to) { var t = 0, n = 0; Object.keys(M).forEach(function (d) { if (d >= from && d <= to) { var v = M[d].m + M[d].e; t += v; if (v > 0) n++; } }); return { t: t, n: n }; };
+ani.day = function (n) { return ymd(new Date(Date.now() - n * 86400000)); };
+ani.list = function () {
+  var L = ui.effLists(), sold = {};
+  ui.rows().forEach(function (r) { if (r.t === 'Animal Sale' && r.a) sold[r.a] = 1; });
+  var act = L.animals.slice(), off = Object.keys(sold).filter(function (a) { return act.indexOf(a) < 0; }).sort(natSort);
+  return { act: act.sort(natSort), off: off, L: L };
+};
+ani.openList = function () { ani.sel = ''; ani.render(); };
+ani.open = function (t) { ani.sel = t; ani.render(); window.scrollTo(0, 0); };
+ani.setK = function (k) { ani.k = k; ani.render(); };
+ani.setQ = function (v) { ani.q = v; ani.render(); var f = $('aniQ'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } };
+ani.dry = function (tag, flag) { pro8.setDry(tag, flag); setTimeout(ani.render, 50); };
+ani.render = function () { if (ani.sel) ani.profile(ani.sel); else ani.renderList(); };
+ani.renderList = function () {
+  var X = ani.list(), L = X.L, t0 = ymd(new Date()), q = ani.q.toLowerCase(), kinds = {};
+  X.act.forEach(function (a) { kinds[L.animalKinds[a] || 'Other'] = 1; });
+  function row(a, off) {
+    var kd = L.animalKinds[a] || '', mk = ani.milk(a), tod = mk.M[t0] ? mk.M[t0].m + mk.M[t0].e : 0, s7 = ani.sum(mk.M, ani.day(6), t0);
+    var dry = L.dry && L.dry[a];
+    return '<div class="anr' + (off ? ' off' : '') + '" onclick="ani.open(this.getAttribute(\'data-t\'))" data-t="' + esc(a) + '"><div class="t"><b>' + esc(a) + '</b>' + (off ? '<span class="anc g">Sold</span>' : dry ? '<span class="anc w">Dry</span>' : '') + '<small>' + esc(kd || 'No kind') + '</small></div>' +
+      '<div class="v"><b>' + pro.L(tod) + ' L</b><small>today · avg ' + pro.L(s7.t / 7) + '</small></div></div>';
+  }
+  var act = X.act.filter(function (a) { return (ani.k === 'All' || (L.animalKinds[a] || 'Other') === ani.k) && (!q || (a + ' ' + (L.animalKinds[a] || '')).toLowerCase().indexOf(q) >= 0); });
+  var off = X.off.filter(function (a) { return !q || a.toLowerCase().indexOf(q) >= 0; });
+  var chips = ['All'].concat(Object.keys(kinds).sort()).map(function (k) { return '<button class="' + (ani.k === k ? 'on' : '') + '" onclick="ani.setK(\'' + k + '\')">' + k + '</button>'; }).join('');
+  $('aniBody').innerHTML = '<div class="page-title">Animals</div><div class="page-sub">' + X.act.length + ' on the farm. Tap one to see its full profile.</div>' +
+    '<div class="lgf">' + chips + '</div><input id="aniQ" type="search" placeholder="Search tag..." value="' + esc(ani.q) + '" oninput="ani.setQ(this.value)">' +
+    (act.map(function (a) { return row(a, false); }).join('') || '<div class="empty">No animals.</div>') +
+    (off.length ? '<h4 style="margin:18px 0 0;color:var(--mut)">Sold (' + off.length + ')</h4>' + off.map(function (a) { return row(a, true); }).join('') : '');
+};
+ani.profile = function (tag) {
+  var L = ui.effLists(), t0 = ymd(new Date()), mk = ani.milk(tag), M = mk.M, kd = L.animalKinds[tag] || '', dry = L.dry && L.dry[tag];
+  var buy = null, sale = null, lit = 0, amt = 0;
+  ui.rows().forEach(function (r) {
+    if (r.t === 'Animal Purchase' && r.a === tag) { buy = buy || { d: r.d, a: 0, p: [] }; buy.a += num(r.amt); if (r.p) buy.p.push(r.p); }
+    if (r.t === 'Animal Sale' && r.a === tag) sale = { d: r.d, a: num(r.amt), c: r.c || '', p: r.p || '' };
+    if (r.t === 'Milk Sale') { lit += num(r.l); amt += ui.bill(r); }
+  });
+  var isSold = !!sale && L.animals.indexOf(tag) < 0, rate = lit > 0 ? amt / lit : 0;
+  var tod = M[t0] ? M[t0].m + M[t0].e : 0, s7 = ani.sum(M, ani.day(6), t0), s30 = ani.sum(M, ani.day(29), t0);
+  var best = 0, bestD = ''; Object.keys(M).forEach(function (d) { var v = M[d].m + M[d].e; if (v > best) { best = v; bestD = d; } });
+  /* drop alert: last 3 days with milk vs the 7 days before them */
+  var days = Object.keys(M).filter(function (d) { return M[d].m + M[d].e > 0; }).sort().reverse(), warn = '';
+  if (!dry && !isSold && days.length >= 8 && days[0] >= ani.day(2)) {
+    var l3 = 0, p7 = 0; days.slice(0, 3).forEach(function (d) { l3 += M[d].m + M[d].e; }); days.slice(3, 10).forEach(function (d) { p7 += M[d].m + M[d].e; });
+    var a3 = l3 / 3, a7 = p7 / Math.min(7, days.length - 3);
+    if (a7 > 0 && a3 < a7 * 0.75) warn = '<div class="anw">&#9888;&#65039; Milk has dropped: last 3 days average ' + pro.L(a3) + ' L, the week before was ' + pro.L(a7) + ' L (' + Math.round((1 - a3 / a7) * 100) + '% lower). Check the animal.</div>';
+  }
+  /* 30-day bars */
+  var W = 320, H = 110, base = 92, bh = 78, mx = 1, ds = [];
+  for (var i = 29; i >= 0; i--) { var d = ani.day(i), v = M[d] ? M[d].m + M[d].e : 0; ds.push([d, v]); mx = Math.max(mx, v); }
+  var bars = ds.map(function (x, k) { var h = Math.round(x[1] / mx * bh); return '<rect x="' + (6 + k * 10.3) + '" y="' + (base - h) + '" width="7.5" height="' + h + '" rx="2" fill="#2f8f5f"><title>' + x[0] + ' ' + pro.L(x[1]) + ' L</title></rect>'; }).join('');
+  var chart = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Milk per day, last 30 days"><line x1="4" x2="316" y1="' + base + '" y2="' + base + '" stroke="#dfe9e3"/>' + bars +
+    '<text x="4" y="10" font-size="10" fill="#5d7366">' + Math.round(mx) + ' L</text><text x="4" y="' + (H - 4) + '" font-size="10" fill="#5d7366">30 days ago</text><text x="316" y="' + (H - 4) + '" font-size="10" fill="#5d7366" text-anchor="end">today</text></svg>';
+  var est = Math.round(mk.life * rate), res = est + (sale ? sale.a : 0) - (buy ? buy.a : 0);
+  var recent = []; for (var j = 0; j < 14; j++) { var dd = ani.day(j); if (M[dd]) recent.push('<tr><td>' + fd(dd) + '</td><td>' + pro.L(M[dd].m) + '</td><td>' + pro.L(M[dd].e) + '</td><td><b>' + pro.L(M[dd].m + M[dd].e) + '</b></td></tr>'); }
+  var btn = isSold ? '' : dry ? '<button class="sm" onclick="ani.dry(\'' + esc(tag) + '\',false)">Milking again</button>' : '<button class="sm" onclick="ani.dry(\'' + esc(tag) + '\',true)">Mark as dry</button>';
+  $('aniBody').innerHTML = '<button class="sm" style="margin:0 0 10px" onclick="ani.openList()">&lsaquo; All animals</button>' +
+    '<div class="page-title">' + esc(tag) + (isSold ? '<span class="anc g">Sold</span>' : dry ? '<span class="anc w">Dry</span>' : '') + '</div><div class="page-sub">' + esc(kd || 'No kind set') + (mk.first ? ' · milk recorded ' + fd(mk.first) + ' to ' + fd(mk.last) : ' · no milk recorded yet') + '</div>' + warn +
+    '<div class="kpis"><div class="kpi"><small>Today</small><b>' + pro.L(tod) + ' L</b><span>&nbsp;</span></div><div class="kpi"><small>Average, last 7 days</small><b>' + pro.L(s7.t / 7) + ' L</b><span>per day</span></div>' +
+    '<div class="kpi"><small>Last 30 days</small><b>' + pro.L(s30.t) + ' L</b><span>' + s30.n + ' days with milk</span></div><div class="kpi"><small>All recorded</small><b>' + pro.L(mk.life) + ' L</b><span>' + (best ? 'best day ' + pro.L(best) + ' L' : '&nbsp;') + '</span></div></div>' +
+    '<div class="panel"><h4 style="margin:0 0 6px">Milk per day</h4>' + chart + '</div>' +
+    '<div class="panel"><h4 style="margin:0 0 6px">Money</h4>' +
+    '<div class="crow"><span>Bought' + (buy ? ' ' + fd(buy.d) + (buy.p.length ? ' (' + esc(buy.p.join(', ')) + ')' : '') : '') + '</span><b>' + (buy ? 'Rs ' + fmt(buy.a) : 'not recorded') + '</b></div>' +
+    '<div class="crow"><span>Sold' + (sale ? ' ' + fd(sale.d) + (sale.c ? ' to ' + esc(sale.c) : '') : '') + '</span><b>' + (sale ? 'Rs ' + fmt(sale.a) : '-') + '</b></div>' +
+    '<div class="crow"><span>Milk value (at your average Rs ' + fmt(rate) + ' / L)</span><b>Rs ' + fmt(est) + '</b></div>' +
+    '<div class="crow"><span><b>Estimated result</b></span><b class="' + (res >= 0 ? 'pos' : 'neg') + '">' + (res < 0 ? '-' : '') + 'Rs ' + fmt(Math.abs(res)) + '</b></div>' +
+    '<small style="color:var(--mut)">Estimate only: milk value plus sale price minus purchase price. Feed, labour and medicine are not split per animal.</small></div>' +
+    '<div class="panel"><h4 style="margin:0 0 6px">Last 14 days</h4>' + (recent.length ? '<table class="ant"><tr><th>Date</th><th>Morning</th><th>Evening</th><th>Total</th></tr>' + recent.join('') + '</table>' : '<div class="empty">No milk in the last 14 days.</div>') + '</div>' +
+    (btn ? '<div style="margin-top:8px">' + btn + '</div>' : '');
+};
+var _tab14 = ui.tab;
+ui.tab = function (w) {
+  var pg = $('pgAnimal');
+  if (w !== 'J') { if (pg) pg.style.display = 'none'; return _tab14.apply(ui, arguments); }
+  _tab14.call(ui, 'X'); $('pgMore').style.display = 'none'; pg.style.display = 'block'; pro.cur = 'J';
+  ani.render(); window.scrollTo(0, 0);
+};
+pro13.go = (function (old) { return function (kind, v) { if (kind === 'animal') { pro13.closeSearch(); ui.tab('J'); ani.open(v); return; } return old.apply(this, arguments); }; })(pro13.go);
+
+/* ==================== pro15: edit/delete entries, overdue customers, feed stock, breeding ==================== */
+var ent = { f: 'all', q: '', days: 30, n: 40, _list: [] };
+var od = { days: 15 };
+var fdx = {};
+var br = {};
+(function () {
+  var css = document.createElement('style');
+  css.textContent = '.ptab{display:none}.erow{background:#fff;border:1px solid #dfe9e3;border-radius:12px;padding:10px 12px;margin:6px 0;display:flex;justify-content:space-between;gap:10px;font-size:14px;cursor:pointer}' +
+    '.erow small{display:block;color:var(--mut);font-size:12px}.erow b{white-space:nowrap}' +
+    '.fcard small.k{color:var(--mut)}.tagw{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#fff4dc;color:#8a6410;margin-left:6px}.tagw.r{background:#fde8e6;color:#a8321f}.tagw.g{background:#e6f2ec;color:#1f6140}';
+  document.head.appendChild(css);
+  var m = document.getElementById('modal5');
+  ['pgEntries', 'pgOver', 'pgFeed', 'pgBreed'].forEach(function (id) { m.insertAdjacentHTML('beforebegin', '<main id="' + id + '" style="display:none"><div id="' + id + 'B"></div></main>'); });
+  var li = document.getElementById('liStaff');
+  if (li) li.insertAdjacentHTML('beforebegin',
+    '<div class="li liOwner" onclick="ui.tab(\'G\')"><span class="ic">&#9998;&#65039;</span><div>Entries: edit or delete<small>Fix a wrong payment, expense, milk or sale</small></div><span class="ch">&rsaquo;</span></div>' +
+    '<div class="li" onclick="ui.tab(\'O\')"><span class="ic">&#9203;</span><div>Overdue customers<small>Who has not paid for days, with Remind</small></div><span class="ch">&rsaquo;</span></div>' +
+    '<div class="li" onclick="ui.tab(\'D\')"><span class="ic">&#127806;</span><div>Feed and stock<small>Bags bought, used, left and cost per litre</small></div><span class="ch">&rsaquo;</span></div>' +
+    '<div class="li" onclick="ui.tab(\'B\')"><span class="ic">&#128196;</span><div>Breeding<small>Heat, insemination, pregnancy, calving dates</small></div><span class="ch">&rsaquo;</span></div>');
+})();
+function dAdd(s, n) { var d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); }
+function dDiff(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000); }
+
+/* ---- rows carry their sheet row number; queued entries carry their queue id ---- */
+var _rows15 = ui.rows;
+ui.rows = function () {
+  var R = _rows15.apply(ui, arguments), ed = {}, dl = {}, any = false;
+  Q.forEach(function (x) {
+    if (x.status !== 'pending') return;
+    if (x.kind === 'editEntry') { ed[x.row + '|' + (x.year || '')] = x; any = true; }
+    if (x.kind === 'deleteEntry') { dl[x.row + '|' + (x.year || '')] = 1; any = true; }
+  });
+  if (!any) return R;
+  return R.filter(function (r) { return !(r.row && dl[r.row + '|' + (r.year || '')]); }).map(function (r) {
+    var x = r.row && ed[r.row + '|' + (r.year || '')]; if (!x) return r;
+    var o = Object.assign({}, r), v = x.vals;
+    o.d = v.date || o.d; o.a = v.animal || ''; o.c = v.customer || ''; o.m = v.morning; o.e = v.evening; o.l = v.litres; o.r = v.rate; o.amt = v.amount; o.cat = v.category; o.n = v.notes; o.p = v.partner; o.f = v.fat; if (v.session) o.s = v.session;
+    return o;
+  });
+};
+var _ql15 = ui.qLine;
+ui.qLine = function (x) {
+  if (x.kind === 'editEntry') return 'EDIT | ' + x.etype + ' | ' + fdm(x.date) + ((x.vals && (x.vals.customer || x.vals.animal || x.vals.category)) ? ' | ' + (x.vals.customer || x.vals.animal || x.vals.category) : '');
+  if (x.kind === 'deleteEntry') return 'DELETE | ' + x.etype + ' | ' + fdm(x.date) + (x.what ? ' | ' + x.what : '');
+  if (x.kind === 'feed') return 'Feed | ' + x.ftype + ' | ' + x.item + ' | ' + x.qty + ' ' + x.unit;
+  if (x.kind === 'breeding') return 'Breeding | ' + x.animal + ' | ' + x.event + ' | ' + fdm(x.date);
+  return _ql15.apply(ui, arguments);
+};
+var _as15 = ui.applySync;
+ui.applySync = function (d) {
+  var p = _as15.apply(ui, arguments);
+  if (D) { D.feed = (d && d.feed) || []; D.breeding = (d && d.breeding) || []; D.stamp = (d && d.stamp) || ''; }
+  return p.then(function () { return kvSet('data', D); });
+};
+
+/* ================= 1. edit / delete entries ================= */
+ent.TYPES = { all: null, milk: ['Milk Production', 'Milk Sale', 'Milk Use'], money: ['Payment Received', 'Animal Sale'], exp: ['Expense', 'Animal Purchase', 'Investment'] };
+ent.line = function (r) {
+  var who = r.c || r.a || r.cat || '', q = r.t === 'Milk Sale' ? (r.s ? r.s + ' ' : '') + pro.L(num(r.l)) + ' L @ ' + r.r : r.t === 'Milk Use' ? pro.L(num(r.l)) + ' L' : r.t === 'Milk Production' ? pro.L(num(r.m) + num(r.e)) + ' L' : (r.amt ? 'Rs ' + fmt(num(r.amt)) : '');
+  return '<span>' + esc(who || r.t) + '<small>' + fd(r.d) + ' · ' + esc(r.t) + (r.p ? ' · ' + esc(r.p) : '') + (r.n ? ' · ' + esc(r.n) : '') + (r.u ? ' · by ' + esc(r.u) : '') + (r.q ? ' · waiting' : '') + '</small></span><b>' + esc(q) + '</b>';
+};
+ent.setF = function (k) { ent.f = k; ent.n = 40; ent.render(); };
+ent.setD = function (n) { ent.days = n; ent.n = 40; ent.render(); };
+ent.setQ = function (v) { ent.q = v; ent.n = 40; ent.render(); var f = $('entQ'); if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } };
+ent.more = function () { ent.n += 40; ent.render(); };
+ent.render = function () {
+  var T = ent.TYPES[ent.f], from = ent.days > 0 ? dAdd(ymd(new Date()), -ent.days) : '', W = ent.q.toLowerCase().split(/\s+/).filter(Boolean);
+  var L = ui.rows().filter(function (r) {
+    if (T && T.indexOf(r.t) < 0) return false; if (from && r.d < from) return false;
+    var s = [r.d, fd(r.d), r.t, r.a, r.c, r.cat, r.n, r.p, r.u, r.amt, r.l].join(' ').toLowerCase();
+    return W.every(function (w) { return s.indexOf(w) >= 0; });
+  }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  ent._list = L.slice(0, ent.n);
+  function chip(k, t) { return '<button class="' + (ent.f === k ? 'on' : '') + '" onclick="ent.setF(\'' + k + '\')">' + t + '</button>'; }
+  function dch(n, t) { return '<button class="' + (ent.days === n ? 'on' : '') + '" onclick="ent.setD(' + n + ')">' + t + '</button>'; }
+  $('pgEntriesB').innerHTML = '<div class="page-title">Edit or delete entries</div><div class="page-sub">Tap an entry to correct it. Every change is saved in the change history.</div>' +
+    '<div class="lgf">' + chip('all', 'All') + chip('milk', 'Milk') + chip('money', 'Money in') + chip('exp', 'Expenses') + '</div>' +
+    '<div class="lgf">' + dch(7, '7 days') + dch(30, '30 days') + dch(365, 'Year') + dch(0, 'Everything') + '</div>' +
+    '<input id="entQ" type="search" placeholder="Search name, note, amount..." value="' + esc(ent.q) + '" oninput="ent.setQ(this.value)">' +
+    (ent._list.length ? ent._list.map(function (r, i) { return '<div class="erow" onclick="ent.openRow(' + i + ')">' + ent.line(r) + '</div>'; }).join('') : '<div class="empty">Nothing found.</div>') +
+    (L.length > ent._list.length ? '<button class="sm" style="width:100%" onclick="ent.more()">Show more (' + (L.length - ent._list.length) + ' left)</button>' : '');
+};
+ent.base = function (r) {
+  var ex = r.row ? Q.filter(function (x) { return x.status === 'pending' && x.kind === 'editEntry' && x.row === r.row && (x.year || '') === (r.year || ''); })[0] : null;
+  return ex ? { date: ex.date, fp: ex.fp, qid: ex.id } : { date: r.d, fp: [num(r.amt), num(r.l), r.c || '', r.a || ''].join('|'), qid: '' };
+};
+ent.FIELDS = { animal: 'a', customer: 'c', morning: 'm', evening: 'e', litres: 'l', rate: 'r', amount: 'amt', category: 'cat', notes: 'n', partner: 'p', fat: 'f', session: 's' };
+ent.openRow = function (i) {
+  var r = ent._list[i]; if (!r) return;
+  if (!stf.owner()) { show('Only the Owner can edit or delete entries.', 'err'); return; }
+  if (!r.row && !r.q) { show('This entry is not editable here. Sync first.', 'err'); return; }
+  ent._r = r; var L = ui.effLists(), defs = (F[r.t] || []).filter(function (f) { return f[0] !== 'split' && f[0] !== 'kind'; });
+  if (SPLIT[r.t]) { defs = defs.concat([['amount', 'Amount (Rs)', 'num'], ['partner', 'Paid by (partner)', 'partners']]); }
+  var h = '<h3>' + esc(r.t) + '</h3><div style="color:var(--mut);font-size:13px">' + (r.q ? 'Waiting to upload. ' : '') + 'Entered by ' + esc(r.u || 'unknown') + '</div>' + pro17.recLink(r.n) + stf.fld('efDate', 'Date', r.d, 'date');
+  defs.forEach(function (f) {
+    var key = f[0], val = r[ent.FIELDS[key]]; val = val == null ? '' : val;
+    if (f[2] === 'num') h += stf.fld('ef_' + key, f[1], val, 'number');
+    else if (f[2] === 'txt') h += stf.fld('ef_' + key, f[1], val);
+    else if (f[2] === 'date') h += stf.fld('ef_' + key, f[1], val, 'date');
+    else {
+      var list = (L[f[2]] || []).slice(); if (val && list.indexOf(val) < 0) list.push(val);
+      h += '<label>' + f[1] + '</label><select id="ef_' + key + '"><option value="">-- choose --</option>' + list.map(function (o) { return '<option' + (o === val ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+    }
+  });
+  ent._defs = defs;
+  stf.open(h + '<button class="save" onclick="ent.save()">Save changes</button><button class="sm" style="width:100%;margin-top:8px;color:#a8321f;border-color:#f0b9b3" onclick="ent.del()">Delete this entry</button>' + stf.cancel);
+};
+ent.save = function () {
+  var r = ent._r; if (!r) return;
+  var v = { date: $('efDate').value, animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: '', category: '', notes: '', partner: '', fat: '', session: '' };
+  ent._defs.forEach(function (f) { var el = $('ef_' + f[0]); if (el) v[f[0]] = el.value; });
+  if (!v.date) { show('Pick the date.', 'err'); return; }
+  if (v.date > ymd(new Date())) { show('The date cannot be in the future.', 'err'); return; }
+  var need = (NEED[r.t] || []).filter(function (k) { return !v[k]; });
+  if (need.length) { show('Please fill: ' + need.join(', '), 'err'); return; }
+  if (['Expense', 'Payment Received', 'Animal Purchase', 'Animal Sale', 'Investment'].indexOf(r.t) >= 0 && !(num(v.amount) > 0)) { show('Enter an amount above zero.', 'err'); return; }
+  if ((r.t === 'Milk Sale' || r.t === 'Milk Use') && !(num(v.litres) > 0)) { show('Enter litres above zero.', 'err'); return; }
+  if (r.t === 'Milk Production' && !v.morning && !v.evening) { show('Enter morning or evening litres.', 'err'); return; }
+  if (r.row && v.date.slice(0, 4) !== String(r.d).slice(0, 4)) { show('The date must stay in the same year.', 'err'); return; }
+  if (!r.row) {   /* still waiting to upload: just change the queued entry */
+    var qi = Q.filter(function (x) { return x.status === 'pending' && ui.isEntry(x) && x.type === r.t && x.date === r.d && ui.qLine(x) && ui.qObj(x).amt === r.amt && ui.qObj(x).l === r.l && ui.qObj(x).c === r.c && ui.qObj(x).a === r.a; })[0];
+    if (!qi) { show('Could not find that waiting entry. Sync and try again.', 'err'); return; }
+    qi.date = v.date; ['animal', 'customer', 'morning', 'evening', 'litres', 'rate', 'amount', 'category', 'notes', 'partner', 'fat', 'session'].forEach(function (k) { qi[k] = v[k]; });
+    kvSet('queue', Q); ui.closeQC(); show('Changed.', 'ok'); ui.renderAll(); ent.render(); return;
+  }
+  var b = ent.base(r);
+  Q = Q.filter(function (x) { return x.id !== b.qid; });
+  Q.push({ id: uid(), kind: 'editEntry', row: r.row, year: r.year || '', date: b.date, etype: r.t, fp: b.fp, vals: v, status: 'pending' });
+  kvSet('queue', Q); ui.closeQC(); show('Change saved.', 'ok'); ui.renderAll(); ent.render(); backend.sync();
+};
+ent.del = function () {
+  var r = ent._r; if (!r) return;
+  var what = (r.c || r.a || r.cat || '') + (r.amt ? ' Rs ' + fmt(num(r.amt)) : r.l ? ' ' + pro.L(num(r.l)) + ' L' : '');
+  if (!confirm('Delete this ' + r.t + ' (' + fd(r.d) + ' ' + what + ')? This cannot be undone.')) return;
+  if (!r.row) {
+    var n0 = Q.length;
+    Q = Q.filter(function (x) { return !(x.status === 'pending' && ui.isEntry(x) && x.type === r.t && x.date === r.d && ui.qObj(x).amt === r.amt && ui.qObj(x).l === r.l && ui.qObj(x).c === r.c && ui.qObj(x).a === r.a); });
+    kvSet('queue', Q); ui.closeQC(); show(Q.length < n0 ? 'Deleted.' : 'Not found.', 'ok'); ui.renderAll(); ent.render(); return;
+  }
+  var b = ent.base(r);
+  Q = Q.filter(function (x) { return x.id !== b.qid; });
+  Q.push({ id: uid(), kind: 'deleteEntry', row: r.row, year: r.year || '', date: b.date, etype: r.t, fp: b.fp, what: what.trim(), status: 'pending' });
+  kvSet('queue', Q); ui.closeQC(); show('Deleted.', 'ok'); ui.renderAll(); ent.render(); backend.sync();
+};
+
+/* ================= 2. overdue customers ================= */
+od.calc = function () {
+  var t0 = ymd(new Date()), B = ui.balances('9999-12-31'), last = {}, first = {};
+  ui.rows().forEach(function (r) {
+    if (r.t === 'Payment Received' && r.c) { if (!last[r.c] || r.d > last[r.c]) last[r.c] = r.d; }
+    if (r.t === 'Milk Sale' && r.c) { if (!first[r.c] || r.d < first[r.c]) first[r.c] = r.d; }
+  });
+  var out = [];
+  Object.keys(B).forEach(function (n) {
+    var bal = B[n].bal; if (bal <= 0.5) return;
+    var ref = last[n] || first[n] || '', days = ref ? dDiff(ref, t0) : 9999;
+    out.push({ n: n, bal: bal, last: last[n] || '', days: days, never: !last[n] });
+  });
+  return out.sort(function (a, b) { return b.days - a.days || b.bal - a.bal; });
+};
+od.set = function (n) { od.days = n; od.render(); };
+od.render = function () {
+  var all = od.calc(), L = all.filter(function (x) { return x.days >= od.days; }), tot = 0; L.forEach(function (x) { tot += x.bal; });
+  function ch(n) { return '<button class="' + (od.days === n ? 'on' : '') + '" onclick="od.set(' + n + ')">' + n + '+ days</button>'; }
+  $('pgOverB').innerHTML = '<div class="page-title">Overdue customers</div><div class="page-sub">Customers who owe money and have not paid for a while. Days are counted from their last payment (or their first sale if they never paid).</div>' +
+    '<div class="lgf">' + ch(7) + ch(15) + ch(30) + ch(60) + '</div>' +
+    '<div class="kpis"><div class="kpi"><small>Overdue</small><b class="' + (L.length ? 'neg' : 'pos') + '">' + L.length + '</b><span>customers</span></div><div class="kpi"><small>Amount</small><b class="neg">Rs ' + fmt(tot) + '</b><span>' + od.days + '+ days</span></div></div>' +
+    (L.map(function (x) {
+      var ph = pro12.phone(x.n);
+      return '<div class="stc"><div class="h"><b>' + esc(x.n) + '</b><span class="tagw r">' + (x.never ? 'Never paid' : x.days + ' days') + '</span></div>' +
+        '<div class="sub">' + (x.last ? 'Last paid ' + fd(x.last) : 'No payment recorded') + (ph ? ' · ' + esc(ph) : ' · no phone saved') + '</div>' +
+        '<div class="m3" style="grid-template-columns:1fr"><div><small>Owes</small><b class="neg">Rs ' + fmt(x.bal) + '</b></div></div>' +
+        '<div class="btns"><button class="save" style="background:#25d366" data-n="' + esc(x.n) + '" onclick="pro12.remind(this.getAttribute(\'data-n\'))">Remind on WhatsApp</button>' +
+        (ph ? '<a class="sm" style="text-align:center;text-decoration:none;padding:10px;border:1px solid #d6e3da;border-radius:12px;color:#14231a;flex:1 1 auto" href="tel:' + esc(ph) + '">Call</a>' : '') + '</div></div>';
+    }).join('') || '<div class="empty">Nobody is overdue by ' + od.days + '+ days.</div>');
+};
+
+/* ================= 3. feed and stock ================= */
+fdx.rows = function () {
+  var R = ((D && D.feed) || []).map(function (r) { return { d: r[0], t: r[1], item: r[2], qty: num(r[3]), unit: r[4] || '', amt: r[5] === '' ? 0 : num(r[5]), p: r[6] || '', n: r[7] || '', q: 0 }; });
+  Q.forEach(function (x) { if (x.kind === 'feed' && x.status === 'pending') R.push({ d: x.date, t: x.ftype, item: x.item, qty: num(x.qty), unit: x.unit, amt: num(x.amount), p: x.partner || '', n: x.notes || '', q: 1 }); });
+  return R;
+};
+fdx.stock = function () {
+  var S = {}, t0 = ymd(new Date()), from = dAdd(t0, -13);
+  fdx.rows().forEach(function (r) {
+    var s = S[r.item] || (S[r.item] = { item: r.item, unit: r.unit, inn: 0, out: 0, bq: 0, ba: 0, u14: 0, last: '' });
+    if (r.unit) s.unit = r.unit;
+    if (r.t === 'Used') { s.out += r.qty; if (r.d >= from) s.u14 += r.qty; } else { s.inn += r.qty; }
+    if (r.t === 'Bought') { s.bq += r.qty; s.ba += r.amt; }
+    if (!s.last || r.d > s.last) s.last = r.d;
+  });
+  Object.keys(S).forEach(function (k) { var s = S[k]; s.left = s.inn - s.out; s.avg = s.bq > 0 ? s.ba / s.bq : 0; s.perDay = s.u14 / 14; s.days = s.perDay > 0 ? s.left / s.perDay : null; });
+  return S;
+};
+fdx.month = function () {
+  var cm = ymd(new Date()).slice(0, 7), S = fdx.stock(), spend = 0, usedV = 0, lit = 0;
+  fdx.rows().forEach(function (r) { if (String(r.d).slice(0, 7) !== cm) return; if (r.t === 'Bought') spend += r.amt; if (r.t === 'Used') usedV += r.qty * (S[r.item] ? S[r.item].avg : 0); });
+  ui.rows().forEach(function (r) { if (r.t === 'Milk Production' && String(r.d).slice(0, 7) === cm) lit += num(r.m) + num(r.e); });
+  return { spend: spend, usedV: usedV, lit: lit, cpl: lit > 0 ? usedV / lit : 0 };
+};
+fdx.render = function () {
+  var S = fdx.stock(), ks = Object.keys(S).sort(), M = fdx.month(), cm = ymd(new Date()).slice(0, 7), recent = fdx.rows().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 15);
+  $('pgFeedB').innerHTML = '<div class="page-title">Feed and stock</div><div class="page-sub">Record feed you buy and feed you use. The app works out what is left and what each litre of milk costs you in feed.</div>' +
+    '<div class="kpis"><div class="kpi"><small>Feed bought</small><b>Rs ' + fmt(M.spend) + '</b><span>' + MON[+cm.slice(5) - 1] + '</span></div><div class="kpi"><small>Feed used</small><b>Rs ' + fmt(M.usedV) + '</b><span>at average price</span></div>' +
+    '<div class="kpi"><small>Feed cost per litre</small><b>Rs ' + (M.cpl ? M.cpl.toFixed(2) : '-') + '</b><span>' + pro.L(M.lit) + ' L milked</span></div></div>' +
+    '<div class="btns" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px"><button class="save" style="flex:1;margin:0" onclick="fdx.form(\'Bought\')">+ Bought</button><button class="save" style="flex:1;margin:0;background:#4f6fb6" onclick="fdx.form(\'Used\')">+ Used</button><button class="sm" style="flex:1;margin:0" onclick="fdx.form(\'Opening\')">Opening stock</button></div>' +
+    (ks.length ? ks.map(function (k) {
+      var s = S[k], low = s.days !== null && s.days < 7;
+      return '<div class="stc fcard"><div class="h"><b>' + esc(s.item) + '</b>' + (low ? '<span class="tagw r">Low: about ' + Math.max(0, Math.floor(s.days)) + ' days</span>' : s.left <= 0 ? '<span class="tagw r">Finished</span>' : '<span class="tagw g">OK</span>') + '</div>' +
+        '<div class="m3"><div><small>In stock</small><b>' + fmt(Math.round(s.left * 100) / 100) + ' ' + esc(s.unit) + '</b></div><div><small>Used / day</small><b>' + (s.perDay ? (Math.round(s.perDay * 100) / 100) : '-') + '</b></div><div><small>Average price</small><b>' + (s.avg ? 'Rs ' + fmt(s.avg) : '-') + '</b></div></div>' +
+        '<div class="btns"><button class="sm" data-i="' + esc(s.item) + '" onclick="fdx.form(\'Bought\',this.getAttribute(\'data-i\'))">Bought</button><button class="sm" data-i="' + esc(s.item) + '" onclick="fdx.form(\'Used\',this.getAttribute(\'data-i\'))">Used</button></div></div>';
+    }).join('') : '<div class="empty">No feed recorded yet. Tap "+ Bought" or "Opening stock" to start.</div>') +
+    (recent.length ? '<h4 style="margin:16px 0 4px;color:var(--mut)">Recent</h4>' + recent.map(function (r) { return '<div class="erow" style="cursor:default"><span>' + esc(r.item) + '<small>' + fd(r.d) + ' · ' + r.t + (r.p ? ' · ' + esc(r.p) : '') + (r.q ? ' · waiting' : '') + '</small></span><b>' + (r.t === 'Used' ? '-' : '+') + fmt(r.qty) + ' ' + esc(r.unit) + (r.amt ? '<small>Rs ' + fmt(r.amt) + '</small>' : '') + '</b></div>'; }).join('') +
+      '<small style="color:var(--mut)">To fix a wrong feed entry, edit or delete its row in the Feed tab of the sheet.</small>' : '');
+};
+fdx.form = function (t, item) {
+  var S = fdx.stock(), ks = Object.keys(S).sort(), P = ui.effLists().partners || [];
+  var sel = '<select id="fxI" onchange="fdx.pick()"><option value="">-- choose --</option>' + ks.map(function (k) { return '<option' + (k === item ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + (t !== 'Used' ? '<option value="__new">+ New item...</option>' : '') + '</select>';
+  var buy = t === 'Bought', open = t === 'Opening';
+  stf.open('<h3>' + (buy ? 'Feed bought' : t === 'Used' ? 'Feed used' : 'Opening stock') + '</h3><label>Item</label>' + sel +
+    '<div id="fxNew" style="display:' + (!ks.length && t !== 'Used' ? 'block' : 'none') + '">' + stf.fld('fxN', 'New item name (e.g. Wanda, Silage, Cotton cake)', '') + '</div>' +
+    stf.fld('fxQ', 'Quantity', '', 'number') + '<label>Unit</label><input id="fxU" list="fxUL" placeholder="bags, kg, maund..."><datalist id="fxUL"><option>bags</option><option>kg</option><option>maund</option><option>trolley</option></datalist>' +
+    (buy ? stf.fld('fxA', 'Total price paid (Rs)', '', 'number') + '<label>Paid by (partner)</label><select id="fxW"><option value="">Choose...</option>' + P.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select>' : '') +
+    stf.fld('fxD', 'Date', ymd(new Date()), 'date') + stf.fld('fxO', 'Note (optional)', '') +
+    '<button class="save" onclick="fdx.save(\'' + t + '\')">Save</button>' + stf.cancel);
+  fdx.pick();
+};
+fdx.pick = function () {
+  var v = $('fxI').value, S = fdx.stock(); if ($('fxNew')) $('fxNew').style.display = (v === '__new' || (!v && !Object.keys(S).length)) ? 'block' : 'none';
+  if (S[v] && S[v].unit && !$('fxU').value) $('fxU').value = S[v].unit;
+};
+fdx.save = function (t) {
+  var it = $('fxI').value, name = (it === '__new' || !it) ? $('fxN').value.trim() : it, q = num($('fxQ').value), u = $('fxU').value.trim() || 'bags', d = $('fxD').value, a = $('fxA') ? num($('fxA').value) : 0, p = $('fxW') ? $('fxW').value : '';
+  if (!name) { show('Choose or type the feed item.', 'err'); return; }
+  if (!(q > 0)) { show('Enter the quantity.', 'err'); return; }
+  if (!d || d > ymd(new Date())) { show('Pick a date that is not in the future.', 'err'); return; }
+  if (t === 'Bought' && a > 0 && !p) { show('Choose which partner paid.', 'err'); return; }
+  var note = $('fxO').value.trim();
+  Q.push({ id: uid(), kind: 'feed', date: d, ftype: t, item: name, qty: q, unit: u, amount: t === 'Bought' && a > 0 ? a : '', partner: t === 'Bought' ? p : '', notes: note, status: 'pending' });
+  if (t === 'Bought' && a > 0) Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(a), category: 'Feed', notes: 'Feed - ' + name + ' ' + q + ' ' + u + (note ? ' ' + note : ''), partner: p, fat: '', session: '', by: CFG && CFG.name, status: 'pending' });
+  kvSet('queue', Q); ui.closeQC(); show(t === 'Bought' && a > 0 ? 'Saved. The cost was added to Expenses (Feed).' : 'Saved.', 'ok'); ui.renderAll(); fdx.render(); backend.sync();
+};
+
+/* ================= 4. breeding ================= */
+br.EV = ['Heat', 'Inseminated', 'Pregnant', 'Not pregnant', 'Calved', 'Dry off', 'Aborted'];
+br.rows = function () {
+  var R = ((D && D.breeding) || []).map(function (r) { return { d: r[0], a: r[1], e: r[2], bull: r[3] || '', n: r[4] || '', q: 0 }; });
+  Q.forEach(function (x) { if (x.kind === 'breeding' && x.status === 'pending') R.push({ d: x.date, a: x.animal, e: x.event, bull: x.bull || '', n: x.notes || '', q: 1 }); });
+  return R.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+};
+br.gest = function (tag) { var k = ui.effLists().animalKinds[tag] || ''; return /buffalo/i.test(k) ? 310 : 283; };
+br.status = function (tag, ev) {
+  var E = (ev || br.rows()).filter(function (r) { return r.a === tag; }), t0 = ymd(new Date()), ai = null, preg = false, calved = null, dry = false, heat = null;
+  E.forEach(function (r) {
+    if (r.e === 'Inseminated') { ai = r; preg = false; dry = false; }
+    else if (r.e === 'Pregnant' && ai) preg = true;
+    else if (r.e === 'Not pregnant' || r.e === 'Aborted') { ai = null; preg = false; dry = false; }
+    else if (r.e === 'Calved') { ai = null; preg = false; calved = r; dry = false; }
+    else if (r.e === 'Dry off') dry = true;
+    else if (r.e === 'Heat') heat = r;
+  });
+  var o = { tag: tag, state: ai ? (preg ? 'Pregnant' : 'Inseminated') : 'Open', ai: ai, calved: calved, tasks: [], exp: '', last: E.length ? E[E.length - 1] : null };
+  if (ai) {
+    o.exp = dAdd(ai.d, br.gest(tag));
+    var chk = dAdd(ai.d, 45);
+    if (!preg && t0 >= dAdd(chk, -3)) o.tasks.push({ k: 'check', t: 'Check pregnancy', due: chk });
+    var dd = dAdd(o.exp, -60);
+    if (!dry && t0 >= dAdd(dd, -7)) o.tasks.push({ k: 'dry', t: 'Dry off', due: dd });
+    if (t0 >= dAdd(o.exp, -14)) o.tasks.push({ k: 'calve', t: dDiff(t0, o.exp) < 0 ? 'Calving overdue' : 'Calving soon', due: o.exp });
+  }
+  return o;
+};
+br.all = function () {
+  var L = ui.effLists(), ev = br.rows(), tags = L.animals.filter(function (a) { var k = L.animalKinds[a] || ''; return !/bull|calf/i.test(k); });
+  return tags.sort(natSort).map(function (a) { return br.status(a, ev); });
+};
+br.dueCount = function () { var n = 0; br.all().forEach(function (s) { n += s.tasks.length; }); return n; };
+br.render = function () {
+  var A = br.all(), t0 = ymd(new Date()), preg = A.filter(function (s) { return s.state !== 'Open'; }), tasks = [];
+  A.forEach(function (s) { s.tasks.forEach(function (t) { tasks.push({ s: s, t: t }); }); });
+  tasks.sort(function (a, b) { return a.t.due < b.t.due ? -1 : 1; });
+  var soon = A.filter(function (s) { return s.exp && dDiff(t0, s.exp) <= 30; }).length;
+  function tag(t) { var dd = dDiff(t0, t.due); return '<span class="tagw ' + (dd < 0 ? 'r' : '') + '">' + (dd < 0 ? Math.abs(dd) + ' days late' : dd === 0 ? 'today' : 'in ' + dd + ' days') + '</span>'; }
+  function card(s) {
+    var d = s.exp ? dDiff(t0, s.exp) : null;
+    return '<div class="stc"><div class="h"><b>' + esc(s.tag) + '</b><span class="chip' + (s.state === 'Open' ? ' l' : '') + '">' + (s.state === 'Open' ? 'Not bred' : s.state === 'Pregnant' ? 'Pregnant' : 'Inseminated') + '</span></div>' +
+      '<div class="sub">' + (s.ai ? 'Inseminated ' + fd(s.ai.d) + (s.ai.bull ? ' (' + esc(s.ai.bull) + ')' : '') : s.calved ? 'Calved ' + fd(s.calved.d) : s.last ? 'Last: ' + esc(s.last.e) + ' ' + fd(s.last.d) : 'No breeding record yet') + '</div>' +
+      (s.exp ? '<div class="sub"><b>Calving expected ' + fd(s.exp) + '</b> (' + (d < 0 ? Math.abs(d) + ' days overdue' : d + ' days left') + ')</div>' : '') +
+      '<div class="btns" style="margin-top:8px"><button class="sm" data-t="' + esc(s.tag) + '" onclick="br.form(this.getAttribute(\'data-t\'))">+ Record event</button></div></div>';
+  }
+  $('pgBreedB').innerHTML = '<div class="page-title">Breeding</div><div class="page-sub">Record heat, insemination, pregnancy and calving. The app works out when to check, dry off and calve.</div>' +
+    '<div class="kpis"><div class="kpi"><small>Pregnant / in-calf</small><b>' + preg.length + '</b><span>animals</span></div><div class="kpi"><small>Calving in 30 days</small><b>' + soon + '</b><span>&nbsp;</span></div></div>' +
+    '<button class="save" onclick="br.form()">+ Record an event</button>' +
+    (tasks.length ? '<h4 style="margin:16px 0 4px">Needs attention</h4>' + tasks.map(function (x) {
+      return '<div class="erow" onclick="br.form(this.getAttribute(\'data-t\'))" data-t="' + esc(x.s.tag) + '"><span>' + esc(x.s.tag) + ' · ' + esc(x.t.t) + '<small>Due ' + fd(x.t.due) + '</small></span>' + tag(x.t) + '</div>';
+    }).join('') : '<div class="bulk-hint">Nothing needs attention right now.</div>') +
+    '<h4 style="margin:16px 0 4px">In calf</h4>' + (preg.map(card).join('') || '<div class="empty">No animal is in calf.</div>') +
+    '<h4 style="margin:16px 0 4px">Other animals</h4>' + (A.filter(function (s) { return s.state === 'Open'; }).map(card).join('') || '<div class="empty">None.</div>');
+};
+br.form = function (tag) {
+  var L = ui.effLists(), tags = L.animals.filter(function (a) { return !/bull|calf/i.test(L.animalKinds[a] || ''); }).sort(natSort);
+  stf.open('<h3>Breeding event</h3><label>Animal</label><select id="brA"><option value="">-- choose --</option>' + tags.map(function (a) { return '<option' + (a === tag ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
+    '<label>What happened?</label><select id="brE" onchange="br.hint()">' + br.EV.map(function (e) { return '<option>' + e + '</option>'; }).join('') + '</select><small id="brH" style="color:var(--mut)"></small>' +
+    stf.fld('brD', 'Date', ymd(new Date()), 'date') + '<div id="brBw">' + stf.fld('brB', 'Bull / semen (optional)', '') + '</div>' + stf.fld('brN', 'Note (optional)', '') +
+    '<button class="save" onclick="br.save()">Save</button>' + stf.cancel);
+  br.hint();
+};
+br.hint = function () {
+  var e = $('brE').value, h = { 'Inseminated': 'Pregnancy check is due after 45 days. Expected calving is worked out for you.', 'Pregnant': 'Confirms the last insemination.', 'Not pregnant': 'Clears the insemination so she can be bred again.', 'Calved': 'Marks her as milking again and offers to add the calf.', 'Dry off': 'Marks her as dry, so she is hidden from milk entry.', 'Aborted': 'Clears the insemination.', 'Heat': '' }[e] || '';
+  $('brH').textContent = h; $('brBw').style.display = e === 'Inseminated' ? 'block' : 'none';
+};
+br.save = function () {
+  var a = $('brA').value, e = $('brE').value, d = $('brD').value;
+  if (!a) { show('Choose the animal.', 'err'); return; }
+  if (!d || d > ymd(new Date())) { show('Pick a date that is not in the future.', 'err'); return; }
+  Q.push({ id: uid(), kind: 'breeding', date: d, animal: a, event: e, bull: e === 'Inseminated' ? $('brB').value.trim() : '', notes: $('brN').value.trim(), status: 'pending' });
+  kvSet('queue', Q); ui.closeQC();
+  if (e === 'Dry off') pro8.setDry(a, true); else if (e === 'Calved') pro8.setDry(a, false); else backend.sync();
+  show('Saved.', 'ok'); br.render();
+  if (e === 'Calved' && confirm('Add the new calf of ' + a + ' now?')) {
+    ui.tab('E'); type = 'New Animal'; ui.renderTypes(); ui.renderFields();
+    var set = function (id, v) { var el = $(id); if (el) el.value = v; }; set('f_akind', 'Calf'); set('f_born', d); set('f_mother', a);
+  }
+};
+
+/* ---- pages, menu, Home alerts ---- */
+var PG15 = { G: ['pgEntries', function () { ent.render(); }], O: ['pgOver', function () { od.render(); }], D: ['pgFeed', function () { fdx.render(); }], B: ['pgBreed', function () { br.render(); }] };
+var _tab15 = ui.tab;
+ui.tab = function (w) {
+  Object.keys(PG15).forEach(function (k) { var p = $(PG15[k][0]); if (p) p.style.display = 'none'; });
+  if (!PG15[w]) {
+    var r = _tab15.apply(ui, arguments);
+    document.querySelectorAll('.liOwner').forEach(function (e) { e.style.display = stf.owner() ? '' : 'none'; });
+    return r;
+  }
+  _tab15.call(ui, 'X'); $('pgMore').style.display = 'none'; $(PG15[w][0]).style.display = 'block'; pro.cur = w;
+  PG15[w][1](); window.scrollTo(0, 0);
+};
+var _rh15 = pro.renderHome;
+pro.renderHome = function () {
+  _rh15.apply(pro, arguments);
+  var box = $('pgHome'); if (!box) return;
+  var q = [].slice.call(box.querySelectorAll('h4')).filter(function (h) { return /quick entry/i.test(h.textContent); })[0], ins = '';
+  var o = od.calc().filter(function (x) { return x.days >= 15; }), tot = 0; o.forEach(function (x) { tot += x.bal; });
+  if (o.length) ins += '<div style="margin-top:12px"><div class="att" onclick="ui.tab(\'O\')">&#9203;<b>' + o.length + ' customer' + (o.length > 1 ? 's' : '') + ' not paid for 15+ days (Rs ' + fmt(tot) + ')</b><span>&rsaquo;</span></div></div>';
+  var bn = br.dueCount();
+  if (bn) ins += '<div style="margin-top:12px"><div class="att" onclick="ui.tab(\'B\')">&#128196;<b>' + bn + ' breeding task' + (bn > 1 ? 's' : '') + ' due</b><span>&rsaquo;</span></div></div>';
+  var S = fdx.stock(), low = Object.keys(S).filter(function (k) { return S[k].days !== null && S[k].days < 7 && S[k].left >= 0; });
+  if (low.length) ins += '<div style="margin-top:12px"><div class="att" onclick="ui.tab(\'D\')">&#127806;<b>Feed running low: ' + esc(low.slice(0, 2).join(', ')) + (low.length > 2 ? ' +' + (low.length - 2) : '') + '</b><span>&rsaquo;</span></div></div>';
+  if (ins) { if (q) q.insertAdjacentHTML('beforebegin', ins); else box.insertAdjacentHTML('beforeend', ins); }
+};
+
+/* search: entries open the editor for the Owner */
+(function () {
+  var old = pro13.search;
+  pro13.search = function (q) {
+    old.apply(pro13, arguments);
+    if (!stf.owner()) return;
+    var qs = String(q || '').trim().toLowerCase(); if (!qs) return;
+    var W = qs.split(/\s+/), es = ui.rows().filter(function (r) { var s = [r.d, fd(r.d), r.t, r.a, r.c, r.cat, r.n, r.p, r.u, r.s, r.amt, r.l].join(' ').toLowerCase(); return W.every(function (w) { return s.indexOf(w) >= 0; }); })
+      .sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 30);
+    ent._list = es;
+    var rows = document.querySelectorAll('#srchRes .sri:not(.tap)'), off = rows.length - es.length;
+    if (off < 0) return;
+    for (var i = 0; i < es.length; i++) { var el = rows[off + i]; if (el) { el.classList.add('tap'); el.setAttribute('data-ei', i); el.onclick = function () { var k = +this.getAttribute('data-ei'); pro13.closeSearch(); ent.openRow(k); }; } }
+  };
+})();
+
+/* animal profile: breeding and feed share */
+(function () {
+  var old = ani.profile;
+  ani.profile = function (tag) {
+    old.apply(ani, arguments);
+    var body = $('aniBody'), s = br.status(tag), extra = '', M = fdx.month();
+    var ev = br.rows().filter(function (r) { return r.a === tag; }).slice(-5).reverse();
+    if (ev.length) extra += '<div class="panel"><h4 style="margin:0 0 6px">Breeding</h4>' + (s.exp ? '<div class="crow"><span>Calving expected</span><b>' + fd(s.exp) + '</b></div>' : '') + ev.map(function (r) { return '<div class="crow"><span>' + esc(r.e) + (r.bull ? ' (' + esc(r.bull) + ')' : '') + '</span><b>' + fd(r.d) + '</b></div>'; }).join('') + '</div>';
+    if (M.cpl > 0) { var mk = ani.milk(tag), t30 = ani.sum(mk.M, ani.day(29), ymd(new Date())).t; extra += '<div class="panel"><h4 style="margin:0 0 6px">Feed cost (estimate)</h4><div class="crow"><span>Farm average Rs ' + M.cpl.toFixed(2) + ' per litre x ' + pro.L(t30) + ' L (30 days)</span><b>Rs ' + fmt(Math.round(M.cpl * t30)) + '</b></div></div>'; }
+    if (extra) body.insertAdjacentHTML('beforeend', extra);
+  };
+})();
+
+/* ---- new day: if the app was left open past midnight, move the entry date to today ---- */
+(function () {
+  var last = ymd(new Date());
+  function roll() {
+    var t = ymd(new Date()); if (t === last) return;
+    var el = $('date'), was = last; last = t;
+    if (el && el.value === was) { el.value = t; try { if (el.onchange) el.onchange(); else if (ui.renderBulkPanel) ui.renderBulkPanel(); } catch (e) {} }
+    try { if (ui.renderAll) ui.renderAll(); } catch (e) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) roll(); });
+  window.addEventListener('focus', roll);
+  setInterval(roll, 60000);
+})();
+
+/* ==================== pro16: dark mode, Milk Sale redesign, feed supplier dues, statement tracker ==================== */
+var pro16 = {};
+/* ---- 1. dark mode ---- */
+pro16.mode = function () { try { return localStorage.getItem('theme') || 'light'; } catch (e) { return 'light'; } };
+pro16.dark = function () { var m = pro16.mode(); return m === 'dark' || (m === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); };
+pro16.apply = function () {
+  var d = pro16.dark();
+  document.documentElement.setAttribute('data-theme', d ? 'dark' : 'light');
+  var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', d ? '#0e1511' : '#1f6140');
+  var b = $('themeBtn'); if (b) b.innerHTML = d ? '&#9728;&#65039;' : '&#127769;';
+  var s = $('dmState'); if (s) s.textContent = ({ light: 'Off', dark: 'On', auto: 'Follows your phone' })[pro16.mode()];
+};
+pro16.set = function (m) { try { localStorage.setItem('theme', m); } catch (e) {} pro16.apply(); };
+pro16.toggle = function () { pro16.set(pro16.dark() ? 'light' : 'dark'); };
+pro16.apply();
+try { if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (pro16.mode() === 'auto') pro16.apply(); }); } catch (e) {}
+
+/* ---- 2. Milk Sale: remaining card, +5 buttons, total bar ---- */
+ui.remain = function () {
+  var panel = $('bulkPanel'); if (!panel || panel._bulkType !== 'Milk Sale') return;
+  var date = panel._bulkDate, k = saleSession === 'Morning' ? 'm' : 'e', prod = 0, hasProd = false;
+  ui.rows().forEach(function (r) { if (r.t === 'Milk Production' && r.d === date) { prod += num(k === 'm' ? r.m : r.e); hasProd = true; } });
+  var items = panel._bulkItems || [], shown = {}, sold = 0, used = pro13.uses(date, date, saleSession).total;
+  items.forEach(function (n, i) { shown[n] = 1; var el = $('b_' + k + '_' + i); if (el) sold += num(el.value); });
+  ui.rows().forEach(function (r) { if (r.t === 'Milk Sale' && r.d === date && r.s === saleSession && !shown[r.c]) sold += num(r.l); });
+  var box = $('remBox');
+  if (!box) { box = document.createElement('div'); box.id = 'remBox'; var pr = panel.querySelector('.prog'); if (pr && pr.parentNode) pr.parentNode.insertBefore(box, pr); else return; }
+  var left = prod - sold - used, cls = 'remn';
+  if (!hasProd || prod <= 0) { box.className = 'remn'; box.innerHTML = '<small>No ' + saleSession.toLowerCase() + ' milk production entered for this date yet. Sold so far: <b>' + pro.L(sold) + ' L</b></small>'; return; }
+  if (left < -0.004) cls += ' over'; else if (left < prod * 0.1) cls += ' low';
+  box.className = cls;
+  var pct = Math.max(0, Math.min(100, Math.round((sold + used) / prod * 100)));
+  box.innerHTML = '<span class="rml">' + (left < -0.004 ? '&#9888;&#65039; Over production by' : 'Remaining') + '</span><span class="rmv">' + pro.L(Math.abs(left)) + ' L</span>' +
+    '<small>' + saleSession + ' production ' + pro.L(prod) + ' L − sold ' + pro.L(sold) + ' L' + (used ? ' − used ' + pro.L(used) + ' L' : '') + '</small><div class="rbar"><i style="width:' + pct + '%"></i></div>';
+};
+var _rs16 = ui.renderSale;
+ui.renderSale = function () {
+  var r = _rs16.apply(ui, arguments);
+  Array.prototype.forEach.call(document.querySelectorAll('#bulkTable .srow .top'), function (top) {
+    if (top.querySelector('.pl5')) return;
+    var lit = top.querySelector('.lit'); if (!lit) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'pl5'; b.textContent = '+5'; b.setAttribute('aria-label', 'Add 5 litres');
+    b.onclick = function () { pro16.plus(top); };
+    top.insertBefore(b, lit);
+  });
+  return r;
+};
+pro16.plus = function (top) {
+  var inp = top.querySelector('.lit input'); if (!inp) return;
+  inp.value = String(Math.round((num(inp.value) + 5) * 100) / 100);
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+};
+var _bs16 = ui.bulkSum;
+ui.bulkSum = function () {
+  _bs16.apply(ui, arguments);
+  var panel = $('bulkPanel'); if (!panel || panel._bulkType !== 'Milk Sale') return;
+  var items = panel._bulkItems || [], k = saleSession === 'Morning' ? 'm' : 'e', lit = 0, rs = 0;
+  items.forEach(function (n, i) { var a = $('b_' + k + '_' + i), r = $('b_r_' + i), l = a ? num(a.value) : 0; lit += l; if (r) rs += l * num(r.value); });
+  var s = $('bulkSum'); if (s) s.innerHTML = '<span class="tl">Total ' + saleSession.toLowerCase() + '</span><b>' + pro.L(lit) + ' L &middot; Rs ' + fmt(rs) + '</b>';
+};
+
+/* ---- 3. feed bought on credit: what you still owe each supplier ---- */
+fdx.rows = function () {
+  var R = ((D && D.feed) || []).map(function (r) {
+    var amt = r[5] === '' || r[5] == null ? 0 : num(r[5]);
+    return { d: r[0], t: r[1], item: r[2], qty: num(r[3]), unit: r[4] || '', amt: amt, p: r[6] || '', n: r[7] || '', q: 0, paid: (r[9] === '' || r[9] == null) ? amt : num(r[9]), sup: r[10] || '', old: r[11] || '' };
+  });
+  Q.forEach(function (x) {
+    if (x.kind !== 'feed' || x.status !== 'pending') return;
+    var amt = num(x.amount);
+    R.push({ d: x.date, t: x.ftype, item: x.item, qty: num(x.qty), unit: x.unit, amt: amt, p: x.partner || '', n: x.notes || '', q: 1, paid: (x.paid === '' || x.paid == null) ? amt : num(x.paid), sup: x.supplier || '' });
+  });
+  return R;
+};
+var _fst16 = fdx.stock;
+fdx.stock = function () {
+  var S = {}, t0 = ymd(new Date()), from = dAdd(t0, -13), RR = fdx.rows(), op = {};
+  RR.forEach(function (r) { if (!r.old && r.t === 'Opening') op[r.item] = 1; });
+  RR.forEach(function (r) {
+    if (r.t === 'Paid') return;
+    if (r.old && op[r.item]) return;
+    var s = S[r.item] || (S[r.item] = { item: r.item, unit: r.unit, inn: 0, out: 0, bq: 0, ba: 0, u14: 0, last: '' });
+    if (r.unit) s.unit = r.unit;
+    if (r.t === 'Used') { s.out += r.qty; if (r.d >= from) s.u14 += r.qty; } else { s.inn += r.qty; }
+    if (r.t === 'Bought') { s.bq += r.qty; s.ba += r.amt; }
+    if (!s.last || r.d > s.last) s.last = r.d;
+  });
+  Object.keys(S).forEach(function (k) { var s = S[k]; s.left = s.inn - s.out; s.avg = s.bq > 0 ? s.ba / s.bq : 0; s.perDay = s.u14 / 14; s.days = s.perDay > 0 ? s.left / s.perDay : null; });
+  return S;
+};
+fdx.owed = function () {
+  var M = {};
+  fdx.rows().forEach(function (r) {
+    if (r.t !== 'Bought' && r.t !== 'Paid') return;
+    var n = r.sup || '(no supplier name)', s = M[n] || (M[n] = { name: n, bought: 0, paid: 0, last: '' });
+    if (r.t === 'Bought') { s.bought += r.amt; s.paid += r.paid; } else s.paid += r.amt;
+    if (!s.last || r.d > s.last) s.last = r.d;
+  });
+  var L = Object.keys(M).map(function (k) { var s = M[k]; s.left = Math.round((s.bought - s.paid) * 100) / 100; return s; });
+  return L.filter(function (s) { return s.left > 0.5; }).sort(function (a, b) { return b.left - a.left; });
+};
+fdx.suppliers = function () { var o = {}; fdx.rows().forEach(function (r) { if (r.sup) o[r.sup] = 1; }); return Object.keys(o).sort(); };
+fdx.render = function () {
+  var S = fdx.stock(), ks = Object.keys(S).sort(), M = fdx.month(), cm = ymd(new Date()).slice(0, 7), O = fdx.owed(), owe = 0;
+  O.forEach(function (s) { owe += s.left; });
+  var recent = fdx.rows().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 15);
+  $('pgFeedB').innerHTML = '<div class="page-title">Feed and stock</div><div class="page-sub">Record feed you buy and feed you use. The app works out what is left, what each litre costs you in feed, and what you still owe suppliers.</div>' +
+    '<div class="kpis"><div class="kpi"><small>Feed bought</small><b>Rs ' + fmt(M.spend) + '</b><span>' + MON[+cm.slice(5) - 1] + '</span></div><div class="kpi"><small>Feed used</small><b>Rs ' + fmt(M.usedV) + '</b><span>at average price</span></div>' +
+    '<div class="kpi"><small>Feed cost per litre</small><b>Rs ' + (M.cpl ? M.cpl.toFixed(2) : '-') + '</b><span>' + pro.L(M.lit) + ' L milked</span></div></div>' +
+    (O.length ? '<div class="owebox"><div class="oh"><span>You still owe suppliers</span><b>Rs ' + fmt(owe) + '</b></div>' + O.map(function (s) {
+      return '<div class="or"><div><b>' + esc(s.name) + '</b><small>Rs ' + fmt(s.left) + ' left of Rs ' + fmt(s.bought) + ' bought</small></div><button class="sm" data-s="' + esc(s.name) + '" onclick="fdx.payForm(this.getAttribute(\'data-s\'))">Pay</button></div>';
+    }).join('') + '</div>' : '') +
+    '<div class="btns" style="display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px"><button class="save" style="flex:1;margin:0" onclick="fdx.form(\'Bought\')">+ Bought</button><button class="save" style="flex:1;margin:0;background:#4f6fb6" onclick="fdx.form(\'Used\')">+ Used</button><button class="sm" style="flex:1;margin:0" onclick="fdx.form(\'Opening\')">Opening stock</button></div>' +
+    (ks.length ? ks.map(function (k) {
+      var s = S[k], low = s.days !== null && s.days < 7;
+      return '<div class="stc fcard"><div class="h"><b>' + esc(s.item) + '</b>' + (low ? '<span class="tagw r">Low: about ' + Math.max(0, Math.floor(s.days)) + ' days</span>' : s.left <= 0 ? '<span class="tagw r">Finished</span>' : '<span class="tagw g">OK</span>') + '</div>' +
+        '<div class="m3"><div><small>In stock</small><b>' + fmt(Math.round(s.left * 100) / 100) + ' ' + esc(s.unit) + '</b></div><div><small>Used / day</small><b>' + (s.perDay ? (Math.round(s.perDay * 100) / 100) : '-') + '</b></div><div><small>Average price</small><b>' + (s.avg ? 'Rs ' + fmt(s.avg) : '-') + '</b></div></div>' +
+        '<div class="btns"><button class="sm" data-i="' + esc(s.item) + '" onclick="fdx.form(\'Bought\',this.getAttribute(\'data-i\'))">Bought</button><button class="sm" data-i="' + esc(s.item) + '" onclick="fdx.form(\'Used\',this.getAttribute(\'data-i\'))">Used</button></div></div>';
+    }).join('') : '<div class="empty">No feed recorded yet. Tap "+ Bought" or "Opening stock" to start.</div>') +
+    (recent.length ? '<h4 style="margin:16px 0 4px;color:var(--mut)">Recent</h4>' + recent.map(function (r) {
+      if (r.t === 'Paid') return '<div class="erow" style="cursor:default"><span>Paid ' + esc(r.sup || 'supplier') + '<small>' + fd(r.d) + (r.p ? ' · ' + esc(r.p) : '') + (r.q ? ' · waiting' : '') + '</small></span><b>Rs ' + fmt(r.amt) + '</b></div>';
+      var due = r.t === 'Bought' && r.amt - r.paid > 0.5;
+      return '<div class="erow" style="cursor:default"><span>' + esc(r.item) + '<small>' + fd(r.d) + ' · ' + r.t + (r.sup ? ' · ' + esc(r.sup) : '') + (r.p ? ' · ' + esc(r.p) : '') + (r.q ? ' · waiting' : '') + '</small></span><b>' + (r.t === 'Used' ? '-' : '+') + fmt(r.qty) + ' ' + esc(r.unit) + (r.amt ? '<small>Rs ' + fmt(r.amt) + (due ? ' · owe ' + fmt(r.amt - r.paid) : '') + '</small>' : '') + '</b></div>';
+    }).join('') + '<small style="color:var(--mut)">To fix a wrong feed entry, edit or delete its row in the Feed tab of the sheet.</small>' : '') +
+    '<small style="display:block;margin-top:10px;color:var(--mut)">Stock and what you owe suppliers carry over from earlier years automatically. If you enter Opening stock for an item, that item starts fresh from it.</small>';
+};
+fdx.form = function (t, item) {
+  var S = fdx.stock(), ks = Object.keys(S).sort(), P = ui.effLists().partners || [];
+  var sel = '<select id="fxI" onchange="fdx.pick()"><option value="">-- choose --</option>' + ks.map(function (k) { return '<option' + (k === item ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + (t !== 'Used' ? '<option value="__new">+ New item...</option>' : '') + '</select>';
+  var buy = t === 'Bought';
+  stf.open('<h3>' + (buy ? 'Feed bought' : t === 'Used' ? 'Feed used' : 'Opening stock') + '</h3><label>Item</label>' + sel +
+    '<div id="fxNew" style="display:' + (!ks.length && t !== 'Used' ? 'block' : 'none') + '">' + stf.fld('fxN', 'New item name (e.g. Wanda, Silage, Cotton cake)', '') + '</div>' +
+    stf.fld('fxQ', 'Quantity', '', 'number') + '<label>Unit</label><input id="fxU" list="fxUL" placeholder="bags, kg, maund..."><datalist id="fxUL"><option>bags</option><option>kg</option><option>maund</option><option>trolley</option></datalist>' +
+    (buy ? '<label>Supplier</label><input id="fxS" list="fxSL" placeholder="Who you bought it from"><datalist id="fxSL">' + fdx.suppliers().map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('') + '</datalist>' +
+      stf.fld('fxA', 'Total bill (Rs)', '', 'number') + '<label>Paid now (Rs) <small style="color:var(--mut)">leave empty if you paid all</small></label><input id="fxP" type="number" inputmode="decimal" step="any" oninput="fdx.hint()"><div id="fxH" style="font-weight:700;margin:4px 0"></div>' +
+      '<label>Paid by (partner)</label><select id="fxW"><option value="">Choose...</option>' + P.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select>' : '') +
+    (buy ? pro17.box(true) : '') + stf.fld('fxD', 'Date', ymd(new Date()), 'date') + stf.fld('fxO', 'Note (optional)', '') +
+    '<button class="save" onclick="fdx.save(\'' + t + '\')">Save</button>' + (buy ? '<button class="sm" style="width:100%;margin:8px 0 0" onclick="fdx.save(\'Bought\',true)">Save &amp; add another purchase</button>' : '') + stf.cancel);
+  fdx.pick();
+  if ($('fxA')) $('fxA').oninput = fdx.hint;
+};
+fdx.hint = function () {
+  var a = num($('fxA').value), p = $('fxP').value === '' ? a : num($('fxP').value), h = $('fxH'); if (!h) return;
+  h.textContent = a > 0 && p < a ? 'You will still owe Rs ' + fmt(a - p) : ''; h.style.color = 'var(--red)';
+};
+fdx.save = function (t, again) {
+  var it = $('fxI').value, name = (it === '__new' || !it) ? $('fxN').value.trim() : it, q = num($('fxQ').value), u = $('fxU').value.trim() || 'bags', d = $('fxD').value;
+  var a = $('fxA') ? num($('fxA').value) : 0, p = $('fxW') ? $('fxW').value : '', sup = $('fxS') ? $('fxS').value.trim() : '';
+  var paid = (t === 'Bought' && a > 0) ? ($('fxP').value === '' ? a : num($('fxP').value)) : 0;
+  if (!name) { show('Choose or type the feed item.', 'err'); return; }
+  if (!(q > 0)) { show('Enter the quantity.', 'err'); return; }
+  if (!d || d > ymd(new Date())) { show('Pick a date that is not in the future.', 'err'); return; }
+  if (t === 'Bought' && paid > a + 0.001) { show('Paid now cannot be more than the total bill.', 'err'); return; }
+  if (t === 'Bought' && paid < a - 0.001 && !sup) { show('Type the supplier name so you can track what you owe.', 'err'); return; }
+  if (t === 'Bought' && paid > 0 && !p) { show('Choose which partner paid.', 'err'); return; }
+  var note = $('fxO').value.trim();
+  Q.push({ id: uid(), kind: 'feed', date: d, ftype: t, item: name, qty: q, unit: u, amount: t === 'Bought' && a > 0 ? a : '', paid: t === 'Bought' && a > 0 ? paid : '', supplier: t === 'Bought' ? sup : '', partner: t === 'Bought' ? p : '', notes: note, status: 'pending' });
+  if (t === 'Bought' && paid > 0) Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(paid), category: 'Feed', notes: 'Feed - ' + name + ' ' + q + ' ' + u + (sup ? ' (' + sup + ')' : '') + (paid < a ? ' part payment' : '') + (note ? ' ' + note : ''), partner: p, fat: '', session: '', by: CFG && CFG.name, photo: pro17.photo || undefined, status: 'pending' });
+  pro17.photo = ''; kvSet('queue', Q); ui.closeQC();
+  show(t === 'Bought' && paid > 0 ? 'Saved. Rs ' + fmt(paid) + ' added to Expenses (Feed)' + (paid < a ? '. You still owe Rs ' + fmt(a - paid) + '.' : '.') : 'Saved.', 'ok');
+  ui.renderAll(); fdx.render(); backend.sync();
+  if (again && t === 'Bought') { fdx.form('Bought'); if ($('fxS')) $('fxS').value = sup; if ($('fxW')) $('fxW').value = p; if ($('fxD')) $('fxD').value = d; }
+};
+fdx.payForm = function (sup) {
+  var s = fdx.owed().filter(function (x) { return x.name === sup; })[0]; if (!s) return;
+  var P = ui.effLists().partners || [];
+  stf.open('<h3>Pay ' + esc(sup) + '</h3><div style="color:var(--mut);font-size:13px">You still owe Rs ' + fmt(s.left) + '</div>' +
+    stf.fld('fpA', 'Amount paying now (Rs)', String(s.left), 'number') + '<label>Paid by (partner)</label><select id="fpW"><option value="">Choose...</option>' + P.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select>' +
+    pro17.box(true) + stf.fld('fpD', 'Date', ymd(new Date()), 'date') + stf.fld('fpO', 'Note (optional)', '') +
+    '<button class="save" data-s="' + esc(sup) + '" onclick="fdx.paySave(this.getAttribute(\'data-s\'))">Save payment</button>' + stf.cancel);
+};
+fdx.paySave = function (sup) {
+  var s = fdx.owed().filter(function (x) { return x.name === sup; })[0], a = num($('fpA').value), p = $('fpW').value, d = $('fpD').value, note = $('fpO').value.trim();
+  if (!(a > 0)) { show('Enter the amount.', 'err'); return; }
+  if (s && a > s.left + 0.5) { show('That is more than you owe (Rs ' + fmt(s.left) + ').', 'err'); return; }
+  if (!p) { show('Choose which partner paid.', 'err'); return; }
+  if (!d || d > ymd(new Date())) { show('Pick a date that is not in the future.', 'err'); return; }
+  Q.push({ id: uid(), kind: 'feed', date: d, ftype: 'Paid', item: '(payment)', qty: 0, unit: '', amount: a, paid: '', supplier: sup, partner: p, notes: note, status: 'pending' });
+  Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(a), category: 'Feed', notes: 'Feed payment - ' + sup + (note ? ' ' + note : ''), partner: p, fat: '', session: '', by: CFG && CFG.name, photo: pro17.photo || undefined, status: 'pending' });
+  pro17.photo = ''; kvSet('queue', Q); ui.closeQC(); show('Saved. Rs ' + fmt(a) + ' added to Expenses (Feed).', 'ok'); ui.renderAll(); fdx.render(); backend.sync();
+};
+var _ql16 = ui.qLine;
+ui.qLine = function (x) {
+  if (x.kind === 'feed' && x.ftype === 'Paid') return 'Feed payment | ' + (x.supplier || '') + ' | Rs ' + x.amount;
+  return _ql16.apply(ui, arguments);
+};
+
+/* ---- 4. monthly statements: remember who was sent ---- */
+pro16.sentKey = function () { var r = snd.range(); return r[0] + '|' + r[1]; };
+pro16.sentGet = function () { try { return JSON.parse(localStorage.getItem('stmtSent') || '{}'); } catch (e) { return {}; } };
+pro16.isSent = function (n) { var o = pro16.sentGet()[pro16.sentKey()]; return !!(o && o[n]); };
+pro16.markSent = function (n) {
+  try { var all = pro16.sentGet(), k = pro16.sentKey(); (all[k] = all[k] || {})[n] = Date.now();
+    var ks = Object.keys(all).sort(); while (ks.length > 8) delete all[ks.shift()];
+    localStorage.setItem('stmtSent', JSON.stringify(all)); } catch (e) {}
+};
+pro16.resetSent = function () { try { var all = pro16.sentGet(); delete all[pro16.sentKey()]; localStorage.setItem('stmtSent', JSON.stringify(all)); } catch (e) {} snd.render(); };
+var _one16 = snd.one;
+snd.one = function (i, how) {
+  var c = snd._L && snd._L[i], r = _one16.apply(snd, arguments);
+  if (c && (how === 'wa' || how === 'mail') && (how === 'wa' ? pro9.phoneOf(c.n) : pro9.emailOf(c.n))) { pro16.markSent(c.n); setTimeout(snd.render, 400); }
+  return r;
+};
+var _sr16 = snd.render;
+snd.render = function () {
+  _sr16.apply(snd, arguments);
+  var L = snd._L || [], rows = document.querySelectorAll('#snList .sendrow'), sent = 0;
+  L.forEach(function (c, i) {
+    if (!pro16.isSent(c.n)) return; sent++;
+    var nm = rows[i] && rows[i].querySelector('.nm b'); if (nm) nm.insertAdjacentHTML('afterend', '<i class="tagx" style="display:inline-block;margin-left:6px">&#10003; Sent</i>');
+  });
+  var cnt = $('snCount'); if (cnt && L.length) cnt.insertAdjacentHTML('beforeend', '<div class="sentbar"><b>' + sent + ' of ' + L.length + '</b> sent' + (sent ? ' <button class="sm" style="margin:0 0 0 8px" onclick="pro16.resetSent()">Start again</button>' : '') + '</div>');
+};
+snd.seq = function (how) {
+  var L = snd._L || []; if (!L.length) return;
+  var i = 0;
+  while (i < L.length && (pro16.isSent(L[i].n) || (how === 'wa' && !pro9.phoneOf(L[i].n)) || (how === 'mail' && !pro9.emailOf(L[i].n)))) i++;
+  if (i >= L.length) { show('Done. Everyone with a ' + (how === 'wa' ? 'WhatsApp number' : 'email') + ' has been sent. Tap "Start again" to repeat.', 'ok'); return; }
+  show(L[i].n + ' opened. Send it, come back here and tap again for the next customer.', 'ok');
+  snd.one(i, how);
+};
+
+pro16.apply();
+
+
+/* ==================== pro17: receipt photos ==================== */
+var pro17 = { photo: '', last: '' };
+pro17.TYPES = { 'Expense': 1, 'Animal Purchase': 1, 'Investment': 1 };
+pro17.inner = function () {
+  return pro17.photo
+    ? '<img src="' + pro17.photo + '" alt="Receipt" style="height:72px;border-radius:8px;vertical-align:middle"> <button type="button" class="sm" style="margin:0 0 0 6px" onclick="pro17.clear()">Remove</button> <small style="color:var(--mut)">' + Math.round(pro17.photo.length * 0.75 / 1024) + ' KB</small>'
+    : '<label class="sm" style="display:inline-block;cursor:pointer;margin:0">&#128247; Add receipt photo<input type="file" accept="image/*" style="display:none" onchange="pro17.pick(this)"></label><small style="color:var(--mut);margin-left:6px">optional</small>';
+};
+pro17.box = function (reset) { if (reset) pro17.photo = ''; return '<div class="phbox" style="margin:8px 0">' + pro17.inner() + '</div>'; };
+pro17.refresh = function () { Array.prototype.forEach.call(document.querySelectorAll('.phbox'), function (el) { el.innerHTML = pro17.inner(); }); };
+pro17.clear = function () { pro17.photo = ''; pro17.refresh(); };
+pro17.pick = function (inp) {
+  var f = inp.files && inp.files[0]; if (!f) return;
+  var img = new Image(), url = URL.createObjectURL(f);
+  img.onload = function () {
+    var s = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    pro17.photo = c.toDataURL('image/jpeg', 0.72); URL.revokeObjectURL(url); pro17.refresh();
+  };
+  img.onerror = function () { URL.revokeObjectURL(url); show('Could not read that photo. Try another.', 'err'); };
+  img.src = url;
+};
+pro17.link = function (n) { var m = /Receipt: (https?:\/\/\S+)/.exec(String(n || '')); return m ? m[1] : ''; };
+pro17.recLink = function (n) { var u = pro17.link(n); return u ? '<div style="margin:6px 0"><a href="' + esc(u) + '" target="_blank" rel="noopener">&#128206; View receipt photo</a></div>' : ''; };
+var _rf17 = ui.renderFields;
+ui.renderFields = function () {
+  _rf17.apply(ui, arguments);
+  if (pro17.last !== type) { pro17.photo = ''; pro17.last = type; }
+  var f = $('fields'); if (f && pro17.TYPES[type] && !f.querySelector('.phbox')) f.insertAdjacentHTML('beforeend', pro17.box());
+};
+var _se17 = ui.saveEntry;
+ui.saveEntry = function () {
+  var n = Q.length, ph = pro17.photo, bs = backend.sync, r;
+  if (ph) backend.sync = function () {};
+  try { r = _se17.apply(ui, arguments); } finally { backend.sync = bs; }
+  if (ph && Q.length > n) {
+    var t = Q.slice(n).filter(function (x) { return !x.kind && x.status === 'pending'; })[0];
+    if (t) { t.photo = ph; pro17.photo = ''; kvSet('queue', Q); pro17.refresh(); }
+    backend.sync();
+  }
+  return r;
+};
+var _el17 = ent.line;
+ent.line = function (r) { var s = _el17.apply(ent, arguments); return pro17.link(r.n) ? s.replace('</span>', ' &#128206;</span>') : s; };
+
+/* ==================== pro18: Simple view (default) ==================== */
+var pro18 = {};
+pro18.on = function () { try { return localStorage.getItem('simple') !== '0'; } catch (e) { return true; } };
+pro18.apply = function () {
+  document.body.classList.toggle('simple', pro18.on());
+  var s = $('simState'); if (s) s.textContent = pro18.on() ? 'On: fewer buttons, easier screens' : 'Off: show everything';
+};
+pro18.toggle = function () {
+  try { localStorage.setItem('simple', pro18.on() ? '0' : '1'); } catch (e) {}
+  pro18.apply(); pro18.more(); try { pro.renderHome(); } catch (e) {} try { ui.renderFields(); } catch (e) {}
+  show('Simple view is ' + (pro18.on() ? 'on.' : 'off. Everything is shown.'), 'ok');
+};
+/* Home: buttons first, only what matters */
+pro18.home = function () {
+  var H = $('pgHome'); if (!H || !pro18.on()) return;
+  var K = Array.prototype.slice.call(H.children);
+  function find(txt) { return K.filter(function (c) { return (c.innerText || '').indexOf(txt) >= 0; })[0]; }
+  function hide(el) { if (el) el.style.display = 'none'; }
+  var pin = find('Protect this app'); hide(pin);
+  var none = find('Nothing needs attention'); hide(none);
+  var chartH = K.filter(function (c) { return c.tagName === 'H4' && /LAST 7 DAYS/i.test(c.innerText); })[0];
+  if (chartH) { hide(chartH); hide(chartH.nextElementSibling); }
+  var qH = K.filter(function (c) { return c.tagName === 'H4' && /QUICK ENTRY/i.test(c.innerText); })[0];
+  var hero = K[0];
+  if (qH && hero) { var qa = qH.nextElementSibling; hero.insertAdjacentElement('afterend', qa); hero.insertAdjacentElement('afterend', qH); qH.textContent = 'What do you want to enter?'; }
+  var mb = H.querySelector('.mbal');
+  if (mb && !H.querySelector('.mbsum')) {
+    var cells = mb.querySelectorAll('tr:last-child td'), left = cells.length ? cells[cells.length - 1].innerText : '';
+    var sm = document.createElement('div'); sm.className = 'mbsum';
+    sm.innerHTML = '<span>&#129371; Milk left today</span><b>' + esc(left) + '</b><small>details &#9662;</small>';
+    sm.onclick = function () { mb.classList.toggle('open'); };
+    mb.insertAdjacentElement('beforebegin', sm); mb.classList.add('fold');
+  }
+};
+/* More: everyday items first, the rest under one fold */
+pro18.EVERY = ['Animals', 'Staff and salaries', 'Feed and stock', 'Send statements', 'Overdue customers', 'Entries: edit or delete', 'Dark mode', 'My account'];
+pro18.more = function () {
+  var M = $('pgMore'); if (!M) return;
+  var sw = $('simSw'); if (!sw) { M.querySelector('.page-sub').insertAdjacentHTML('afterend', '<div class="li" id="simSw" onclick="pro18.toggle()"><span class="ic">&#10024;</span><div>Simple view<small id="simState"></small></div><span class="ch">&rsaquo;</span></div>'); }
+  var adv = $('moreAdv'), btn = $('moreAdvBtn');
+  if (!adv) { M.insertAdjacentHTML('beforeend', '<div class="li" id="moreAdvBtn" onclick="$(\'moreAdv\').classList.toggle(\'open\');this.classList.toggle(\'open\')"><span class="ic">&#9776;</span><div>More tools<small>Reports, staff, breeding, history, security and more</small></div><span class="ch">&#9662;</span></div><div id="moreAdv"></div>'); adv = $('moreAdv'); btn = $('moreAdvBtn'); }
+  var items = Array.prototype.slice.call(M.querySelectorAll('.li')).filter(function (el) { return el.id !== 'simSw' && el.id !== 'moreAdvBtn'; });
+  var simple = pro18.on();
+  items.forEach(function (el) {
+    var name = (el.querySelector('div') ? el.querySelector('div').childNodes[0].textContent : '').trim();
+    var every = pro18.EVERY.indexOf(name) >= 0;
+    if (simple && !every) { if (el.parentNode !== adv) adv.appendChild(el); }
+    else if (el.parentNode === adv) { M.insertBefore(el, btn); }
+  });
+  btn.style.display = simple ? '' : 'none'; adv.style.display = simple ? '' : 'none';
+  pro18.apply();
+};
+var _rh18 = pro.renderHome;
+pro.renderHome = function () { var r = _rh18.apply(pro, arguments); try { pro18.home(); } catch (e) {} return r; };
+var _tab18 = ui.tab;
+ui.tab = function (w) { var r = _tab18.apply(ui, arguments); if (w === 'X') { try { pro18.more(); } catch (e) {} } if (w === 'E') { var sv2 = $('save'); if (sv2 && pro18.on() && !type) sv2.style.display = 'none'; } return r; };
+var _rf18 = ui.renderFields;
+ui.renderFields = function () {
+  var r = _rf18.apply(ui, arguments);
+  var sv = $('save'); if (sv && pro18.on() && !type) sv.style.display = 'none';
+  return r;
+};
+pro18.apply();
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
