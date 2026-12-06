@@ -383,6 +383,12 @@ html[data-theme=dark] #kgBox .kgb.on{background:#1d3a2b;color:#8fe0b3}
 .fpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 10px}
 .fpi>div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.fpi>b{display:block;margin-bottom:2px}
 .fpi small{display:block;color:var(--mut)}
+</style><style>#kgBox .kgrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.05fr) minmax(0,.8fr) minmax(0,.8fr) 26px;gap:5px;align-items:center;margin:5px 0}
+#kgBox .kgrow select,#kgBox .kgrow input{margin:0;padding:9px 4px;font-size:13.5px;min-width:0;width:100%}
+#kgBox .kgrow input{text-align:center}
+#kgBox .kghd span{font-size:11.5px;color:var(--mut);font-weight:600}
+#kgBox .kgx{margin:0;padding:0;border:0;background:transparent;color:var(--red);font-size:22px;line-height:1}
+#kgBox .kgbtn{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 </style></head>
 <body>
 <header>
@@ -6205,6 +6211,91 @@ fb.pickItem = function (name) {
   if (k < 0) { fb.add(); k = fb.n - 1; }
   $('fbI' + k).value = name; if (s && s.unit && $('fbU' + k)) $('fbU' + k).value = s.unit;
   var q = $('fbQ' + k); if (q) q.focus(); fb.sum();
+};
+
+/* ==================== pro24: Cow / Buffalo / Mix sales as rows: Name | Type | Rs per litre | Litres, live in Remaining ==================== */
+kg.rows = [];
+kg.newRow = function () { return { c: '', t: 'Cow Milk', r: kg.rates()['Cow Milk'], l: '', auto: true }; };
+kg.draftL = function () { var t = 0; kg.rows.forEach(function (x) { if (num(x.l) > 0) t += num(x.l); }); return t; };
+kg.draftN = function () { var n = 0; kg.rows.forEach(function (x) { if (num(x.l) > 0) n++; }); return n; };
+var _kl24 = kg.litres;
+kg.litres = function (d, s) { var t = _kl24(d, s); if (d === kg.date() && s === saleSession) t += kg.draftL(); return t; };
+kg.custList = function () { return (ui.effLists().customers || []).slice().sort(natSort); };
+kg.box = function () {
+  var p = $('bulkPanel'); if (!p) return;
+  var box = $('kgBox');
+  if (p._bulkType !== 'Milk Sale') { if (box) box.style.display = 'none'; return; }
+  if (!box) {
+    box = document.createElement('div'); box.id = 'kgBox';
+    var ref = $('bulkHint'); if (ref) ref.parentNode.insertBefore(box, ref); else p.appendChild(box);
+  }
+  box.style.display = 'block';
+  var L = kg.custList();
+  if (kg.pend !== undefined && kg.pend !== null) { var nw = L.filter(function (n) { return (kg.before || []).indexOf(n) < 0; }); if (nw.length && kg.rows[kg.pend]) kg.rows[kg.pend].c = nw[0]; kg.pend = null; }
+  if (!kg.rows.length) kg.rows.push(kg.newRow());
+  box.innerHTML = '<div class="kgh"><b>Cow / Buffalo / Mix milk</b><button class="sm" style="margin:0" onclick="kg.setRates()">Rates</button></div>' +
+    '<small class="kgs">Sold per litre at your own rates. Not in the milk reports. The litres come off the Remaining above as you type.</small>' +
+    '<div class="kgrow kghd"><span>Name</span><span>Type</span><span>Rs / L</span><span>Litres</span><span></span></div>' +
+    kg.rows.map(function (x, i) {
+      return '<div class="kgrow"><select onchange="kg.chg(' + i + ',\'c\',this)"><option value="">Name</option>' + L.map(function (n) { return '<option' + (n === x.c ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '<option value="__new">+ New customer</option></select>' +
+        '<select onchange="kg.chg(' + i + ',\'t\',this)">' + kg.TYPES.map(function (t) { return '<option value="' + t + '"' + (t === x.t ? ' selected' : '') + '>' + t.replace(' Milk', '') + '</option>'; }).join('') + '</select>' +
+        '<input type="number" inputmode="decimal" step="any" value="' + esc(String(x.r)) + '" oninput="kg.chg(' + i + ',\'r\',this)">' +
+        '<input type="number" inputmode="decimal" step="any" placeholder="0" value="' + esc(String(x.l)) + '" oninput="kg.chg(' + i + ',\'l\',this)">' +
+        '<button type="button" class="kgx" aria-label="Remove" onclick="kg.del(' + i + ')">&times;</button></div>';
+    }).join('') +
+    '<div class="kgbtn"><button type="button" class="sm" style="margin:0" onclick="kg.addRow()">+ Add</button><span id="kgTot" class="kgtot"></span></div>' +
+    '<button class="save" style="margin:8px 0 0" onclick="kg.saveClick()">Save cow / buffalo / mix sales</button><div id="kgList"></div>';
+  kg.tot(); kg.list();
+};
+kg.chg = function (i, k, el) {
+  var x = kg.rows[i]; if (!x) return;
+  if (k === 'c') { if (el.value === '__new') { kg.pend = i; kg.before = kg.custList(); el.value = x.c; ui.quickCust(); return; } x.c = el.value; return; }
+  if (k === 't') { x.t = el.value; if (x.auto) { x.r = kg.rates()[x.t]; var inp = el.parentNode.querySelectorAll('input')[0]; if (inp) inp.value = x.r; } return kg.live(); }
+  if (k === 'r') { x.r = el.value; x.auto = false; }
+  if (k === 'l') x.l = el.value;
+  kg.live();
+};
+kg.addRow = function () { kg.rows.push(kg.newRow()); kg.box(); var ins = document.querySelectorAll('#kgBox .kgrow:not(.kghd) select'); if (ins.length) ins[ins.length - 2].focus(); };
+kg.del = function (i) { kg.rows.splice(i, 1); kg.box(); kg.live(); };
+kg.tot = function () {
+  var el = $('kgTot'); if (!el) return; var a = 0, l = 0; kg.rows.forEach(function (x) { if (num(x.l) > 0) { a += kg.amt(x.l, x.r); l += num(x.l); } });
+  el.innerHTML = a > 0 ? pro.L(l) + ' L &middot; <b>Rs ' + fmt(a) + '</b>' : '';
+};
+kg.live = function () { kg.tot(); try { ui.remain(); ui.bulkSum(); } catch (e) {} };
+kg.saveRows = function () {
+  var d = kg.date(), ok = [];
+  for (var i = 0; i < kg.rows.length; i++) {
+    var x = kg.rows[i]; if (!(num(x.l) > 0) && !x.c) continue;
+    if (!x.c) { show('Row ' + (i + 1) + ': choose the name.', 'err'); return -1; }
+    if (!(num(x.l) > 0)) { show(x.c + ': enter the litres.', 'err'); return -1; }
+    if (!(num(x.r) > 0)) { show(x.c + ': enter the rate per litre.', 'err'); return -1; }
+    ok.push(x);
+  }
+  if (!ok.length) return 0;
+  if (d > ymd(new Date())) { show('The date cannot be in the future.', 'err'); return -1; }
+  ok.forEach(function (x) {
+    Q.push({ id: uid(), date: d, type: kg.T, animal: '', customer: x.c, morning: '', evening: '', litres: String(num(x.l)), rate: String(num(x.r)), amount: String(kg.amt(x.l, x.r)), category: x.t, notes: '', partner: '', fat: '', session: saleSession, by: CFG && CFG.name, status: 'pending' });
+  });
+  kvSet('queue', Q); kg.rows = [kg.newRow()];
+  show('Saved ' + ok.length + ' cow / buffalo / mix sale' + (ok.length > 1 ? 's' : '') + '.', 'ok');
+  kg.box(); kg.live(); backend.sync(); return ok.length;
+};
+kg.saveClick = function () { if (kg.saveRows() === 0) show('Enter the litres for at least one customer.', 'err'); };
+var _sb24 = ui.saveBulk;
+ui.saveBulk = function () {
+  var p = $('bulkPanel');
+  if (p && p._bulkType === 'Milk Sale' && kg.rows.length) {
+    var n = kg.saveRows(); if (n < 0) return;
+    if (n > 0 && !kg._mainN) return;
+  }
+  return _sb24.apply(ui, arguments);
+};
+var _bs24 = ui.bulkSum;
+ui.bulkSum = function () {
+  _bs24.apply(ui, arguments);
+  var p = $('bulkPanel'); if (!p || p._bulkType !== 'Milk Sale') return;
+  var b = $('bulkSave'), m = parseInt((b.textContent || '').replace(/\D/g, ''), 10) || 0; kg._mainN = m;
+  var n = kg.draftN(); if (n) b.textContent = 'Save ' + (m + n);
 };
 
 /* ==================== INIT ==================== */
