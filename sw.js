@@ -1,7 +1,7 @@
 /* Dairy Farm service worker - makes the app installable and works offline.
    Network first, cache fallback. */
 
-var CACHE = 'dairy-v18';
+var CACHE = 'dairy-v20';
 var FILES = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', function (e) {
