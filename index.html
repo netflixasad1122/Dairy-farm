@@ -373,7 +373,17 @@ html[data-theme=dark] #kgBox .kgb.on{background:#1d3a2b;color:#8fe0b3}
 .fbtot{font-size:16px;margin:8px 0}
 .fbrow small{display:block;color:var(--mut);font-size:12px;margin-bottom:2px}.fbrow .fbg{grid-template-columns:1fr 1fr}.fbrow .fbg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.fbrow .fbg2 input{margin:0}
 </style>
-</head>
+<style>#fbChips{margin:6px 0}#fbChips small{color:var(--mut)}
+#fbChips .fbch{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+#fbChips .fbch button{margin:0;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:14px}
+.fpc{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.fpc button{margin:0;flex:1;min-width:58px;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:13.5px}
+.fpc button.on{background:var(--g2);color:#fff;border-color:var(--g2)}
+.fpd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}
+.fpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 10px}
+.fpi>div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.fpi>b{display:block;margin-bottom:2px}
+.fpi small{display:block;color:var(--mut)}
+</style></head>
 <body>
 <header>
   <div class="brand">
@@ -5244,7 +5254,7 @@ ent.save = function () {
   if (need.length) { show('Please fill: ' + need.join(', '), 'err'); return; }
   if (['Expense', 'Payment Received', 'Animal Purchase', 'Animal Sale', 'Investment'].indexOf(r.t) >= 0 && !(num(v.amount) > 0)) { show('Enter an amount above zero.', 'err'); return; }
   if ((r.t === 'Milk Sale' || r.t === 'Milk Use') && !(num(v.litres) > 0)) { show('Enter litres above zero.', 'err'); return; }
-  if (r.t === 'Milk by KG') { if (!(num(v.litres) > 0 && num(v.rate) > 0)) { show('Enter the weight and rate above zero.', 'err'); return; } v.amount = String(kg.amt(v.litres, v.rate)); }
+  if (r.t === 'Milk by KG') { if (!(num(v.litres) > 0 && num(v.rate) > 0)) { show('Enter the litres and rate above zero.', 'err'); return; } v.amount = String(kg.amt(v.litres, v.rate)); }
   if (r.t === 'Milk Production' && !v.morning && !v.evening) { show('Enter morning or evening litres.', 'err'); return; }
   if (r.row && v.date.slice(0, 4) !== String(r.d).slice(0, 4)) { show('The date must stay in the same year.', 'err'); return; }
   if (!r.row) {   /* still waiting to upload: just change the queued entry */
@@ -5547,17 +5557,18 @@ ui.remain = function () {
   var date = panel._bulkDate, k = saleSession === 'Morning' ? 'm' : 'e', prod = 0, hasProd = false;
   ui.rows().forEach(function (r) { if (r.t === 'Milk Production' && r.d === date) { prod += num(k === 'm' ? r.m : r.e); hasProd = true; } });
   var items = panel._bulkItems || [], shown = {}, sold = 0, used = pro13.uses(date, date, saleSession).total;
+  var sp = (typeof kg !== 'undefined' && kg.litres) ? kg.litres(date, saleSession) : 0;
   items.forEach(function (n, i) { shown[n] = 1; var el = $('b_' + k + '_' + i); if (el) sold += num(el.value); });
   ui.rows().forEach(function (r) { if (r.t === 'Milk Sale' && r.d === date && r.s === saleSession && !shown[r.c]) sold += num(r.l); });
   var box = $('remBox');
   if (!box) { box = document.createElement('div'); box.id = 'remBox'; var pr = panel.querySelector('.prog'); if (pr && pr.parentNode) pr.parentNode.insertBefore(box, pr); else return; }
-  var left = prod - sold - used, cls = 'remn';
-  if (!hasProd || prod <= 0) { box.className = 'remn'; box.innerHTML = '<small>No ' + saleSession.toLowerCase() + ' milk production entered for this date yet. Sold so far: <b>' + pro.L(sold) + ' L</b></small>'; return; }
+  var left = prod - sold - used - sp, cls = 'remn';
+  if (!hasProd || prod <= 0) { box.className = 'remn'; box.innerHTML = '<small>No ' + saleSession.toLowerCase() + ' milk production entered for this date yet. Sold so far: <b>' + pro.L(sold + sp) + ' L</b></small>'; return; }
   if (left < -0.004) cls += ' over'; else if (left < prod * 0.1) cls += ' low';
   box.className = cls;
-  var pct = Math.max(0, Math.min(100, Math.round((sold + used) / prod * 100)));
+  var pct = Math.max(0, Math.min(100, Math.round((sold + used + sp) / prod * 100)));
   box.innerHTML = '<span class="rml">' + (left < -0.004 ? '&#9888;&#65039; Over production by' : 'Remaining') + '</span><span class="rmv">' + pro.L(Math.abs(left)) + ' L</span>' +
-    '<small>' + saleSession + ' production ' + pro.L(prod) + ' L − sold ' + pro.L(sold) + ' L' + (used ? ' − used ' + pro.L(used) + ' L' : '') + '</small><div class="rbar"><i style="width:' + pct + '%"></i></div>';
+    '<small>' + saleSession + ' production ' + pro.L(prod) + ' L − sold ' + pro.L(sold) + ' L' + (used ? ' − used ' + pro.L(used) + ' L' : '') + (sp ? ' − cow/buffalo/mix ' + pro.L(sp) + ' L' : '') + '</small><div class="rbar"><i style="width:' + pct + '%"></i></div>';
 };
 var _rs16 = ui.renderSale;
 ui.renderSale = function () {
@@ -5582,7 +5593,7 @@ ui.bulkSum = function () {
   var panel = $('bulkPanel'); if (!panel || panel._bulkType !== 'Milk Sale') return;
   var items = panel._bulkItems || [], k = saleSession === 'Morning' ? 'm' : 'e', lit = 0, rs = 0;
   items.forEach(function (n, i) { var a = $('b_' + k + '_' + i), r = $('b_r_' + i), l = a ? num(a.value) : 0; lit += l; if (r) rs += l * num(r.value); });
-  var s = $('bulkSum'); if (s) s.innerHTML = '<span class="tl">Total ' + saleSession.toLowerCase() + '</span><b>' + pro.L(lit) + ' L &middot; Rs ' + fmt(rs) + '</b>';
+  var s = $('bulkSum'); if (s) s.innerHTML = '<span class="tl">Total ' + saleSession.toLowerCase() + '</span><b>' + pro.L(lit) + ' L &middot; Rs ' + fmt(rs) + '</b>' + ((typeof kg !== 'undefined' && kg.litres && kg.litres(panel._bulkDate, saleSession) > 0) ? '<small style="display:block;color:var(--mut)">+ ' + pro.L(kg.litres(panel._bulkDate, saleSession)) + ' L cow/buffalo/mix (separate)</small>' : '');
 };
 
 /* ---- 3. feed bought on credit: what you still owe each supplier ---- */
@@ -5867,8 +5878,8 @@ kg.rates = function () {
 };
 kg.setRates = function () {
   var r = kg.rates();
-  stf.open('<h3>Rates per KG</h3><div style="color:var(--mut);font-size:13px">These fill in when you pick the milk type. You can still change the rate on a single sale.</div>' +
-    kg.TYPES.map(function (t, i) { return stf.fld('kgr' + i, t + ' (Rs per KG)', String(r[t]), 'number'); }).join('') +
+  stf.open('<h3>Rates per litre</h3><div style="color:var(--mut);font-size:13px">These fill in when you pick the milk type. You can still change the rate on a single sale.</div>' +
+    kg.TYPES.map(function (t, i) { return stf.fld('kgr' + i, t + ' (Rs per litre)', String(r[t]), 'number'); }).join('') +
     '<button class="save" onclick="kg.saveRates()">Save rates</button>' + stf.cancel);
 };
 kg.saveRates = function () {
@@ -5879,7 +5890,7 @@ kg.saveRates = function () {
 /* the entry type stays known (so Entries: edit/delete can open it) but has no button of its own */
 (function () {
   NEED[kg.T] = ['customer', 'category', 'litres', 'rate'];
-  F[kg.T] = [['customer', 'Customer', 'customers'], ['category', 'Milk type', 'kgTypes'], ['litres', 'Weight (KG)', 'num'], ['rate', 'Rate per KG (Rs)', 'num'], ['notes', 'Notes', 'txt']];
+  F[kg.T] = [['customer', 'Customer', 'customers'], ['category', 'Milk type', 'kgTypes'], ['litres', 'Litres', 'num'], ['rate', 'Rate per litre (Rs)', 'num'], ['notes', 'Notes', 'txt']];
 })();
 var _el19 = ui.effLists;
 ui.effLists = function () { var L = _el19.apply(ui, arguments); if (L) L.kgTypes = kg.TYPES.slice(); return L; };
@@ -5888,10 +5899,13 @@ ui.renderTypes = function () {
   _rt19.apply(ui, arguments);
   Array.prototype.forEach.call(document.querySelectorAll('#types .t'), function (b) { if (b.textContent.indexOf(kg.T) >= 0) b.parentNode.removeChild(b); });
 };
+kg.litres = function (date, ses) {
+  var t = 0; ui.rows().forEach(function (r) { if (r.t === kg.T && r.d === date && (r.s === ses || (!r.s && ses === 'Morning'))) t += num(r.l); }); return t;
+};
 kg.amt = function (l, r) { return Math.round(num(l) * num(r) * 100) / 100; };
 var _ql19 = ui.qLine;
 ui.qLine = function (x) {
-  if (x.type === kg.T && !x.kind) return fdm(x.date) + ' | ' + (x.category || 'Milk') + ' | ' + (x.customer || '') + ' | ' + x.litres + ' KG @ ' + x.rate + ' = Rs ' + fmt(kg.amt(x.litres, x.rate));
+  if (x.type === kg.T && !x.kind) return fdm(x.date) + ' | ' + (x.category || 'Milk') + ' | ' + (x.customer || '') + ' | ' + x.litres + ' L @ ' + x.rate + ' = Rs ' + fmt(kg.amt(x.litres, x.rate));
   return _ql19.apply(ui, arguments);
 };
 /* the box inside Milk Sale */
@@ -5903,13 +5917,13 @@ kg.box = function () {
   if (!box) {
     box = document.createElement('div'); box.id = 'kgBox';
     var ref = $('bulkHint'); if (ref) ref.parentNode.insertBefore(box, ref); else p.appendChild(box);
-    box.innerHTML = '<div class="kgh"><b>Milk sold by KG</b><button class="sm" style="margin:0" onclick="kg.setRates()">Rates</button></div>' +
-      '<small class="kgs">Cow, Buffalo and Mix milk. Not counted in the milk reports or the Remaining litres above.</small>' +
+    box.innerHTML = '<div class="kgh"><b>Cow / Buffalo / Mix milk</b><button class="sm" style="margin:0" onclick="kg.setRates()">Rates</button></div>' +
+      '<small class="kgs">Sold per litre at your own rates. Not counted in the milk reports. The litres are taken off the Remaining above.</small>' +
       '<div class="kgt" id="kgTypes"></div>' +
       '<label>Customer</label><select id="kgC"><option value="">-- choose --</option></select>' +
-      '<div class="kgr"><div><label>Weight (KG)</label><input id="kgW" type="number" inputmode="decimal" step="any" oninput="kg.tot()"></div><div><label>Rate per KG</label><input id="kgR" type="number" inputmode="decimal" step="any" oninput="kg.tot()"></div></div>' +
+      '<div class="kgr"><div><label>Litres</label><input id="kgW" type="number" inputmode="decimal" step="any" oninput="kg.tot()"></div><div><label>Rate per litre</label><input id="kgR" type="number" inputmode="decimal" step="any" oninput="kg.tot()"></div></div>' +
       '<div id="kgTot" class="kgtot"></div>' +
-      '<button class="save" style="margin:8px 0 0" onclick="kg.add()">Add KG sale</button>' +
+      '<button class="save" style="margin:8px 0 0" onclick="kg.add()">Add sale</button>' +
       '<div id="kgList"></div>';
     kg.pickType(kg.pick, true);
   }
@@ -5931,19 +5945,19 @@ kg.tot = function () {
 kg.add = function () {
   var c = $('kgC').value, w = num($('kgW').value), r = num($('kgR').value), d = kg.date();
   if (!c) { show('Choose the customer.', 'err'); return; }
-  if (!(w > 0)) { show('Enter the weight in KG.', 'err'); return; }
-  if (!(r > 0)) { show('Enter the rate per KG.', 'err'); return; }
+  if (!(w > 0)) { show('Enter the litres.', 'err'); return; }
+  if (!(r > 0)) { show('Enter the rate per litre.', 'err'); return; }
   if (d > ymd(new Date())) { show('The date cannot be in the future.', 'err'); return; }
-  Q.push({ id: uid(), date: d, type: kg.T, animal: '', customer: c, morning: '', evening: '', litres: String(w), rate: String(r), amount: String(kg.amt(w, r)), category: kg.pick, notes: '', partner: '', fat: '', session: '', by: CFG && CFG.name, status: 'pending' });
+  Q.push({ id: uid(), date: d, type: kg.T, animal: '', customer: c, morning: '', evening: '', litres: String(w), rate: String(r), amount: String(kg.amt(w, r)), category: kg.pick, notes: '', partner: '', fat: '', session: saleSession, by: CFG && CFG.name, status: 'pending' });
   kvSet('queue', Q);
-  show('Saved: ' + c + ', ' + w + ' KG ' + kg.pick + ' = Rs ' + fmt(kg.amt(w, r)), 'ok');
-  $('kgW').value = ''; kg.tot(); kg.list(); backend.sync();
+  show('Saved: ' + c + ', ' + w + ' L ' + kg.pick + ' = Rs ' + fmt(kg.amt(w, r)), 'ok');
+  $('kgW').value = ''; kg.tot(); kg.list(); try { ui.remain(); ui.bulkSum(); } catch (e) {} backend.sync();
 };
 kg.list = function () {
   var el = $('kgList'); if (!el) return; var d = kg.date();
   var R = ui.rows().filter(function (r) { return r.t === kg.T && r.d === d; }), kgT = 0, rsT = 0;
   R.forEach(function (r) { kgT += num(r.l); rsT += kg.amt(r.l, r.r); });
-  el.innerHTML = R.length ? '<div class="kgl"><b>KG sales on ' + fd(d) + '</b>' + R.map(function (r) { return '<div><span>' + esc(r.c || '') + ' <small>' + esc((r.cat || '').replace(' Milk', '')) + '</small></span><span>' + pro.L(num(r.l)) + ' KG &middot; Rs ' + fmt(kg.amt(r.l, r.r)) + '</span></div>'; }).join('') + '<div class="kgsum"><span>Total</span><span>' + pro.L(kgT) + ' KG &middot; Rs ' + fmt(rsT) + '</span></div><small>To fix or delete: More &rarr; Entries: edit or delete.</small></div>' : '';
+  el.innerHTML = R.length ? '<div class="kgl"><b>Cow / Buffalo / Mix sales on ' + fd(d) + '</b>' + R.map(function (r) { return '<div><span>' + esc(r.c || '') + ' <small>' + esc((r.cat || '').replace(' Milk', '')) + '</small></span><span>' + pro.L(num(r.l)) + ' L &middot; Rs ' + fmt(kg.amt(r.l, r.r)) + '</span></div>'; }).join('') + '<div class="kgsum"><span>Total</span><span>' + pro.L(kgT) + ' L &middot; Rs ' + fmt(rsT) + '</span></div><small>To fix or delete: More &rarr; Entries: edit or delete.</small></div>' : '';
 };
 var _rs19 = ui.renderSale;
 ui.renderSale = function () { var r = _rs19.apply(ui, arguments); try { kg.box(); } catch (e) {} return r; };
@@ -6072,6 +6086,125 @@ fb.save = function () {
   pro17.photo = ''; kvSet('queue', Q); ui.closeQC();
   show('Saved ' + L.length + ' item' + (L.length > 1 ? 's' : '') + '. ' + (paid > 0 ? 'Rs ' + fmt(paid) + ' added to Expenses (Feed)' : 'Nothing paid yet') + (paid < total ? '. You still owe Rs ' + fmt(total - paid) + '.' : '.'), 'ok');
   ui.renderAll(); fdx.render(); backend.sync();
+};
+
+/* ==================== pro22: see receipt photos inside the app ==================== */
+var rc = { cacheKeys: [] };
+rc.id = function (url) { var m = /\/d\/([A-Za-z0-9_-]{10,})/.exec(url || '') || /[?&]id=([A-Za-z0-9_-]{10,})/.exec(url || ''); return m ? m[1] : ''; };
+rc.open = function (url, title) {
+  var id = rc.id(url);
+  stf.open('<h3>' + esc(title || 'Receipt photo') + '</h3><div id="rcBody" style="text-align:center;min-height:120px;color:var(--mut);padding:20px 0">Loading photo...</div>' +
+    '<a class="sm" style="display:block;text-align:center;margin-top:8px;text-decoration:none" href="' + esc(url) + '" target="_blank" rel="noopener">Open in Google Drive</a>' + stf.cancel);
+  if (!id) { $('rcBody').textContent = 'This link is not a photo link.'; return; }
+  kvGet('rc:' + id).then(function (c) {
+    if (c) { rc.show(c); return; }
+    return backend.api(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ email: CFG.email, dev: CFG.dev, action: 'getReceipt', url: url }) }).then(function (d) {
+      if (!d || !d.ok) { rc.fail(d && d.error); return; }
+      var src = 'data:' + d.mime + ';base64,' + d.data; rc.show(src);
+      kvSet('rc:' + id, src).then(function () { rc.cacheKeys = rc.cacheKeys.filter(function (k) { return k !== id; }); rc.cacheKeys.push(id); if (rc.cacheKeys.length > 40) kvSet('rc:' + rc.cacheKeys.shift(), null); });
+    });
+  }).catch(function () { rc.fail(); });
+};
+rc.fail = function (e) { var b = $('rcBody'); if (b) b.innerHTML = (e && e !== 'sync failed' ? esc(e) : 'Could not load the photo. Connect to the internet and try again, or tap "Open in Google Drive".'); };
+rc.show = function (src) { var b = $('rcBody'); if (b) b.innerHTML = '<img src="' + src + '" alt="Receipt" style="max-width:100%;border-radius:10px;border:1px solid var(--line)" onclick="rc.zoom(this)">'; };
+rc.zoom = function (img) { var o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;overflow:auto'; o.innerHTML = '<img src="' + img.src + '" style="max-width:100%;max-height:100%"><span style="position:fixed;top:14px;right:18px;color:#fff;font-size:30px">&times;</span>'; o.onclick = function () { o.remove(); }; document.body.appendChild(o); };
+rc.openQ = function (id) { var x = Q.filter(function (q) { return q.id === id; })[0]; if (!x || !x.photo) return; stf.open('<h3>Receipt photo (waiting to upload)</h3><div style="text-align:center"><img src="' + x.photo + '" style="max-width:100%;border-radius:10px;border:1px solid var(--line)" onclick="rc.zoom(this)"></div>' + stf.cancel); };
+/* the link inside Entries: edit now opens the viewer */
+pro17.recLink = function (n) { var u = pro17.link(n); return u ? '<div style="margin:6px 0"><button type="button" class="sm" style="margin:0" data-u="' + esc(u) + '" onclick="rc.open(this.getAttribute(\'data-u\'))">&#128206; View receipt photo</button></div>' : ''; };
+/* Receipts page */
+rc.render = function () {
+  var rows = ui.rows().filter(function (r) { return pro17.link(r.n); }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 150);
+  var pend = Q.filter(function (x) { return x.photo && x.status === 'pending'; });
+  $('pgRcB').innerHTML = '<div class="page-title">Receipt photos</div><div class="page-sub">Every bill or receipt you attached to an expense. Tap one to see the photo.</div>' +
+    (pend.length ? '<h4>Waiting to upload</h4>' + pend.map(function (x) { return '<div class="erow" onclick="rc.openQ(\'' + x.id + '\')"><span>' + esc(x.category || x.type) + '<small>' + fd(x.date) + ' &middot; ' + esc((x.notes || '').slice(0, 60)) + '</small></span><b>&#128247; Rs ' + fmt(num(x.amount)) + '</b></div>'; }).join('') : '') +
+    (rows.length ? '<h4>Saved receipts</h4>' + rows.map(function (r) {
+      var u = pro17.link(r.n), note = String(r.n || '').replace(/\s*\|?\s*Receipt: \S+/, '').slice(0, 70);
+      return '<div class="erow" data-u="' + esc(u) + '" data-t="' + esc((r.cat || r.t) + ' ' + fd(r.d)) + '" onclick="rc.open(this.getAttribute(\'data-u\'),this.getAttribute(\'data-t\'))"><span>' + esc(r.cat || r.t) + '<small>' + fd(r.d) + (r.p ? ' &middot; ' + esc(r.p) : '') + (note ? ' &middot; ' + esc(note) : '') + '</small></span><b>&#128206; Rs ' + fmt(num(r.amt)) + '</b></div>';
+    }).join('') : (pend.length ? '' : '<div class="empty">No receipt photos yet. When you add an expense or a feed bill, tap "Add receipt photo".</div>'));
+};
+(function () {
+  var m = document.getElementById('modal5');
+  m.insertAdjacentHTML('beforebegin', '<main id="pgRc" style="display:none"><div id="pgRcB"></div></main>');
+  var li = document.getElementById('liStaff');
+  if (li) li.insertAdjacentHTML('beforebegin', '<div class="li" onclick="ui.tab(\'U\')"><span class="ic">&#128206;</span><div>Receipt photos<small>See the bills and receipts you attached</small></div><span class="ch">&rsaquo;</span></div>');
+})();
+PG15.U = ['pgRc', function () { rc.render(); }];
+if (typeof pro18 !== 'undefined') pro18.EVERY.push('Receipt photos');
+
+/* ==================== pro23: saved feed items to tap + purchase filter (week / month / year / custom / all) ==================== */
+var fpf = { per: 'month', from: '', to: '' };
+try { fpf.per = localStorage.getItem('feedPer') || 'month'; fpf.from = localStorage.getItem('feedFrom') || ''; fpf.to = localStorage.getItem('feedTo') || ''; } catch (e) {}
+fpf.range = function () {
+  var t = ymd(new Date()), p = fpf.per;
+  if (p === 'week') { var dow = (new Date().getDay() + 6) % 7; return [dAdd(t, -dow), t]; }
+  if (p === 'month') return [t.slice(0, 7) + '-01', t];
+  if (p === 'year') return [t.slice(0, 4) + '-01-01', t];
+  if (p === 'custom') return [fpf.from || '0000-00-00', fpf.to || t];
+  return ['0000-00-00', t];
+};
+fpf.label = function () {
+  var r = fpf.range(), p = fpf.per;
+  return ({ week: 'This week', month: 'This month', year: 'This year', all: 'All time' })[p] || (fd(r[0]) + ' to ' + fd(r[1]));
+};
+fpf.set = function (p) { fpf.per = p; try { localStorage.setItem('feedPer', p); } catch (e) {} fdx.render(); };
+fpf.cust = function () {
+  var a = $('fpfA'), b = $('fpfB'); if (!a || !b) return;
+  fpf.from = a.value; fpf.to = b.value; try { localStorage.setItem('feedFrom', fpf.from); localStorage.setItem('feedTo', fpf.to); } catch (e) {}
+  fpf.draw();
+};
+fpf.html = function () {
+  var r = fpf.range(), all = fdx.rows(), spent = 0, paid = 0, n = 0, by = {}, L = [];
+  all.forEach(function (x) {
+    if (x.t !== 'Bought' && x.t !== 'Paid') return;
+    if (x.d < r[0] || x.d > r[1]) return;
+    L.push(x);
+    if (x.t === 'Bought') { n++; spent += x.amt; paid += x.paid; var b = by[x.item] || (by[x.item] = { item: x.item, qty: 0, amt: 0, unit: x.unit }); b.qty += x.qty; b.amt += x.amt; if (x.unit) b.unit = x.unit; }
+    else paid += x.amt;
+  });
+  L.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  var items = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.amt - a.amt; });
+  var chips = [['week', 'Week'], ['month', 'Month'], ['year', 'Year'], ['custom', 'Custom'], ['all', 'All time']].map(function (c) { return '<button type="button" class="' + (fpf.per === c[0] ? 'on' : '') + '" onclick="fpf.set(\'' + c[0] + '\')">' + c[1] + '</button>'; }).join('');
+  return '<div class="fpf"><h4 style="margin:16px 0 6px">Feed purchases</h4><div class="fpc">' + chips + '</div>' +
+    (fpf.per === 'custom' ? '<div class="fpd"><div><label>From</label><input id="fpfA" type="date" value="' + esc(fpf.from) + '" onchange="fpf.cust()"></div><div><label>To</label><input id="fpfB" type="date" value="' + esc(fpf.to) + '" onchange="fpf.cust()"></div></div>' : '') +
+    '<div class="kpis"><div class="kpi"><small>Feed bought</small><b>Rs ' + fmt(spent) + '</b><span>' + esc(fpf.label()) + '</span></div><div class="kpi"><small>Purchases</small><b>' + n + '</b><span>bills / items</span></div><div class="kpi"><small>Paid</small><b>Rs ' + fmt(paid) + '</b><span>in this time</span></div></div>' +
+    (items.length ? '<div class="fpi"><b>By item</b>' + items.map(function (x) { return '<div><span>' + esc(x.item) + '<small>' + fmt(Math.round(x.qty * 100) / 100) + ' ' + esc(x.unit) + (x.qty > 0 && x.amt > 0 ? ' · avg Rs ' + fmt(Math.round(x.amt / x.qty)) : '') + '</small></span><b>Rs ' + fmt(x.amt) + '</b></div>'; }).join('') + '</div>' : '') +
+    (L.length ? L.slice(0, 100).map(function (x) {
+      if (x.t === 'Paid') return '<div class="erow" style="cursor:default"><span>Paid ' + esc(x.sup || 'supplier') + '<small>' + fd(x.d) + (x.p ? ' · ' + esc(x.p) : '') + (x.q ? ' · waiting' : '') + '</small></span><b>Rs ' + fmt(x.amt) + '</b></div>';
+      var due = x.amt - x.paid > 0.5;
+      return '<div class="erow" style="cursor:default"><span>' + esc(x.item) + '<small>' + fd(x.d) + (x.sup ? ' · ' + esc(x.sup) : '') + (x.p ? ' · ' + esc(x.p) : '') + (x.q ? ' · waiting' : '') + '</small></span><b>+' + fmt(x.qty) + ' ' + esc(x.unit) + (x.amt ? '<small>Rs ' + fmt(x.amt) + (due ? ' · owe ' + fmt(x.amt - x.paid) : '') + '</small>' : '') + '</b></div>';
+    }).join('') + (L.length > 100 ? '<small style="color:var(--mut)">Showing the latest 100 of ' + L.length + '. Narrow the dates to see others.</small>' : '') : '<div class="empty">No feed bought in this time.</div>') +
+    '<small style="display:block;margin-top:8px;color:var(--mut)">To fix a wrong feed entry, edit or delete its row in the Feed tab of the sheet.</small></div>';
+};
+fpf.draw = function () { var el = $('fpfBox'); if (el) el.innerHTML = fpf.html(); };
+var _fr23 = fdx.render;
+fdx.render = function () {
+  _fr23.apply(fdx, arguments);
+  var pg = $('pgFeedB'); if (!pg) return;
+  var kids = Array.prototype.slice.call(pg.children), start = -1;
+  kids.forEach(function (k, i) { if (start < 0 && k.tagName === 'H4' && /Recent/.test(k.textContent)) start = i; });
+  var box = document.createElement('div'); box.id = 'fpfBox'; box.innerHTML = fpf.html();
+  if (start >= 0) {
+    for (var i = start; i < kids.length; i++) { var k = kids[i]; if (k.tagName === 'H4' || k.classList.contains('erow') || (k.tagName === 'SMALL' && /feed entry/.test(k.textContent))) pg.removeChild(k); }
+    var tail = pg.lastElementChild; if (tail && tail.tagName === 'SMALL') pg.insertBefore(box, tail); else pg.appendChild(box);
+  } else { var t2 = pg.lastElementChild; if (t2 && t2.tagName === 'SMALL') pg.insertBefore(box, t2); else pg.appendChild(box); }
+};
+/* tap-to-pick saved items in the shop bill */
+var _fbo23 = fb.open;
+fb.open = function () {
+  _fbo23.apply(fb, arguments);
+  var S = fdx.stock(), ks = Object.keys(S).sort(function (a, b) { return a < b ? -1 : 1; }).sort(function (a, b) { return (S[b].last || '') < (S[a].last || '') ? -1 : (S[b].last || '') > (S[a].last || '') ? 1 : 0; });
+  var rows = $('fbRows'); if (!rows) return;
+  var el = document.createElement('div'); el.id = 'fbChips';
+  el.innerHTML = ks.length ? '<small>Tap a saved item to add it</small><div class="fbch">' + ks.map(function (k) { return '<button type="button" data-i="' + esc(k) + '" onclick="fb.pickItem(this.getAttribute(\'data-i\'))">' + esc(k) + '</button>'; }).join('') + '</div>' : '<small>Items you enter are saved here so next time you can just tap them.</small>';
+  rows.parentNode.insertBefore(el, rows);
+};
+fb.pickItem = function (name) {
+  var S = fdx.stock(), s = S[name], k = -1;
+  for (var j = 0; j < fb.n; j++) { var i = $('fbI' + j); if (i && i.value.trim().toLowerCase() === name.toLowerCase()) { k = j; break; } }
+  if (k < 0) { for (var j2 = 0; j2 < fb.n; j2++) { var i2 = $('fbI' + j2); if (i2 && !i2.value.trim()) { k = j2; break; } } }
+  if (k < 0) { fb.add(); k = fb.n - 1; }
+  $('fbI' + k).value = name; if (s && s.unit && $('fbU' + k)) $('fbU' + k).value = s.unit;
+  var q = $('fbQ' + k); if (q) q.focus(); fb.sum();
 };
 
 /* ==================== INIT ==================== */
