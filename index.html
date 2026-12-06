@@ -389,6 +389,22 @@ html[data-theme=dark] #kgBox .kgb.on{background:#1d3a2b;color:#8fe0b3}
 #kgBox .kghd span{font-size:11.5px;color:var(--mut);font-weight:600}
 #kgBox .kgx{margin:0;padding:0;border:0;background:transparent;color:var(--red);font-size:22px;line-height:1}
 #kgBox .kgbtn{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+</style><style>#mgWrap{margin-top:4px}
+#mgWrap .mgcard,#mgWrap .mg{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);margin:0 0 12px;overflow:hidden}
+#mgWrap .li{margin:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+#mgWrap .li+.li{border-top:1px solid var(--line)}
+#mgWrap .mgh{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mgWrap .mgh:focus-visible{outline:2px solid var(--g3);outline-offset:-2px}
+#mgWrap .mgi{width:40px;height:40px;border-radius:12px;background:#e9f5ee;display:grid;place-items:center;font-size:20px;flex:none}
+#mgWrap .mgt{flex:1;min-width:0}
+#mgWrap .mgt b{display:block;font-size:16px}
+#mgWrap .mgt small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mgWrap .mgn{min-width:24px;height:24px;border-radius:12px;background:var(--bg);color:var(--mut);font-size:12.5px;font-weight:700;display:grid;place-items:center;padding:0 6px}
+#mgWrap .mgc{color:var(--mut);transition:transform .2s}
+#mgWrap .mg.open .mgc{transform:rotate(180deg)}
+#mgWrap .mgb{display:none;border-top:1px solid var(--line)}
+#mgWrap .mg.open .mgb{display:block}
+html[data-theme=dark] #mgWrap .mgi{background:#1d3a2b}
 </style></head>
 <body>
 <header>
@@ -6297,6 +6313,53 @@ ui.bulkSum = function () {
   var b = $('bulkSave'), m = parseInt((b.textContent || '').replace(/\D/g, ''), 10) || 0; kg._mainN = m;
   var n = kg.draftN(); if (n) b.textContent = 'Save ' + (m + n);
 };
+
+/* ==================== pro25: More menu in 5 sections that open and close ==================== */
+var mg = {};
+mg.GROUPS = [
+  { k: 'Milk', ic: '&#129371;', items: ['Overdue customers', 'Send statements', 'Daily closing', 'Reminder notes'] },
+  { k: 'Money', ic: '&#128176;', items: ['Feed and stock', 'Receipt photos', 'Expense report', 'Cash flow', 'Partners & investments'] },
+  { k: 'Animals', ic: '&#128004;', items: ['Animals', 'Breeding', 'Medicine list'] },
+  { k: 'People', ic: '&#128101;', items: ['Staff and salaries'] },
+  { k: 'Admin', ic: '&#9881;&#65039;', items: ['Entries: edit or delete', 'Activity log', 'Year sheets', 'Security & farm name'] }
+];
+mg.TOP = ['Simple view', 'Dark mode', 'My account'];
+mg.open = function () { try { return JSON.parse(localStorage.getItem('moreOpen') || '{}'); } catch (e) { return {}; } };
+mg.toggle = function (k) {
+  var o = mg.open(); o[k] = !o[k]; try { localStorage.setItem('moreOpen', JSON.stringify(o)); } catch (e) {}
+  var s = $('mg_' + k); if (s) { s.classList.toggle('open', !!o[k]); var h = s.querySelector('.mgh'); if (h) h.setAttribute('aria-expanded', o[k] ? 'true' : 'false'); }
+};
+mg.name = function (el) { var d = el.querySelector('div'); return d && d.childNodes[0] ? d.childNodes[0].textContent.trim() : ''; };
+pro18.more = function () {
+  var M = $('pgMore'); if (!M) return;
+  if (!$('simSw')) M.querySelector('.page-sub').insertAdjacentHTML('afterend', '<div class="li" id="simSw" onclick="pro18.toggle()"><span class="ic">&#10024;</span><div>Simple view<small id="simState"></small></div><span class="ch">&rsaquo;</span></div>');
+  var btn = $('moreAdvBtn'), adv = $('moreAdv'); if (btn) btn.style.display = 'none'; if (adv) adv.style.display = 'none';
+  var all = Array.prototype.slice.call(M.querySelectorAll('.li')).filter(function (el) { return el.id !== 'moreAdvBtn'; });
+  var by = {}; all.forEach(function (el) { by[mg.name(el)] = el; });
+  var wrap = $('mgWrap');
+  if (!wrap) {
+    wrap = document.createElement('div'); wrap.id = 'mgWrap';
+    wrap.innerHTML = '<div id="mgTop" class="mgcard"></div>' + mg.GROUPS.map(function (g) {
+      return '<section class="mg" id="mg_' + g.k + '"><div class="mgh" role="button" tabindex="0" aria-expanded="false" onclick="mg.toggle(\'' + g.k + '\')" onkeydown="if(event.key===\'Enter\')mg.toggle(\'' + g.k + '\')"><span class="mgi">' + g.ic + '</span><div class="mgt"><b>' + g.k + '</b><small></small></div><span class="mgn"></span><span class="mgc">&#9662;</span></div><div class="mgb"></div></section>';
+    }).join('');
+    var anchor = M.querySelector('.page-sub'); anchor.insertAdjacentElement('afterend', wrap);
+  }
+  var known = {}; mg.TOP.forEach(function (n) { known[n] = 1; }); mg.GROUPS.forEach(function (g) { g.items.forEach(function (n) { known[n] = 1; }); });
+  mg.TOP.forEach(function (n) { if (by[n]) $('mgTop').appendChild(by[n]); });
+  var o = mg.open();
+  mg.GROUPS.forEach(function (g) {
+    var sec = $('mg_' + g.k), body = sec.querySelector('.mgb');
+    var names = g.items.slice(); if (g.k === 'Admin') Object.keys(by).forEach(function (n) { if (!known[n] && n) names.push(n); });
+    names.forEach(function (n) { if (by[n]) body.appendChild(by[n]); });
+    var vis = Array.prototype.filter.call(body.children, function (el) { return getComputedStyle(el).display !== 'none'; });
+    sec.style.display = vis.length ? '' : 'none';
+    sec.querySelector('.mgn').textContent = vis.length;
+    sec.querySelector('small').textContent = vis.slice(0, 3).map(mg.name).join(' · ') + (vis.length > 3 ? ' …' : '');
+    sec.classList.toggle('open', !!o[g.k]); sec.querySelector('.mgh').setAttribute('aria-expanded', o[g.k] ? 'true' : 'false');
+  });
+  pro18.apply();
+};
+try { pro18.more(); } catch (e) {}
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
