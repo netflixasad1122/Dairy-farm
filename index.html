@@ -3545,7 +3545,7 @@ ui.renderSale = function () {
   items.forEach(function (name, i) {
     var ex = existing[name], dr = draft[name] || {}, fx = FX[name] || {};
     if (showAllCust && hidden && i === onList.length) h += '<div class="grp">Occasional customers <small>not daily - tap litres to sell</small></div>';
-    var val = dr[k] !== undefined ? dr[k] : (ex ? ex.l : (fx[k] || ''));
+    var val = dr[k] !== undefined ? dr[k] : (ex ? ex.l : '');
     var rate = dr.r !== undefined ? dr.r : (ex && ex.r ? ex.r : (L.rates[name] || ''));
     var saved = !!ex;
     h += '<div class="srow' + (saved ? ' has' : '') + '" data-n="' + esc(name).toLowerCase() + '"><div class="top"><div class="nm"><b>' + esc(name) + '</b>' +
@@ -6481,6 +6481,25 @@ fe.book = function (sup, amt) {
   if (!confirm('Add Rs ' + fmt(amt) + ' of unpaid feed (' + sup + ') to this year\'s expenses, marked "Not paid yet", so your profit shows it?\nWhen you pay the supplier it moves to the partner who paid.')) return;
   fe.unpaidExp(ymd(new Date()), sup, amt, 'earlier purchases'); kvSet('queue', Q); show('Added to expenses as Not paid yet.', 'ok'); ui.renderAll(); fdx.render(); backend.sync();
 };
+
+/* ==================== pro27: no "yesterday" in Milk Sale; Rates button works with the new rows ==================== */
+kg.saveRates = function () {
+  var o = {}; for (var i = 0; i < kg.TYPES.length; i++) { var v = num($('kgr' + i).value); if (!(v > 0)) { show('Enter a rate above zero for every milk type.', 'err'); return; } o[kg.TYPES[i]] = v; }
+  try { localStorage.setItem('kgRates', JSON.stringify(o)); } catch (e) {}
+  kg.rows.forEach(function (x) { if (x.auto || !(num(x.r) > 0) || num(x.l) <= 0) { x.r = o[x.t]; x.auto = true; } });
+  ui.closeQC(); show('Rates saved.', 'ok'); kg.box(); kg.live();
+};
+(function () {
+  var busy = false;
+  function clean() {
+    busy = false;
+    var p = document.getElementById('bulkPanel'); if (!p) return;
+    Array.prototype.forEach.call(p.querySelectorAll('input[placeholder]'), function (i) { if (i.placeholder !== '0') i.placeholder = '0'; });
+    Array.prototype.forEach.call(p.querySelectorAll('span,small'), function (s) { if (s.children.length === 0 && /Grey numbers show yesterday/i.test(s.textContent)) s.parentNode.removeChild(s); });
+  }
+  new MutationObserver(function () { if (!busy) { busy = true; requestAnimationFrame(clean); } }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('load', clean);
+})();
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
