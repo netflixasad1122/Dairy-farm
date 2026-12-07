@@ -2521,7 +2521,7 @@ var backend = {
     ui.setStat();
     (async function () {
       var syncResp = null, force = backend._force; backend._force = false;
-      function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'breeding' ? 'saveBreeding' : 'save'; }
+      function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'feedEdit' ? 'editFeed' : it.kind === 'feedDelete' ? 'deleteFeed' : it.kind === 'breeding' ? 'saveBreeding' : 'save'; }
       var pend = Q.filter(function (x) { return x.status === 'pending'; });
       if (pend.length && !backend._noBatch) {
         var chunks = [], cur = [], csz = 0;
@@ -5715,6 +5715,7 @@ fdx.save = function (t, again) {
   var note = $('fxO').value.trim();
   Q.push({ id: uid(), kind: 'feed', date: d, ftype: t, item: name, qty: q, unit: u, amount: t === 'Bought' && a > 0 ? a : '', paid: t === 'Bought' && a > 0 ? paid : '', supplier: t === 'Bought' ? sup : '', partner: t === 'Bought' ? p : '', notes: note, status: 'pending' });
   if (t === 'Bought' && paid > 0) Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(paid), category: 'Feed', notes: 'Feed - ' + name + ' ' + q + ' ' + u + (sup ? ' (' + sup + ')' : '') + (paid < a ? ' part payment' : '') + (note ? ' ' + note : ''), partner: p, fat: '', session: '', by: CFG && CFG.name, photo: pro17.photo || undefined, status: 'pending' });
+  if (t === 'Bought' && a > 0 && paid < a - 0.5) fe.unpaidExp(d, sup, a - paid, name + ' ' + q + ' ' + u);
   pro17.photo = ''; kvSet('queue', Q); ui.closeQC();
   show(t === 'Bought' && paid > 0 ? 'Saved. Rs ' + fmt(paid) + ' added to Expenses (Feed)' + (paid < a ? '. You still owe Rs ' + fmt(a - paid) + '.' : '.') : 'Saved.', 'ok');
   ui.renderAll(); fdx.render(); backend.sync();
@@ -5734,6 +5735,7 @@ fdx.paySave = function (sup) {
   if (s && a > s.left + 0.5) { show('That is more than you owe (Rs ' + fmt(s.left) + ').', 'err'); return; }
   if (!p) { show('Choose which partner paid.', 'err'); return; }
   if (!d || d > ymd(new Date())) { show('Pick a date that is not in the future.', 'err'); return; }
+  fe.settle(sup, a);
   Q.push({ id: uid(), kind: 'feed', date: d, ftype: 'Paid', item: '(payment)', qty: 0, unit: '', amount: a, paid: '', supplier: sup, partner: p, notes: note, status: 'pending' });
   Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(a), category: 'Feed', notes: 'Feed payment - ' + sup + (note ? ' ' + note : ''), partner: p, fat: '', session: '', by: CFG && CFG.name, photo: pro17.photo || undefined, status: 'pending' });
   pro17.photo = ''; kvSet('queue', Q); ui.closeQC(); show('Saved. Rs ' + fmt(a) + ' added to Expenses (Feed).', 'ok'); ui.renderAll(); fdx.render(); backend.sync();
@@ -6105,6 +6107,7 @@ fb.save = function () {
     var what = L.map(function (x) { return x.name + ' ' + x.q + ' ' + x.u; }).join(', ');
     Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(paid), category: 'Feed', notes: ('Feed - ' + what + (sup ? ' (' + sup + ')' : '') + (paid < total ? ' part payment' : '') + (note ? ' ' + note : '')).slice(0, 240), partner: p, fat: '', session: '', by: CFG && CFG.name, photo: pro17.photo || undefined, status: 'pending' });
   }
+  if (paid < total - 0.5) fe.unpaidExp(d, sup, total - paid, L.map(function (x) { return x.name + ' ' + x.q + ' ' + x.u; }).join(', '));
   pro17.photo = ''; kvSet('queue', Q); ui.closeQC();
   show('Saved ' + L.length + ' item' + (L.length > 1 ? 's' : '') + '. ' + (paid > 0 ? 'Rs ' + fmt(paid) + ' added to Expenses (Feed)' : 'Nothing paid yet') + (paid < total ? '. You still owe Rs ' + fmt(total - paid) + '.' : '.'), 'ok');
   ui.renderAll(); fdx.render(); backend.sync();
@@ -6190,12 +6193,12 @@ fpf.html = function () {
     (fpf.per === 'custom' ? '<div class="fpd"><div><label>From</label><input id="fpfA" type="date" value="' + esc(fpf.from) + '" onchange="fpf.cust()"></div><div><label>To</label><input id="fpfB" type="date" value="' + esc(fpf.to) + '" onchange="fpf.cust()"></div></div>' : '') +
     '<div class="kpis"><div class="kpi"><small>Feed bought</small><b>Rs ' + fmt(spent) + '</b><span>' + esc(fpf.label()) + '</span></div><div class="kpi"><small>Purchases</small><b>' + n + '</b><span>bills / items</span></div><div class="kpi"><small>Paid</small><b>Rs ' + fmt(paid) + '</b><span>in this time</span></div></div>' +
     (items.length ? '<div class="fpi"><b>By item</b>' + items.map(function (x) { return '<div><span>' + esc(x.item) + '<small>' + fmt(Math.round(x.qty * 100) / 100) + ' ' + esc(x.unit) + (x.qty > 0 && x.amt > 0 ? ' · avg Rs ' + fmt(Math.round(x.amt / x.qty)) : '') + '</small></span><b>Rs ' + fmt(x.amt) + '</b></div>'; }).join('') + '</div>' : '') +
-    (L.length ? L.slice(0, 100).map(function (x) {
-      if (x.t === 'Paid') return '<div class="erow" style="cursor:default"><span>Paid ' + esc(x.sup || 'supplier') + '<small>' + fd(x.d) + (x.p ? ' · ' + esc(x.p) : '') + (x.q ? ' · waiting' : '') + '</small></span><b>Rs ' + fmt(x.amt) + '</b></div>';
+    (L.length ? (fpf._L = L.slice(0, 100)).map(function (x, ix) {
+      if (x.t === 'Paid') return '<div class="erow" style="cursor:pointer" onclick="fe.open(' + ix + ')"><span>Paid ' + esc(x.sup || 'supplier') + '<small>' + fd(x.d) + (x.p ? ' · ' + esc(x.p) : '') + (x.q ? ' · waiting' : '') + '</small></span><b>Rs ' + fmt(x.amt) + '</b></div>';
       var due = x.amt - x.paid > 0.5;
-      return '<div class="erow" style="cursor:default"><span>' + esc(x.item) + '<small>' + fd(x.d) + (x.sup ? ' · ' + esc(x.sup) : '') + (x.p ? ' · ' + esc(x.p) : '') + (x.q ? ' · waiting' : '') + '</small></span><b>+' + fmt(x.qty) + ' ' + esc(x.unit) + (x.amt ? '<small>Rs ' + fmt(x.amt) + (due ? ' · owe ' + fmt(x.amt - x.paid) : '') + '</small>' : '') + '</b></div>';
+      return '<div class="erow" style="cursor:pointer" onclick="fe.open(' + ix + ')"><span>' + esc(x.item) + '<small>' + fd(x.d) + (x.sup ? ' · ' + esc(x.sup) : '') + (x.p ? ' · ' + esc(x.p) : '') + (x.q ? ' · waiting' : '') + '</small></span><b>+' + fmt(x.qty) + ' ' + esc(x.unit) + (x.amt ? '<small>Rs ' + fmt(x.amt) + (due ? ' · owe ' + fmt(x.amt - x.paid) : '') + '</small>' : '') + '</b></div>';
     }).join('') + (L.length > 100 ? '<small style="color:var(--mut)">Showing the latest 100 of ' + L.length + '. Narrow the dates to see others.</small>' : '') : '<div class="empty">No feed bought in this time.</div>') +
-    '<small style="display:block;margin-top:8px;color:var(--mut)">To fix a wrong feed entry, edit or delete its row in the Feed tab of the sheet.</small></div>';
+    '<small style="display:block;margin-top:8px;color:var(--mut)">Tap a purchase or payment to change or delete it.</small></div>';
 };
 fpf.draw = function () { var el = $('fpfBox'); if (el) el.innerHTML = fpf.html(); };
 var _fr23 = fdx.render;
@@ -6360,6 +6363,124 @@ pro18.more = function () {
   pro18.apply();
 };
 try { pro18.more(); } catch (e) {}
+
+/* ==================== pro26: change or delete feed purchases; unpaid feed counts in profit as "Not paid yet" ==================== */
+var fe = {};
+fe.UP = 'Unpaid feed - ';
+var _fr26 = fdx.rows;
+fdx.rows = function () {
+  var R = _fr26.apply(fdx, arguments), n = ((D && D.feed) || []).length, del = {}, ed = {};
+  Q.forEach(function (x) { if (x.status !== 'pending') return; if (x.kind === 'feedDelete') del[x.row] = 1; if (x.kind === 'feedEdit') ed[x.row] = x; });
+  var qs = Q.filter(function (x) { return x.kind === 'feed' && x.status === 'pending'; }), out = [];
+  R.forEach(function (r, i) {
+    if (i < n) {
+      r.row = ((D.feed[i] || [])[12]) || 0;
+      r.fp = [r.d, r.t, r.item, num(r.qty), num(r.amt)].join('|');
+      if (r.row && del[r.row]) return;
+      var x = r.row && ed[r.row];
+      if (x && x.vals) { var v = x.vals; r.d = v.date || r.d; if (r.t !== 'Paid') { r.item = v.item; r.qty = num(v.qty); r.unit = v.unit || r.unit; r.paid = v.paid === '' ? num(v.amount) : num(v.paid); } r.amt = num(v.amount); r.sup = v.supplier || ''; r.n = v.notes || ''; }
+    } else { r.qid = (qs[i - n] || {}).id; }
+    out.push(r);
+  });
+  return out;
+};
+fe.open = function (i) {
+  var r = fpf._L && fpf._L[i]; if (!r) return;
+  if (!stf.owner()) { show('Only the Owner can change feed entries.', 'err'); return; }
+  if (r.old) { show('This is from an earlier year. Change it in that year\'s sheet.', 'err'); return; }
+  if (!r.row && !r.q) { show('Sync first, then try again.', 'err'); return; }
+  fe._r = r; var pd = r.t === 'Paid';
+  stf.open('<h3>' + (pd ? 'Payment to supplier' : 'Feed bought') + '</h3><div style="color:var(--mut);font-size:13px">' + (r.q ? 'Waiting to upload. ' : '') + 'Change it, or delete it if it was entered by mistake.</div>' +
+    stf.fld('feD', 'Date', r.d, 'date') +
+    (pd ? stf.fld('feS', 'Supplier', r.sup || '') + stf.fld('feA', 'Amount paid (Rs)', String(r.amt), 'number')
+      : stf.fld('feI', 'Item', r.item) + stf.fld('feQ', 'Quantity', String(r.qty), 'number') + stf.fld('feU', 'Unit', r.unit || '') + stf.fld('feS', 'Supplier', r.sup || '') + stf.fld('feA', 'Total bill (Rs)', String(r.amt), 'number') + stf.fld('feP', 'Paid now (Rs)', String(r.paid), 'number')) +
+    stf.fld('feN', 'Note (optional)', r.n || '') +
+    '<button class="save" onclick="fe.save()">Save changes</button><button class="sm" style="width:100%;margin:8px 0 0;color:var(--red)" onclick="fe.del()">Delete this entry</button>' + stf.cancel);
+};
+fe.save = function () {
+  var r = fe._r; if (!r) return; var pd = r.t === 'Paid';
+  var v = { date: $('feD').value, item: pd ? r.item : $('feI').value.trim(), qty: pd ? 0 : num($('feQ').value), unit: pd ? '' : $('feU').value.trim() || 'bags', supplier: $('feS').value.trim(), amount: num($('feA').value), paid: pd ? '' : $('feP').value === '' ? num($('feA').value) : num($('feP').value), partner: r.p || '', notes: $('feN').value.trim() };
+  if (!v.date || v.date > ymd(new Date())) { show('Pick a date that is not in the future.', 'err'); return; }
+  if (v.date.slice(0, 4) !== String(r.d).slice(0, 4)) { show('The date must stay in the same year.', 'err'); return; }
+  if (!pd && !v.item) { show('Type the item.', 'err'); return; }
+  if (!pd && !(v.qty > 0)) { show('Enter the quantity.', 'err'); return; }
+  if (pd && !(v.amount > 0)) { show('Enter the amount paid.', 'err'); return; }
+  if (!pd && v.paid > v.amount + 0.001) { show('Paid now cannot be more than the total bill.', 'err'); return; }
+  if (!pd && v.paid < v.amount - 0.001 && !v.supplier) { show('Type the supplier so you can track what you owe.', 'err'); return; }
+  if (r.q) {
+    var qi = Q.filter(function (x) { return x.id === r.qid; })[0]; if (!qi) { show('Could not find it. Sync and try again.', 'err'); return; }
+    qi.date = v.date; qi.item = v.item || qi.item; qi.qty = v.qty; qi.unit = v.unit; qi.amount = v.amount; qi.paid = pd ? '' : v.paid; qi.supplier = v.supplier; qi.notes = v.notes;
+  } else {
+    Q = Q.filter(function (x) { return !(x.kind === 'feedEdit' && x.status === 'pending' && x.row === r.row); });
+    Q.push({ id: uid(), kind: 'feedEdit', row: r.row, fp: r.fp, date: r.d, vals: v, status: 'pending' });
+  }
+  kvSet('queue', Q); ui.closeQC(); show('Change saved.', 'ok'); ui.renderAll(); fdx.render(); backend.sync();
+};
+fe.del = function () {
+  var r = fe._r; if (!r) return;
+  if (!confirm('Delete this ' + (r.t === 'Paid' ? 'payment' : 'purchase') + ' (' + fd(r.d) + ' ' + (r.item && r.t !== 'Paid' ? r.item + ' ' : '') + 'Rs ' + fmt(r.amt) + ')? This cannot be undone.')) return;
+  if (r.q) { Q = Q.filter(function (x) { return x.id !== r.qid; }); }
+  else {
+    Q = Q.filter(function (x) { return !(x.kind === 'feedEdit' && x.status === 'pending' && x.row === r.row); });
+    Q.push({ id: uid(), kind: 'feedDelete', row: r.row, fp: r.fp, date: r.d, what: (r.item || 'payment') + ' Rs ' + fmt(r.amt), status: 'pending' });
+  }
+  /* the money entries made with it */
+  var low = String(r.item || '').toLowerCase(), asked = 0;
+  if (r.t === 'Bought' && low) ui.rows().forEach(function (c) {
+    if (asked >= 2 || !c.row || c.t !== 'Expense' || c.cat !== 'Feed' || c.d !== r.d) return;
+    var n = String(c.n || '').toLowerCase(); if (n.indexOf(low) < 0) return;
+    asked++;
+    if (confirm('Also delete this Expense?\n' + fd(c.d) + '  Rs ' + fmt(num(c.amt)) + '  ' + (c.p || '') + '\n' + (c.n || '') + (n.indexOf(',') >= 0 ? '\n(It may cover several items.)' : ''))) {
+      var b = ent.base(c); Q = Q.filter(function (x) { return x.id !== b.qid; });
+      Q.push({ id: uid(), kind: 'deleteEntry', row: c.row, year: c.year || '', date: b.date, etype: c.t, fp: b.fp, what: ('Feed Rs ' + fmt(num(c.amt))), status: 'pending' });
+    }
+  });
+  kvSet('queue', Q); ui.closeQC(); show('Deleted.', 'ok'); ui.renderAll(); fdx.render(); backend.sync();
+};
+var _ql26 = ui.qLine;
+ui.qLine = function (x) {
+  if (x.kind === 'feedEdit') return 'EDIT feed | ' + ((x.vals && x.vals.item) || 'payment') + ' | ' + fdm(x.date);
+  if (x.kind === 'feedDelete') return 'DELETE feed | ' + (x.what || '') + ' | ' + fdm(x.date);
+  return _ql26.apply(ui, arguments);
+};
+/* unpaid part of a purchase counts as an expense right away, marked "Not paid yet" */
+fe.unpaidExp = function (date, sup, amt, what) {
+  Q.push({ id: uid(), date: date, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(Math.round(amt * 100) / 100), category: 'Feed', notes: (fe.UP + sup + ' - ' + what).slice(0, 240), partner: 'Not paid yet', fat: '', session: '', by: CFG && CFG.name, status: 'pending' });
+};
+fe.booked = function (sup) {
+  return ui.rows().filter(function (r) { return r.t === 'Expense' && r.cat === 'Feed' && r.p === 'Not paid yet' && String(r.n || '').indexOf(fe.UP + sup + ' - ') === 0; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+};
+fe.settle = function (sup, a) {
+  var left = a;
+  fe.booked(sup).forEach(function (r) {
+    if (left <= 0.004) return;
+    var amt = num(r.amt), take = Math.min(left, amt), nw = Math.round((amt - take) * 100) / 100; left -= take;
+    if (r.row) {
+      var b = ent.base(r); Q = Q.filter(function (x) { return x.id !== b.qid; });
+      if (nw <= 0.004) Q.push({ id: uid(), kind: 'deleteEntry', row: r.row, year: r.year || '', date: b.date, etype: r.t, fp: b.fp, what: 'Unpaid feed settled', status: 'pending' });
+      else Q.push({ id: uid(), kind: 'editEntry', row: r.row, year: r.year || '', date: b.date, etype: r.t, fp: b.fp, vals: { date: r.d, animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(nw), category: 'Feed', notes: r.n, partner: 'Not paid yet', fat: '', session: '' }, status: 'pending' });
+    } else {
+      var qi = Q.filter(function (x) { return x.status === 'pending' && x.type === 'Expense' && x.partner === 'Not paid yet' && String(x.notes || '').indexOf(fe.UP + sup + ' - ') === 0 && num(x.amount) === amt && x.date === r.d; })[0];
+      if (qi) { if (nw <= 0.004) Q = Q.filter(function (x) { return x !== qi; }); else qi.amount = String(nw); }
+    }
+  });
+};
+/* suppliers you already owe from before: one tap puts the unpaid amount into profit */
+var _fr26b = fdx.render;
+fdx.render = function () {
+  _fr26b.apply(fdx, arguments);
+  Array.prototype.forEach.call(document.querySelectorAll('#pgFeedB .owebox .or'), function (row) {
+    var pay = row.querySelector('button[data-s]'); if (!pay || row.querySelector('.bk')) return;
+    var sup = pay.getAttribute('data-s'), s = fdx.owed().filter(function (x) { return x.name === sup; })[0]; if (!s) return;
+    var bk = 0; fe.booked(sup).forEach(function (r) { bk += num(r.amt); });
+    var miss = Math.round((s.left - bk) * 100) / 100;
+    if (miss > 0.5 && stf.owner()) { var b = document.createElement('button'); b.className = 'sm bk'; b.style.marginRight = '6px'; b.setAttribute('data-s', sup); b.setAttribute('data-a', String(miss)); b.textContent = 'Count Rs ' + fmt(miss) + ' in profit'; b.onclick = function () { fe.book(this.getAttribute('data-s'), num(this.getAttribute('data-a'))); }; pay.parentNode.insertBefore(b, pay); }
+  });
+};
+fe.book = function (sup, amt) {
+  if (!confirm('Add Rs ' + fmt(amt) + ' of unpaid feed (' + sup + ') to this year\'s expenses, marked "Not paid yet", so your profit shows it?\nWhen you pay the supplier it moves to the partner who paid.')) return;
+  fe.unpaidExp(ymd(new Date()), sup, amt, 'earlier purchases'); kvSet('queue', Q); show('Added to expenses as Not paid yet.', 'ok'); ui.renderAll(); fdx.render(); backend.sync();
+};
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
