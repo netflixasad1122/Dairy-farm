@@ -6875,18 +6875,23 @@ rb.bills = function () {
   return list;
 };
 rb.info = function (r, bills) {
-  var n = String(r.n || ''), amt = num(r.amt), m = /^Feed - .*\(([^)]+)\)/.exec(n), p = /^Feed payment - (.+?)(?: Receipt:| \||$)/.exec(n);
-  if (r.cat === 'Feed' && (m || /^Feed - /.test(n))) {
-    var sup = m ? m[1] : '(no supplier name)', b = bills.filter(function (x) { return x.d === r.d && x.sup === sup; })[0];
-    if (b) return { kind: 'bill', total: b.total, paid: b.paid, left: b.left, sup: sup };
-  }
-  if (r.cat === 'Feed' && p) {
-    var sp = p[1].trim(), left = 0, tot = 0, pd = 0; bills.forEach(function (x) { if (x.sup === sp) { left += x.left; tot += x.total; pd += x.paid; } });
+  var n = String(r.n || ''), amt = num(r.amt), sup = '', m;
+  if ((m = /^Unpaid feed - (.+?) - /.exec(n))) sup = m[1].trim();
+  else if ((m = /^Feed payment - (.+?)(?: Receipt:| \||$)/.exec(n))) {
+    var sp = m[1].trim(), left = 0, tot = 0, pd = 0; bills.forEach(function (x) { if (x.sup === sp) { left += x.left; tot += x.total; pd += x.paid; } });
     return { kind: 'pay', total: tot, paid: pd, left: Math.round(left * 100) / 100, sup: sp, slip: amt };
+  }
+  else if (/^Feed - /.test(n)) { m = /\(([^)]+)\)/.exec(n); sup = m ? m[1].trim() : '(no supplier name)'; }
+  if (r.cat === 'Feed') {
+    var b = sup ? bills.filter(function (x) { return x.d === r.d && x.sup === sup; })[0] : null;
+    if (!b && sup) { var ss = bills.filter(function (x) { return x.sup === sup; }); if (ss.length) b = ss.sort(function (x, y) { return Math.abs(new Date(x.d) - new Date(r.d)) - Math.abs(new Date(y.d) - new Date(r.d)); })[0]; }
+    if (b) return { kind: 'bill', total: b.total, paid: b.paid, left: b.left, sup: b.sup };
+    return { kind: 'unk', total: amt, sup: sup };
   }
   return { kind: 'plain', total: amt, paid: amt, left: 0 };
 };
 rb.html = function (i) {
+  if (i.kind === 'unk') return '<div class="rbx"><div class="rbt">Rs ' + fmt(i.total) + ' feed expense</div><div class="rbr"><span>Not linked to a feed bill in Feed and stock, so the app cannot say what is remaining.</span></div></div>';
   var h = '<div class="rbx">';
   if (i.kind === 'pay') h += '<div class="rbt">Payment slip Rs ' + fmt(i.slip) + ' to ' + esc(i.sup) + '</div><div class="rbr"><span>All bills with ' + esc(i.sup) + '</span></div>';
   h += '<div class="rbr"><span>Total bill</span><b>Rs ' + fmt(i.total) + '</b></div><div class="rbr"><span>Paid so far</span><b class="gd">Rs ' + fmt(i.paid) + '</b></div><div class="rbr"><span>Remaining</span><b class="' + (i.left > 0.5 ? 'bd' : 'gd') + '">' + (i.left > 0.5 ? 'Rs ' + fmt(i.left) : 'Nothing, fully paid') + '</b></div></div>';
@@ -6899,14 +6904,19 @@ rb.render = function () {
   var list = rows.map(function (r, ix) {
     var i = rb.info(r, bills), note = String(r.n || '').replace(/\s*\|?\s*Receipt: \S+/, '').slice(0, 70);
     if (i.kind === 'bill') { var key = r.d + '|' + i.sup; if (!seen[key]) { seen[key] = 1; T.total += i.total; T.paid += i.paid; T.left += i.left; } } else if (i.kind === 'plain') { T.total += i.total; T.paid += i.paid; }
-    var line = i.kind === 'pay' ? 'Payment Rs ' + fmt(i.slip) + ' &middot; still owed to ' + esc(i.sup) + ': ' + (i.left > 0.5 ? 'Rs ' + fmt(i.left) : 'nothing') :
+    var line = i.kind === 'unk' ? 'Rs ' + fmt(i.total) + ' &middot; not linked to a feed bill' : i.kind === 'pay' ? 'Payment Rs ' + fmt(i.slip) + ' &middot; still owed to ' + esc(i.sup) + ': ' + (i.left > 0.5 ? 'Rs ' + fmt(i.left) : 'nothing') :
       'Bill Rs ' + fmt(i.total) + ' &middot; Paid Rs ' + fmt(i.paid) + ' &middot; <b class="' + (i.left > 0.5 ? 'bd' : 'gd') + '">' + (i.left > 0.5 ? 'Remaining Rs ' + fmt(i.left) : 'Fully paid') + '</b>';
     return '<div class="erow rbrow" onclick="rb.open(' + ix + ')"><span><b>' + esc(r.cat || r.t) + '</b> &#128206;<small>' + fd(r.d) + (r.p && r.p !== 'Not paid yet' ? ' &middot; ' + esc(r.p) : '') + (note ? ' &middot; ' + esc(note) : '') + '</small><small class="rbl">' + line + '</small></span></div>';
   }).join('');
   $('pgRcB').innerHTML = '<div class="page-title">Receipt photos</div><div class="page-sub">Every bill or receipt you attached. Each one shows the bill total, what you paid and what is still remaining. Tap one to see the photo.</div>' +
-    (rows.length ? '<div class="rbs"><div><small>Total bills</small><b>Rs ' + fmt(T.total) + '</b></div><div><small>Total paid</small><b class="gd">Rs ' + fmt(T.paid) + '</b></div><div><small>Remaining</small><b class="' + (T.left > 0.5 ? 'bd' : 'gd') + '">Rs ' + fmt(T.left) + '</b></div></div>' : '') +
+    rb.owed() + (rows.length ? '<div class="rbs"><div><small>Bills with photos</small><b>Rs ' + fmt(T.total) + '</b></div><div><small>Total paid</small><b class="gd">Rs ' + fmt(T.paid) + '</b></div><div><small>Remaining</small><b class="' + (T.left > 0.5 ? 'bd' : 'gd') + '">Rs ' + fmt(T.left) + '</b></div></div>' : '') +
     (pend.length ? '<h4>Waiting to upload</h4>' + pend.map(function (x) { return '<div class="erow" onclick="rc.openQ(\'' + x.id + '\')"><span>' + esc(x.category || x.type) + '<small>' + fd(x.date) + ' &middot; ' + esc((x.notes || '').slice(0, 60)) + '</small></span><b>&#128247; Rs ' + fmt(num(x.amount)) + '</b></div>'; }).join('') : '') +
     (rows.length ? '<h4>Saved receipts</h4>' + list : (pend.length ? '' : '<div class="empty">No receipt photos yet. When you add an expense or a feed bill, tap "Add receipt photo".</div>'));
+};
+rb.owed = function () {
+  var L = fdx.owed(), t = 0; L.forEach(function (x) { t += x.left; });
+  if (!L.length) return '<div class="rbx"><div class="rbr"><span>You owe suppliers</span><b class="gd">Nothing</b></div></div>';
+  return '<div class="rbx"><div class="rbt">You still owe suppliers: <span class="bd">Rs ' + fmt(t) + '</span> <small style="font-weight:400;color:var(--mut)">(same as Feed and stock)</small></div>' + L.map(function (x) { return '<div class="rbr"><span>' + esc(x.name) + '<br><small style="color:var(--mut)">Rs ' + fmt(x.left) + ' left of Rs ' + fmt(x.bought) + '</small></span><button type="button" class="sm" style="margin:0" data-s="' + esc(x.name) + '" onclick="fdx.payForm(this.getAttribute(\'data-s\'))">Pay</button></div>'; }).join('') + '</div>';
 };
 rb.open = function (ix) {
   var r = rb._rows[ix]; if (!r) return;
@@ -6917,6 +6927,13 @@ rb.open = function (ix) {
 };
 rc.render = rb.render;
 PG15.U = ['pgRc', function () { rc.render(); }];
+
+var _up38 = fe.unpaidExp;
+fe.unpaidExp = function () {
+  var r = _up38.apply(fe, arguments);
+  if (pro17.photo && !Q.some(function (x) { return x.status === 'pending' && x.photo === pro17.photo; })) { var l = Q[Q.length - 1]; if (l && l.type === 'Expense') l.photo = pro17.photo; }
+  return r;
+};
 
 /* ==================== pro36: milk-drop alert on Home ==================== */
 var md = {};
