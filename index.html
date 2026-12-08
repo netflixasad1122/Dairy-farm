@@ -441,6 +441,13 @@ html[data-theme=dark] #nav button.on,html[data-theme=dark] #nav button.active{co
 #cmoreBtn{background:none;border:0;color:var(--g1,#1f6140);font-weight:600;padding:10px 0;font-size:15px}
 #pgCust .refresh{display:inline-block;background:var(--card,#fff);border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-size:14px;color:var(--g1,#1f6140);font-weight:600}
 #pgCust .sm[onclick*="'T'"]{background:var(--g1,#1f6140);color:#fff;border:0;padding:12px;font-weight:600}
+</style><style>.rbs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
+.rbs>div{background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center}
+.rbs small{display:block;color:var(--mut);font-size:11.5px}.rbs b{font-size:14px}
+.rbx{background:var(--bg,#f3f6f4);border-radius:12px;padding:8px 12px;margin:0 0 10px;text-align:left}
+.rbx .rbt{font-weight:700;margin-bottom:4px}.rbx .rbr{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
+.gd{color:#1f7a4d}.bd{color:#c0392b}
+.rbrow .rbl{display:block;margin-top:2px}
 </style></head>
 <body>
 <header>
@@ -6834,6 +6841,75 @@ rc.zoom = function (img) {
   document.body.appendChild(o); if (im.complete) draw(); else im.onload = draw;
   rc._z = { el: o, get: function () { return { s: s, tx: tx, ty: ty }; } };
 };
+
+/* ==================== pro34: Expense > Feed points to Feed & stock ==================== */
+document.addEventListener('change', function (e) {
+  var s = e.target; if (!s || s.id !== 'f_category') return;
+  var old = document.getElementById('feedHint'); if (old) old.remove();
+  if (s.value !== 'Feed') return;
+  var d = document.createElement('div'); d.id = 'feedHint';
+  d.style.cssText = 'background:#fff8e1;border:1px solid #f0dc9a;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;color:#5b4a10';
+  d.innerHTML = '<b>Buying feed?</b> Use Feed and stock instead. It records the bags, supplier and part payment, keeps your stock and cost per litre, and adds the expense for you. An expense entered here only records the money.' +
+    '<div style="margin-top:8px"><button type="button" class="sm" style="margin:0" onclick="document.getElementById(\'feedHint\').remove();ui.tab(\'D\');setTimeout(function(){try{fb.open()}catch(e){}},150)">Open Feed and stock</button></div>';
+  s.parentNode.insertBefore(d, s.nextSibling);
+});
+
+/* ==================== pro35: receipt photos show bill total, paid and remaining per slip ==================== */
+var rb = {};
+rb.bills = function () {
+  var B = {}, pool = {}, list = [];
+  fdx.rows().forEach(function (r) {
+    var s = r.sup || '(no supplier name)';
+    if (r.t === 'Bought') { var k = r.d + '|' + s, b = B[k] || (B[k] = { d: r.d, sup: s, total: 0, paid: 0 }); b.total += num(r.amt); b.paid += num(r.paid); }
+    else if (r.t === 'Paid') pool[s] = (pool[s] || 0) + num(r.amt);
+  });
+  list = Object.keys(B).map(function (k) { return B[k]; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  list.forEach(function (b) { var need = b.total - b.paid, p = Math.min(need, pool[b.sup] || 0); if (p > 0) { b.paid += p; pool[b.sup] -= p; } b.left = Math.round((b.total - b.paid) * 100) / 100; });
+  return list;
+};
+rb.info = function (r, bills) {
+  var n = String(r.n || ''), amt = num(r.amt), m = /^Feed - .*\(([^)]+)\)/.exec(n), p = /^Feed payment - (.+?)(?: Receipt:| \||$)/.exec(n);
+  if (r.cat === 'Feed' && (m || /^Feed - /.test(n))) {
+    var sup = m ? m[1] : '(no supplier name)', b = bills.filter(function (x) { return x.d === r.d && x.sup === sup; })[0];
+    if (b) return { kind: 'bill', total: b.total, paid: b.paid, left: b.left, sup: sup };
+  }
+  if (r.cat === 'Feed' && p) {
+    var sp = p[1].trim(), left = 0, tot = 0, pd = 0; bills.forEach(function (x) { if (x.sup === sp) { left += x.left; tot += x.total; pd += x.paid; } });
+    return { kind: 'pay', total: tot, paid: pd, left: Math.round(left * 100) / 100, sup: sp, slip: amt };
+  }
+  return { kind: 'plain', total: amt, paid: amt, left: 0 };
+};
+rb.html = function (i) {
+  var h = '<div class="rbx">';
+  if (i.kind === 'pay') h += '<div class="rbt">Payment slip Rs ' + fmt(i.slip) + ' to ' + esc(i.sup) + '</div><div class="rbr"><span>All bills with ' + esc(i.sup) + '</span></div>';
+  h += '<div class="rbr"><span>Total bill</span><b>Rs ' + fmt(i.total) + '</b></div><div class="rbr"><span>Paid so far</span><b class="gd">Rs ' + fmt(i.paid) + '</b></div><div class="rbr"><span>Remaining</span><b class="' + (i.left > 0.5 ? 'bd' : 'gd') + '">' + (i.left > 0.5 ? 'Rs ' + fmt(i.left) : 'Nothing, fully paid') + '</b></div></div>';
+  return h;
+};
+rb.render = function () {
+  var bills = rb.bills(), rows = ui.rows().filter(function (r) { return pro17.link(r.n); }).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 150), T = { total: 0, paid: 0, left: 0 }, seen = {};
+  rb._rows = rows;
+  var pend = Q.filter(function (x) { return x.photo && x.status === 'pending'; });
+  var list = rows.map(function (r, ix) {
+    var i = rb.info(r, bills), note = String(r.n || '').replace(/\s*\|?\s*Receipt: \S+/, '').slice(0, 70);
+    if (i.kind === 'bill') { var key = r.d + '|' + i.sup; if (!seen[key]) { seen[key] = 1; T.total += i.total; T.paid += i.paid; T.left += i.left; } } else if (i.kind === 'plain') { T.total += i.total; T.paid += i.paid; }
+    var line = i.kind === 'pay' ? 'Payment Rs ' + fmt(i.slip) + ' &middot; still owed to ' + esc(i.sup) + ': ' + (i.left > 0.5 ? 'Rs ' + fmt(i.left) : 'nothing') :
+      'Bill Rs ' + fmt(i.total) + ' &middot; Paid Rs ' + fmt(i.paid) + ' &middot; <b class="' + (i.left > 0.5 ? 'bd' : 'gd') + '">' + (i.left > 0.5 ? 'Remaining Rs ' + fmt(i.left) : 'Fully paid') + '</b>';
+    return '<div class="erow rbrow" onclick="rb.open(' + ix + ')"><span><b>' + esc(r.cat || r.t) + '</b> &#128206;<small>' + fd(r.d) + (r.p && r.p !== 'Not paid yet' ? ' &middot; ' + esc(r.p) : '') + (note ? ' &middot; ' + esc(note) : '') + '</small><small class="rbl">' + line + '</small></span></div>';
+  }).join('');
+  $('pgRcB').innerHTML = '<div class="page-title">Receipt photos</div><div class="page-sub">Every bill or receipt you attached. Each one shows the bill total, what you paid and what is still remaining. Tap one to see the photo.</div>' +
+    (rows.length ? '<div class="rbs"><div><small>Total bills</small><b>Rs ' + fmt(T.total) + '</b></div><div><small>Total paid</small><b class="gd">Rs ' + fmt(T.paid) + '</b></div><div><small>Remaining</small><b class="' + (T.left > 0.5 ? 'bd' : 'gd') + '">Rs ' + fmt(T.left) + '</b></div></div>' : '') +
+    (pend.length ? '<h4>Waiting to upload</h4>' + pend.map(function (x) { return '<div class="erow" onclick="rc.openQ(\'' + x.id + '\')"><span>' + esc(x.category || x.type) + '<small>' + fd(x.date) + ' &middot; ' + esc((x.notes || '').slice(0, 60)) + '</small></span><b>&#128247; Rs ' + fmt(num(x.amount)) + '</b></div>'; }).join('') : '') +
+    (rows.length ? '<h4>Saved receipts</h4>' + list : (pend.length ? '' : '<div class="empty">No receipt photos yet. When you add an expense or a feed bill, tap "Add receipt photo".</div>'));
+};
+rb.open = function (ix) {
+  var r = rb._rows[ix]; if (!r) return;
+  var i = rb.info(r, rb.bills());
+  rc.open(pro17.link(r.n), (r.cat || r.t) + ' ' + fd(r.d));
+  var b = $('rcBody'); if (!b) return;
+  b.insertAdjacentHTML('beforebegin', rb.html(i) + (i.left > 0.5 && i.sup && i.sup !== '(no supplier name)' ? '<button type="button" class="save" style="margin:0 0 10px" data-s="' + esc(i.sup) + '" onclick="ui.closeQC();fdx.payForm(this.getAttribute(\'data-s\'))">Pay Rs ' + fmt(i.left) + ' to ' + esc(i.sup) + '</button>' : ''));
+};
+rc.render = rb.render;
+PG15.U = ['pgRc', function () { rc.render(); }];
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
