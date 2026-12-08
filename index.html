@@ -6984,6 +6984,45 @@ md.line = function (tag) {
   return '<div class="apst" style="background:' + bg + ';color:' + c + ';border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;font-weight:600">' + t + '</div>';
 };
 
+/* ==================== pro38: Start new year (one tap) ==================== */
+var ny = {};
+ny.cache = function (L) { try { localStorage.setItem('ysYears', JSON.stringify({ at: ymd(new Date()), y: L.map(function (s) { return String(s.year); }) })); } catch (e) {} };
+ny.known = function () { try { return JSON.parse(localStorage.getItem('ysYears') || 'null'); } catch (e) { return null; } };
+ny.next = function (L) { var m = 0; L.forEach(function (s) { m = Math.max(m, Number(s.year) || 0); }); var cy = new Date().getFullYear(); return String(Math.max(m, cy) + (m >= cy ? 1 : 0)); };
+var _yd38 = ys.draw;
+ys.draw = function (d) {
+  _yd38.apply(ys, arguments);
+  var L = (d && d.sheets) || [], el = $('yearContent'); if (!el || !d || d.ok === false) return;
+  ny.cache(L);
+  if (!stf.owner() || !L.length) return;
+  var nx = ny.next(L), has = L.some(function (s) { return String(s.year) === nx; });
+  if (has) return;
+  el.insertAdjacentHTML('afterbegin', '<div class="panel" style="border:2px solid #2f8f5b"><h4 style="margin:0 0 4px">Start ' + nx + '</h4><p style="margin:0 0 10px;color:var(--mut)">Makes a new Google Sheet for ' + nx + ' with the same tabs and layout and empty entries, and connects it. Your old years stay safe and still show in All years.</p>' +
+    '<button class="save" id="nyBtn" onclick="ny.start(\'' + nx + '\')">Start ' + nx + ' file</button><div id="nyMsg" style="margin-top:8px;color:var(--mut)"></div></div>');
+};
+ny.start = function (y) {
+  if (!confirm('Create the ' + y + ' file now? This takes a few seconds.')) return;
+  var b = $('nyBtn'), m = $('nyMsg'); if (b) { b.disabled = true; b.textContent = 'Creating...'; } if (m) m.textContent = '';
+  ys.post({ action: 'startYear', year: y }).then(function (d) {
+    if (!d || !d.ok) { if (b) { b.disabled = false; b.textContent = 'Start ' + y + ' file'; } if (m) m.textContent = (d && d.error) || 'Could not create it.'; return; }
+    show(y + ' file created and connected.', 'ok'); ui.loadYears(); try { backend.sync(); } catch (e) {}
+  }).catch(function (e) { if (b) { b.disabled = false; b.textContent = 'Start ' + y + ' file'; } if (m) m.textContent = 'Error: ' + (e.message || 'offline') + '. Check your internet and try again.'; });
+};
+/* Home reminder from 15 December: the next year's file is not connected yet */
+var _rh38 = pro.renderHome;
+pro.renderHome = function () {
+  _rh38.apply(pro, arguments);
+  var box = $('pgHome'), old = $('nyBox'); if (old) old.remove(); if (!box || !CFG) return;
+  var t = new Date(), mo = t.getMonth() + 1, dy = t.getDate(); if (!(mo === 12 && dy >= 15)) return;
+  var nx = String(t.getFullYear() + 1), k = ny.known();
+  if (!k || k.at !== ymd(t)) { if (!ny.busy && navigator.onLine !== false && stf.owner()) { ny.busy = 1; ys.post({ action: 'getSheets' }).then(function (d) { ny.busy = 0; if (d && d.sheets) { ny.cache(d.sheets); pro.renderHome(); } }).catch(function () { ny.busy = 0; }); } }
+  if (!k || k.y.indexOf(nx) >= 0 || !stf.owner()) return;
+  var hero = box.querySelector('.hero'); if (!hero) return;
+  hero.insertAdjacentHTML('afterend', '<div id="nyBox" class="att" style="margin:12px 0" onclick="ui.tab(\'Y\')">&#128197; <b>Start the ' + nx + ' file</b><span>&rsaquo;</span></div>');
+};
+var _ar38 = th.arrange;
+th.arrange = function () { var r = _ar38.apply(th, arguments); var b = $('nyBox'), h = b && b.parentNode && b.parentNode.querySelector('.hero'); if (h && h.nextElementSibling !== b && h.nextElementSibling && h.nextElementSibling.id !== 'mdBox') h.insertAdjacentElement('afterend', b); return r; };
+
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
   if (mode === 'memory') {
