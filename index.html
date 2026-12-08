@@ -3970,8 +3970,9 @@ pdf.build = function (stmts) {
   var CW2 = 6.0, G = '0.12 0.38 0.25', GR = '0.36 0.45 0.4', RED = '0.75 0.22 0.17';
   stmts.forEach(function (S) {
     var c = head(), y = H - 118;
-    c += txt('F1', 9, W - M - 118, H - 52, 'STATEMENT OF ACCOUNT', G);
-    c += txt('F2', 9, W - M - 118, H - 66, fd(S.from) + ' to ' + fd(S.to), GR);
+    c += txt('F1', 9, W - M - 150, H - 52, 'STATEMENT OF ACCOUNT', G);
+    c += txt('F2', 9, W - M - 150, H - 66, fd(S.from) + ' to ' + fd(S.to), GR);
+    c += txt('F2', 9, W - M - 150, H - 80, 'Statement No: SA-' + String(S.to).replace(/-/g, '') + '-' + (String(S.name).replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase() || 'XXX'), GR);
     /* customer block */
     c += txt('F2', 8.5, M, y, 'BILL TO', GR); y -= 15;
     c += txt('F1', 14, M, y, S.name); y -= 15;
@@ -4004,7 +4005,13 @@ pdf.build = function (stmts) {
       c += G + ' RG 1 w ' + M + ' ' + (y + 10) + ' m ' + (W - M) + ' ' + (y + 10) + ' l S\n';
       c += txt('F3', 10, M + 6, y - 6, cols('', 'Totals', fmt(sb), fmt(sp), fmt(S.due)), '0.09 0.15 0.11'); y -= 22;
     }
+    if (true) {
+      if (y < 110) { pages.push(c); c = head(); y = H - 118; }
+      c += rect(W - M - 230, y - 34, 230, 42, G) + txt('F2', 9, W - M - 220, y - 11, 'BALANCE DUE', '1 1 1') + txt('F1', 17, W - M - 220, y - 30, 'Rs ' + fmt(S.due), '1 1 1'); y -= 58;
+      if (S.due > 0.5 && b.phone) c += txt('F2', 10, M, y + 36, 'To pay or ask about this bill, call ' + b.phone + '.', GR);
+    }
     c += txt('F2', 9, M, 40, 'Generated ' + new Date().toLocaleDateString('en-GB') + '.  Thank you for your business.', GR);
+    c += txt('F1', 9, M, 27, b.name + (b.phone ? '  |  ' + b.phone : ''), G);
     pages.push(c);
   });
   /* assemble objects */
