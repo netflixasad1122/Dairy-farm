@@ -448,7 +448,7 @@ html[data-theme=dark] #nav button.on,html[data-theme=dark] #nav button.active{co
 .rbx .rbt{font-weight:700;margin-bottom:4px}.rbx .rbr{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
 .gd{color:#1f7a4d}.bd{color:#c0392b}
 .rbrow .rbl{display:block;margin-top:2px}
-</style></head>
+</style><style>html[data-theme=dark] #mdBox{background:#3a1f1c!important;border-color:#6b3430!important;color:#f3c2bc!important}html[data-theme=dark] #mdBox div{border-color:#6b3430!important}</style><style>html[data-theme=dark] .apst{filter:brightness(.55) saturate(1.2)}</style></head>
 <body>
 <header>
   <div class="brand">
@@ -6917,6 +6917,72 @@ rb.open = function (ix) {
 };
 rc.render = rb.render;
 PG15.U = ['pgRc', function () { rc.render(); }];
+
+/* ==================== pro36: milk-drop alert on Home ==================== */
+var md = {};
+md.find = function () {
+  var today = ymd(new Date()), L = (ui.effLists && ui.effLists().animals) || [], act = {}, by = {}, out = [];
+  L.forEach(function (a) { act[a] = 1; });
+  ui.rows().forEach(function (r) {
+    if (r.t !== 'Milk Production' || !r.a || !act[r.a]) return;
+    var o = ((by[r.a] = by[r.a] || {})[r.d] = by[r.a][r.d] || { m: 0, e: 0 });
+    if (r.m !== '' && r.m != null) o.m = num(r.m); if (r.e !== '' && r.e != null) o.e = num(r.e);
+  });
+  Object.keys(by).forEach(function (a) { Object.keys(by[a]).forEach(function (d) { var o = by[a][d], v = o.m + o.e; if (v > 0) by[a][d] = v; else delete by[a][d]; }); });
+  Object.keys(by).forEach(function (a) {
+    var days = Object.keys(by[a]).sort(), recent = days.filter(function (d) { return d >= dAdd(today, -2); }), base = days.filter(function (d) { return d < dAdd(today, -2) && d >= dAdd(today, -16); });
+    if (!recent.length || base.length < 5) return;
+    var avg = function (ds) { var t = 0; ds.forEach(function (d) { t += by[a][d]; }); return t / ds.length; };
+    var r = avg(recent), b = avg(base);
+    if (b >= 2 && r < b * 0.75) out.push({ a: a, now: r, usual: b, pct: Math.round((1 - r / b) * 100) });
+  });
+  return out.sort(function (x, y) { return y.pct - x.pct; });
+};
+var _rh36 = pro.renderHome;
+pro.renderHome = function () {
+  _rh36.apply(pro, arguments);
+  var box = $('pgHome'), old = $('mdBox'); if (old) old.remove(); if (!box) return;
+  var L; try { L = md.find(); } catch (e) { L = []; }
+  if (!L.length) return;
+  var anchor = box.querySelector('.hero'); if (!anchor) return;
+  var h = '<div id="mdBox" style="margin-top:12px;background:#fdecea;border:1px solid #f0b9b3;border-radius:14px;padding:12px 14px;color:#7a1b13">' +
+    '<b>&#9888; Milk dropped</b><div style="font-size:13px;margin:2px 0 6px">These animals gave much less than usual in the last 2 days. Check them for illness, heat, feed or water.</div>' +
+    L.slice(0, 5).map(function (x) { return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid #f0b9b3"><span><b>' + esc(x.a) + '</b></span><span>' + x.now.toFixed(1) + ' L/day, usual ' + x.usual.toFixed(1) + ' L <b>(&minus;' + x.pct + '%)</b></span></div>'; }).join('') + '</div>';
+  var nxt = anchor.nextElementSibling; (nxt && nxt.querySelector && nxt.querySelector('.att') ? nxt : anchor).insertAdjacentHTML('afterend', h);
+};
+
+var _ar36 = th.arrange;
+th.arrange = function () { var r = _ar36.apply(th, arguments); var b = $('mdBox'), h = b && b.parentNode && b.parentNode.querySelector('.hero'); if (h && h.nextElementSibling !== b) h.insertAdjacentElement('afterend', b); return r; };
+/* ==================== pro37: milk status line on each animal's record ==================== */
+md.stat = function (tag) {
+  var M = ani.milk(tag).M, today = ymd(new Date()), by = {};
+  Object.keys(M).forEach(function (d) { var v = num(M[d].m) + num(M[d].e); if (v > 0) by[d] = v; });
+  var days = Object.keys(by).sort(), recent = days.filter(function (d) { return d >= dAdd(today, -2); }), base = days.filter(function (d) { return d < dAdd(today, -2) && d >= dAdd(today, -16); });
+  var avg = function (ds) { var t = 0; ds.forEach(function (d) { t += by[d]; }); return ds.length ? t / ds.length : 0; };
+  if (!days.length) return { k: 'none' };
+  if (!recent.length) return { k: 'old', last: days[days.length - 1] };
+  if (base.length < 5) return { k: 'few', now: avg(recent) };
+  var r = avg(recent), b = avg(base), pct = Math.round((1 - r / b) * 100);
+  return { k: (b >= 2 && r < b * 0.75) ? 'drop' : (r > b * 1.15 ? 'up' : 'ok'), now: r, usual: b, pct: pct };
+};
+var _ar37 = ani.render;
+ani.render = function () {
+  var r = _ar37.apply(ani, arguments);
+  try { var old = document.querySelector('#aniBody .apst'); if (old) old.remove(); var k = document.querySelector('#aniBody .kpis'); if (ani.sel && k) { var t = md.line(ani.sel); if (t) k.insertAdjacentHTML('beforebegin', t); } } catch (e) {}
+  return r;
+};
+md.line = function (tag) {
+  var h = '', s;
+  try { s = md.stat(tag); } catch (e) { return ''; }
+  var t = '', c = '#1f7a4d', bg = '#eaf5ee';
+  if (s.k === 'drop') { t = '&#9888; Milk dropped: ' + s.now.toFixed(1) + ' L/day in the last 2 days, usually ' + s.usual.toFixed(1) + ' L (&minus;' + s.pct + '%). Check her for illness, heat, feed or water.'; c = '#7a1b13'; bg = '#fdecea'; }
+  else if (s.k === 'ok') t = '&#10003; Milk is normal: ' + s.now.toFixed(1) + ' L/day in the last 2 days, usually ' + s.usual.toFixed(1) + ' L.';
+  else if (s.k === 'up') t = '&#9650; Milk is up: ' + s.now.toFixed(1) + ' L/day in the last 2 days, usually ' + s.usual.toFixed(1) + ' L.';
+  else if (s.k === 'few') t = 'Milk in the last 2 days: ' + s.now.toFixed(1) + ' L/day. Not enough earlier records to compare yet.';
+  else if (s.k === 'old') { t = 'No milk recorded in the last 2 days (last on ' + fd(s.last) + ').'; c = '#5a4410'; bg = '#fff8e1'; }
+  else return '';
+  return '<div class="apst" style="background:' + bg + ';color:' + c + ';border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;font-weight:600">' + t + '</div>';
+};
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
