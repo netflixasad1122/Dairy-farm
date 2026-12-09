@@ -6867,12 +6867,18 @@ rb.bills = function () {
   var B = {}, pool = {}, list = [];
   fdx.rows().forEach(function (r) {
     var s = r.sup || '(no supplier name)';
-    if (r.t === 'Bought') { var k = r.d + '|' + s, b = B[k] || (B[k] = { d: r.d, sup: s, total: 0, paid: 0 }); b.total += num(r.amt); b.paid += num(r.paid); }
+    if (r.t === 'Bought') { var k = r.d + '|' + s, b = B[k] || (B[k] = { d: r.d, sup: s, total: 0, paid: 0, items: [] }); b.total += num(r.amt); b.paid += num(r.paid); b.items.push({ n: String(r.item || '').toLowerCase().replace(/[^a-z0-9]/g, ''), q: num(r.qty) }); }
     else if (r.t === 'Paid') pool[s] = (pool[s] || 0) + num(r.amt);
   });
   list = Object.keys(B).map(function (k) { return B[k]; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
   list.forEach(function (b) { var need = b.total - b.paid, p = Math.min(need, pool[b.sup] || 0); if (p > 0) { b.paid += p; pool[b.sup] -= p; } b.left = Math.round((b.total - b.paid) * 100) / 100; });
   return list;
+};
+rb.noteItems = function (n) {
+  var m = /^(?:Unpaid feed - .+? - |Feed - )(.*?)(?: \(| \||$)/.exec(String(n || '')), out = [];
+  if (!m) return out;
+  m[1].split(/,\s*/).forEach(function (t) { var x = /^(.+?)\s+([\d.]+)\s*\S*$/.exec(t.trim()); if (x) out.push({ n: x[1].toLowerCase().replace(/[^a-z0-9]/g, ''), q: parseFloat(x[2]) }); });
+  return out;
 };
 rb.info = function (r, bills) {
   var n = String(r.n || ''), amt = num(r.amt), sup = '', m;
@@ -6881,11 +6887,20 @@ rb.info = function (r, bills) {
     var sp = m[1].trim(), left = 0, tot = 0, pd = 0; bills.forEach(function (x) { if (x.sup === sp) { left += x.left; tot += x.total; pd += x.paid; } });
     return { kind: 'pay', total: tot, paid: pd, left: Math.round(left * 100) / 100, sup: sp, slip: amt };
   }
-  else if (/^Feed - /.test(n)) { m = /\(([^)]+)\)/.exec(n); sup = m ? m[1].trim() : '(no supplier name)'; }
+  else if (/^Feed - /.test(n)) { m = /\(([^)|]+)/.exec(n); sup = m ? m[1].trim() : ''; }
   if (r.cat === 'Feed') {
-    var b = sup ? bills.filter(function (x) { return x.d === r.d && x.sup === sup; })[0] : null;
-    if (!b && sup) { var ss = bills.filter(function (x) { return x.sup === sup; }); if (ss.length) b = ss.sort(function (x, y) { return Math.abs(new Date(x.d) - new Date(r.d)) - Math.abs(new Date(y.d) - new Date(r.d)); })[0]; }
-    if (b) return { kind: 'bill', total: b.total, paid: b.paid, left: b.left, sup: b.sup };
+    var its = rb.noteItems(n), best = null, bs = 0;
+    bills.forEach(function (b) {
+      if (sup && b.sup !== sup) return;
+      var sc = 0; its.forEach(function (t) { if (b.items.some(function (x) { return x.n === t.n && Math.abs(x.q - t.q) < 0.001; })) sc++; });
+      if (!sc) return;
+      var dd = Math.abs((new Date(b.d) - new Date(r.d)) / 864e5) || 0;
+      if (dd > 7) return;
+      var key = sc * 100 - dd;
+      if (!best || key > bs) { best = b; bs = key; }
+    });
+    if (!best && sup) { var same = bills.filter(function (x) { return x.sup === sup && x.d === r.d; }); if (same.length === 1) best = same[0]; }
+    if (best) return { kind: 'bill', total: best.total, paid: best.paid, left: best.left, sup: best.sup };
     return { kind: 'unk', total: amt, sup: sup };
   }
   return { kind: 'plain', total: amt, paid: amt, left: 0 };
