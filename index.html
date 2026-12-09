@@ -453,6 +453,24 @@ html[data-theme=dark] #nav button.on,html[data-theme=dark] #nav button.active{co
 .hcr{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid rgba(0,0,0,.08);font-size:14px}
 html[data-theme=dark] #hcBox .hcard[style*="fff8e1"]{background:#2b2615!important;color:#f0dc9a!important;border-color:#5b4a10!important}
 html[data-theme=dark] #hcBox .hct{color:#f0dc9a!important}
+</style><style>.anr .t{border:0!important;box-shadow:none!important;background:none!important;padding:0!important;min-height:0!important;text-align:left!important;display:block;flex:1}
+.anr .t b{display:block;font-size:17px}.anr .t small{color:var(--mut)}
+#crep{overflow-x:auto}
+#crep table.ctab{width:100%;font-size:13px}
+#crep table.ctab th,#crep table.ctab td{padding:8px 6px;white-space:nowrap}
+@media(max-width:560px){#crep table.ctab th:nth-child(2),#crep table.ctab td:nth-child(2),#crep table.ctab th:nth-child(3),#crep table.ctab td:nth-child(3){display:none}}
+</style><style id="p41css">
+#gear svg,#srch svg{display:block}
+#gear,#srch{color:#fff}
+.att .aico{display:inline-flex;color:#b45309;margin-right:2px}
+.ico{display:inline-flex;align-items:center;gap:8px}.ico svg{color:var(--g1,#1f6b47)}
+.hero .syncrow:has(.dot.ok){display:none}
+.hero:has(.syncrow .dot.ok){padding-bottom:18px}
+#tileGrid .tile{min-height:84px!important;gap:7px!important;padding:10px 6px!important}
+#tileGrid .tile b,#tileGrid .tile span:last-child{font-size:14px}
+button,.tile,.li,.att,.save{-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled),.tile:active,.li:active{transform:scale(.98)}
+button,.tile,.li{transition:transform .08s ease}
 </style></head>
 <body>
 <header>
@@ -463,7 +481,7 @@ html[data-theme=dark] #hcBox .hct{color:#f0dc9a!important}
   <span id="stat" onclick="ui.sync()">...</span>
   <span id="sheetSwitcher" onclick="ui.tab('Y')">Years</span>
   <span id="themeBtn" onclick="pro16.toggle()" aria-label="Dark mode">&#127769;</span>
-  <span id="gear" onclick="pro6.account()">&#9881;</span>
+  <span id="gear" onclick="pro6.account()" aria-label="Account"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span>
 </header>
 
 <div id="banner"></div>
@@ -4917,7 +4935,7 @@ var pro13 = { use: ['Home use', 'Calves', 'Waste / spoiled', 'Gift / free'] };
   document.head.appendChild(css);
   /* header search button + overlay */
   var g = $('gear');
-  if (g) g.insertAdjacentHTML('beforebegin', '<span id="srch" onclick="pro13.openSearch()" aria-label="Search">&#128269;</span>');
+  if (g) g.insertAdjacentHTML('beforebegin', '<span id="srch" onclick="pro13.openSearch()" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>');
   document.body.insertAdjacentHTML('beforeend', '<div id="srchBox"><div class="top"><input id="srchIn" type="search" placeholder="Search customer, animal, staff, entry, note..." oninput="pro13.search(this.value)"><button onclick="pro13.closeSearch()">Close</button></div><div id="srchRes"></div></div>');
   /* put Milk Use after Milk Sale in the type list */
   var mu = [['category', 'Used for', 'useCats'], ['session', 'Session', 'sessions'], ['litres', 'Litres', 'num'], ['notes', 'Notes', 'txt']];
@@ -5560,7 +5578,7 @@ pro.renderHome = function () {
   var box = $('pgHome'); if (!box) return;
   var q = [].slice.call(box.querySelectorAll('h4')).filter(function (h) { return /quick entry/i.test(h.textContent); })[0], ins = '';
   var o = od.calc().filter(function (x) { return x.days >= 15; }), tot = 0; o.forEach(function (x) { tot += x.bal; });
-  if (o.length) ins += '<div style="margin-top:12px"><div class="att" onclick="ui.tab(\'O\')">&#9203;<b>' + o.length + ' customer' + (o.length > 1 ? 's' : '') + ' not paid for 15+ days (Rs ' + fmt(tot) + ')</b><span>&rsaquo;</span></div></div>';
+  if (o.length) ins += '<div style="margin-top:12px"><div class="att" onclick="ui.tab(\'O\')"><span class="aico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>' + o.length + ' overdue 15+ days · Rs ' + fmt(tot) + '</b><span>&rsaquo;</span></div></div>';
   var bn = br.dueCount();
   if (bn) ins += '<div style="margin-top:12px"><div class="att" onclick="ui.tab(\'B\')">&#128196;<b>' + bn + ' breeding task' + (bn > 1 ? 's' : '') + ' due</b><span>&rsaquo;</span></div></div>';
   var S = fdx.stock(), low = Object.keys(S).filter(function (k) { return S[k].days !== null && S[k].days < 7 && S[k].left >= 0; });
@@ -5914,7 +5932,7 @@ pro18.home = function () {
   if (mb && !H.querySelector('.mbsum')) {
     var cells = mb.querySelectorAll('tr:last-child td'), left = cells.length ? cells[cells.length - 1].innerText : '';
     var sm = document.createElement('div'); sm.className = 'mbsum';
-    sm.innerHTML = '<span>&#129371; Milk left today</span><b>' + esc(left) + '</b><small>details &#9662;</small>';
+    sm.innerHTML = '<span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1 4v13a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V7z"/><path d="M8 11h8"/></svg> Milk left today</span><b>' + esc(left) + '</b><small>details &#9662;</small>';
     sm.onclick = function () { mb.classList.toggle('open'); };
     mb.insertAdjacentElement('beforebegin', sm); mb.classList.add('fold');
   }
@@ -7105,6 +7123,11 @@ pro.renderHome = function () {
 };
 var _ar39 = th.arrange;
 th.arrange = function () { var r = _ar39.apply(th, arguments); var b = $('hcBox'), p = b && b.parentNode; if (p) { var after = $('mdBox') || $('nyBox') || p.querySelector('.hero'); if (after && after.nextElementSibling !== b) after.insertAdjacentElement('afterend', b); } return r; };
+
+/* ==================== pro40: tidy customer summary table on phones ==================== */
+new MutationObserver(function () {
+  [].forEach.call(document.querySelectorAll('#crep table:not(.ctab)'), function (t) { var h = t.rows[0]; if (h && h.cells.length === 7 && /^Customer/.test(h.cells[0].textContent) && /Morning/.test(h.cells[1].textContent)) t.classList.add('ctab'); });
+}).observe(document.body, { childList: true, subtree: true });
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
