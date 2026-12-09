@@ -448,7 +448,12 @@ html[data-theme=dark] #nav button.on,html[data-theme=dark] #nav button.active{co
 .rbx .rbt{font-weight:700;margin-bottom:4px}.rbx .rbr{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
 .gd{color:#1f7a4d}.bd{color:#c0392b}
 .rbrow .rbl{display:block;margin-top:2px}
-</style><style>html[data-theme=dark] #mdBox{background:#3a1f1c!important;border-color:#6b3430!important;color:#f3c2bc!important}html[data-theme=dark] #mdBox div{border-color:#6b3430!important}</style><style>html[data-theme=dark] .apst{filter:brightness(.55) saturate(1.2)}</style></head>
+</style><style>html[data-theme=dark] #mdBox{background:#3a1f1c!important;border-color:#6b3430!important;color:#f3c2bc!important}html[data-theme=dark] #mdBox div{border-color:#6b3430!important}</style><style>html[data-theme=dark] .apst{filter:brightness(.55) saturate(1.2)}</style><style>.hcard{background:var(--card,#fff);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px}
+.hct{font-weight:700;display:flex;justify-content:space-between;margin-bottom:6px}.hct span{font-weight:600;color:var(--mut)}
+.hcr{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid rgba(0,0,0,.08);font-size:14px}
+html[data-theme=dark] #hcBox .hcard[style*="fff8e1"]{background:#2b2615!important;color:#f0dc9a!important;border-color:#5b4a10!important}
+html[data-theme=dark] #hcBox .hct{color:#f0dc9a!important}
+</style></head>
 <body>
 <header>
   <div class="brand">
@@ -7054,6 +7059,52 @@ pro.renderHome = function () {
 };
 var _ar38 = th.arrange;
 th.arrange = function () { var r = _ar38.apply(th, arguments); var b = $('nyBox'), h = b && b.parentNode && b.parentNode.querySelector('.hero'); if (h && h.nextElementSibling !== b && h.nextElementSibling && h.nextElementSibling.id !== 'mdBox') h.insertAdjacentElement('afterend', b); return r; };
+
+/* ==================== pro39: Home: 7-day milk chart and feed running-low alert ==================== */
+var hc = {};
+hc.week = function () {
+  var today = ymd(new Date()), by = {}, days = [], out = [];
+  ui.rows().forEach(function (r) {
+    if (r.t !== 'Milk Production' || !r.a) return;
+    var o = ((by[r.d] = by[r.d] || {})[r.a] = by[r.d][r.a] || { m: 0, e: 0 });
+    if (r.m !== '' && r.m != null) o.m = num(r.m); if (r.e !== '' && r.e != null) o.e = num(r.e);
+  });
+  for (var i = 6; i >= 0; i--) days.push(dAdd(today, -i));
+  days.forEach(function (d) { var t = 0; Object.keys(by[d] || {}).forEach(function (a) { t += by[d][a].m + by[d][a].e; }); out.push({ d: d, v: t }); });
+  return out;
+};
+hc.chart = function () {
+  var W = hc.week(), mx = 0, any = false; W.forEach(function (x) { mx = Math.max(mx, x.v); if (x.v > 0) any = true; });
+  if (!any) return '';
+  var DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], bw = 34, gap = 12, H = 90, svg = '';
+  W.forEach(function (x, i) {
+    var h = mx ? Math.max(2, Math.round(x.v / mx * H)) : 2, X = i * (bw + gap) + 6, last = i === W.length - 1;
+    svg += '<rect x="' + X + '" y="' + (H + 16 - h) + '" width="' + bw + '" height="' + h + '" rx="6" fill="' + (last ? '#1f6140' : '#8cc9a6') + '"/>' +
+      '<text x="' + (X + bw / 2) + '" y="' + (H + 12 - h) + '" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">' + (x.v ? Math.round(x.v) : '') + '</text>' +
+      '<text x="' + (X + bw / 2) + '" y="' + (H + 32) + '" text-anchor="middle" font-size="11" fill="currentColor" opacity=".65">' + DN[new Date(x.d + 'T12:00:00').getDay()] + '</text>';
+  });
+  var tot = 0; W.forEach(function (x) { tot += x.v; });
+  return '<div class="hcard"><div class="hct">Milk produced, last 7 days <span>' + Math.round(tot) + ' L</span></div><svg viewBox="0 0 ' + (7 * (bw + gap)) + ' ' + (H + 40) + '" width="100%" style="display:block;max-width:420px;margin:0 auto">' + svg + '</svg></div>';
+};
+hc.feed = function () {
+  var S = {}, L = []; try { S = fdx.stock(); } catch (e) { return ''; }
+  Object.keys(S).forEach(function (k) { var s = S[k]; if (s.perDay > 0 && s.days != null && s.days <= 3 && s.left >= 0) L.push(s); });
+  if (!L.length) return '';
+  L.sort(function (a, b) { return a.days - b.days; });
+  return '<div class="hcard" style="border-color:#f0dc9a;background:#fff8e1;color:#5b4a10"><div class="hct" style="color:#5b4a10">Feed running low</div>' +
+    L.slice(0, 5).map(function (s) { return '<div class="hcr"><span><b>' + esc(s.item) + '</b></span><span>' + (s.days < 1 ? 'less than 1 day' : s.days.toFixed(1) + ' days') + ' left (' + (Math.round(s.left * 10) / 10) + ' ' + esc(s.unit || '') + ')</span></div>'; }).join('') + '</div>';
+};
+var _rh39 = pro.renderHome;
+pro.renderHome = function () {
+  _rh39.apply(pro, arguments);
+  var box = $('pgHome'), old = $('hcBox'); if (old) old.remove(); if (!box) return;
+  var h = ''; try { h = hc.feed() + hc.chart(); } catch (e) { h = ''; }
+  if (!h) return;
+  var anchor = box.querySelector('.hero'); if (!anchor) return;
+  anchor.insertAdjacentHTML('afterend', '<div id="hcBox">' + h + '</div>');
+};
+var _ar39 = th.arrange;
+th.arrange = function () { var r = _ar39.apply(th, arguments); var b = $('hcBox'), p = b && b.parentNode; if (p) { var after = $('mdBox') || $('nyBox') || p.querySelector('.hero'); if (after && after.nextElementSibling !== b) after.insertAdjacentElement('afterend', b); } return r; };
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
