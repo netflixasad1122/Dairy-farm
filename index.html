@@ -471,7 +471,34 @@ html[data-theme=dark] #hcBox .hct{color:#f0dc9a!important}
 button,.tile,.li,.att,.save{-webkit-tap-highlight-color:transparent}
 button:active:not(:disabled),.tile:active,.li:active{transform:scale(.98)}
 button,.tile,.li{transition:transform .08s ease}
-</style></head>
+</style><style id="p44css">.ei{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.ei svg{width:100%;height:100%;display:block}
+.li .ic .ei,.mgh .ic .ei,.mgh .mic .ei{width:22px;height:22px;vertical-align:middle}
+.tile .ei,.qa .ei{width:20px;height:20px}
+#msg.ok{display:flex;align-items:center;gap:8px;animation:p44in .18s ease-out}
+#msg.p44out{opacity:0;transition:opacity .35s ease}
+@keyframes p44in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.empty,.rp-empty{border:1.5px dashed var(--line,#d8e2dc);border-radius:14px;background:transparent;color:var(--mut,#667);padding:18px 14px;text-align:center;font-size:14px;line-height:1.5}
+.rp-acc table.rt tr:nth-child(even) td{background:rgba(31,97,64,.035)}
+.rp-acc table.rt td,.rp-acc table.rt th{padding-top:9px;padding-bottom:9px}
+button.sm,.rchip,.chip{min-height:40px}
+select,input[type=date],input[type=text],input[type=number],input[type=tel]{min-height:44px}
+#srch,#gear{width:40px!important;height:40px!important}
+.li{min-height:56px}
+body.ur{font-family:system-ui,-apple-system,"Segoe UI","Noto Naskh Arabic","Noto Nastaliq Urdu","Jameel Noori Nastaleeq",Roboto,sans-serif;line-height:1.7}
+body.ur button,body.ur .tile,body.ur .li{line-height:1.6}
+</style>
+<link rel="apple-touch-icon" href="Icon-192x192.png">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<style id="p45css">#syncFix{margin:12px 0;border:1px solid #f0b9b3;background:#fdecea;color:#7a1f16;border-radius:14px;padding:12px 14px}
+#syncFix.wait{border-color:#f0dc9a;background:#fff8e1;color:#5b4a10}
+#syncFix b{display:block;margin-bottom:4px}
+#syncFix .sfl{font-size:13px;margin:6px 0 0;line-height:1.45;opacity:.9}
+#syncFix .sfb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#syncFix button{border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:#1f6140;color:#fff;min-height:40px}
+#syncFix button.g{background:rgba(0,0,0,.08);color:inherit}
+</style>
+</head>
 <body>
 <header>
   <div class="brand">
@@ -2550,7 +2577,7 @@ var ui = {
 var backend = {
   api: function (path, opts) {
     var c = new AbortController();
-    var t = setTimeout(function () { c.abort(); }, 30000);
+    var t = setTimeout(function () { c.abort(); }, 75000);
     return fetch(path, Object.assign({ signal: c.signal, redirect: 'follow' }, opts || {}))
       .then(function (r) {
         clearTimeout(t);
@@ -2591,7 +2618,7 @@ var backend = {
       var pend = Q.filter(function (x) { return x.status === 'pending'; });
       if (pend.length && !backend._noBatch) {
         var chunks = [], cur = [], csz = 0;
-        pend.forEach(function (it) { var n = it.photo ? it.photo.length : 400; if (cur.length && (cur.length >= 40 || csz + n > 1500000)) { chunks.push(cur); cur = []; csz = 0; } cur.push(it); csz += n; });
+        pend.forEach(function (it) { var n = it.photo ? it.photo.length : 400; if (cur.length && (cur.length >= 15 || csz + n > 1500000)) { chunks.push(cur); cur = []; csz = 0; } cur.push(it); csz += n; });
         if (cur.length) chunks.push(cur);
         for (var s = 0; s < chunks.length; s++) {
           var chunk = chunks[s], r = null;
@@ -2599,7 +2626,11 @@ var backend = {
             r = await backend.api(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({ email: CFG.email, dev: CFG.dev, action: 'batch', have: '',
                 items: chunk.map(function (it) { return { action: actOf(it), entry: it }; }) }) });
-          } catch (e) { throw e; }
+          } catch (e) {
+            Q = Q.filter(function (x) { return x.status !== 'done'; }); try { await kvSet('queue', Q); } catch (e2) {}
+            if (/Timed out|Network/.test(e.message || '') && !backend._tried) { backend._tried = true; backend._noBatch = true; break; }
+            throw e;
+          }
           if (r && r.ok && Array.isArray(r.results) && r.results.length === chunk.length) {
             chunk.forEach(function (it, n) {
               var res = r.results[n] || {};
@@ -2632,9 +2663,11 @@ var backend = {
           else if (res.conflict) { it.status = 'conflict'; it.err = res.error; }
           else { it.status = 'error'; it.err = res.error || 'Error'; }
         } catch (e) {
+          Q = Q.filter(function (x) { return x.status !== 'done'; }); try { await kvSet('queue', Q); } catch (e2) {}
           throw e;
         }
       }
+      if (backend._tried) { backend._tried = false; backend._noBatch = false; }
       Q = Q.filter(function (x) { return x.status !== 'done'; });
       await kvSet('queue', Q);
       var d = syncResp;
@@ -7128,6 +7161,268 @@ th.arrange = function () { var r = _ar39.apply(th, arguments); var b = $('hcBox'
 new MutationObserver(function () {
   [].forEach.call(document.querySelectorAll('#crep table:not(.ctab)'), function (t) { var h = t.rows[0]; if (h && h.cells.length === 7 && /^Customer/.test(h.cells[0].textContent) && /Morning/.test(h.cells[1].textContent)) t.classList.add('ctab'); });
 }).observe(document.body, { childList: true, subtree: true });
+
+/* ==================== pro42: sync watchdog ==================== */
+var wd = { t0: 0 };
+setInterval(function () {
+  try {
+    if (busy) { if (!wd.t0) wd.t0 = Date.now(); } else wd.t0 = 0;
+    if (busy && wd.t0 && Date.now() - wd.t0 > 60000) {
+      busy = false; wd.t0 = 0; lastErr = 'Sync took too long. Trying again.';
+      try { ui.setStat(); } catch (e) {}
+      setTimeout(function () { try { backend.sync(); } catch (e) {} }, 500);
+    }
+  } catch (e) {}
+}, 5000);
+var _sync42 = ui.sync;
+ui.sync = function () {
+  try { if (busy && wd.t0 && Date.now() - wd.t0 > 15000) { busy = false; wd.t0 = 0; } } catch (e) {}
+  return _sync42.apply(ui, arguments);
+};
+
+/* ==================== pro43: keep report/customer view on background refresh ==================== */
+var keep43 = {
+  snap: function (sel) {
+    var o = { y: window.pageYOffset || 0, open: {} };
+    [].forEach.call(document.querySelectorAll(sel + ' details'), function (d, i) {
+      var s = d.querySelector('summary');
+      o.open[(s ? s.textContent.trim().slice(0, 40) : '') + '#' + i] = d.open;
+    });
+    return o;
+  },
+  restore: function (sel, o) {
+    [].forEach.call(document.querySelectorAll(sel + ' details'), function (d, i) {
+      var s = d.querySelector('summary'), k = (s ? s.textContent.trim().slice(0, 40) : '') + '#' + i;
+      if (k in o.open) d.open = o.open[k];
+    });
+    if (o.y > 0) window.scrollTo(0, o.y);
+  },
+  wrap: function (name, sel, keyFn) {
+    var f = ui[name], last = '';
+    ui[name] = function () {
+      var key = '';
+      try { key = keyFn(); } catch (e) {}
+      var same = key && key === last, snap = same ? keep43.snap(sel) : null;
+      var r = f.apply(ui, arguments);
+      last = key;
+      if (snap) { try { keep43.restore(sel, snap); } catch (e) {} }
+      return r;
+    };
+  }
+};
+keep43.wrap('loadReport', '#rep', function () { return $('rf').value + '|' + $('rt').value; });
+keep43.wrap('loadCust', '#crep', function () { return ($('cf') ? $('cf').value : '') + '|' + ($('ct') ? $('ct').value : '') + '|' + ($('csel') ? $('csel').value : ''); });
+
+/* ==================== pro44: line icons, saved toast, Home order, Urdu ==================== */
+var p44 = { lang: '' };
+try { p44.lang = localStorage.getItem('lang') || ''; } catch (e) {}
+
+/* ---- 1. emoji -> line icons ---- */
+p44.P = {
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  alert: '<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+  clip: '<path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  share: '<path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  receipt: '<path d="M4 2v20l3-2 2 2 3-2 3 2 2-2 3 2V2l-3 2-2-2-3 2-3-2-2 2z"/><path d="M8 9h8M8 13h8"/>',
+  cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
+  cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  leaf: '<path d="M11 20A7 7 0 0 1 4 13c0-6 6-9 16-10-1 10-4 17-9 17z"/><path d="M4 21c3-6 6-9 10-11"/>',
+  trend: '<path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/>',
+  pill: '<path d="M10.5 20.5a5 5 0 0 1-7-7l10-10a5 5 0 0 1 7 7z"/><path d="M8.5 8.5l7 7"/>',
+  check: '<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>',
+  paw: '<circle cx="5.5" cy="10" r="2"/><circle cx="9.5" cy="5.5" r="2"/><circle cx="14.5" cy="5.5" r="2"/><circle cx="18.5" cy="10" r="2"/><path d="M12 12c-3 0-5.5 3-5.5 5.2 0 1.7 1.4 2.3 3 2.3 1 0 1.6-.4 2.5-.4s1.5.4 2.5.4c1.6 0 3-.6 3-2.3C17.5 15 15 12 12 12z"/>',
+  cart: '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+  tag: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><path d="M7 7h.01"/>',
+  bank: '<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',
+  milk: '<path d="M8 3h8l-1 4v13a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V7z"/><path d="M8 11h8"/>',
+  scale: '<path d="M12 3v18M5 21h14M5 7h14"/><path d="M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+  plug: '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',
+  edit: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',
+  grid: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  plugc: '<path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/>'
+};
+p44.M = {
+  '\u{1F31E}': 'sun', '\u{1F319}': 'moon', '⚠': 'alert', '\u{1F4CE}': 'clip', '\u{1F4F7}': 'camera', '\u{1F4E4}': 'share',
+  '\u{1F514}': 'bell', '\u{1F477}': 'user', '\u{1F464}': 'user', '\u{1F465}': 'users', '\u{1F9FE}': 'receipt', '\u{1F4B0}': 'cash', '\u{1F4B5}': 'cash', '\u{1F4B2}': 'cash',
+  '\u{1F4D2}': 'doc', '\u{1F4CB}': 'doc', '\u{1F4C4}': 'doc', '\u{1F4DC}': 'doc', '\u{1F4C5}': 'cal', '\u{1F512}': 'lock', '\u{1F33E}': 'leaf', '\u{1F4C8}': 'trend',
+  '\u{1F48A}': 'pill', '✅': 'check', '\u{1F404}': 'paw', '\u{1F42E}': 'paw', '\u{1F403}': 'paw', '\u{1F6D2}': 'cart', '\u{1F3F7}': 'tag', '\u{1F3E6}': 'bank',
+  '\u{1F95B}': 'milk', '⚖': 'scale', '\u{1F50C}': 'plugc', '✎': 'edit', '⚙': 'gear', '✨': 'spark', '▦': 'grid', '⌛': 'clock', '\u{1F446}': 'check'
+};
+p44.RX = /([\u{1F300}-\u{1FAFF}☀-➿▦⌛])️?/gu;
+p44.svg = function (n) { return '<span class="ei" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p44.P[n] + '</svg></span>'; };
+p44.SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, SELECT: 1, TITLE: 1, SVG: 1, svg: 1, NOSCRIPT: 1 };
+p44.iconify = function (root) {
+  if (!root || !root.nodeType) return;
+  var w = document.createTreeWalker(root.nodeType === 1 ? root : document.body, NodeFilter.SHOW_TEXT, null), n, list = [];
+  while ((n = w.nextNode())) {
+    var pe = n.parentNode; if (!pe || p44.SKIP[pe.nodeName]) continue;
+    if (n.nodeValue.search(p44.RX) < 0) continue;
+    p44.RX.lastIndex = 0; list.push(n);
+  }
+  list.forEach(function (t) {
+    var s = t.nodeValue, out = '', last = 0, m, any = false;
+    p44.RX.lastIndex = 0;
+    while ((m = p44.RX.exec(s))) {
+      var k = p44.M[m[1]]; if (!k) continue;
+      out += esc(s.slice(last, m.index)) + p44.svg(k); last = m.index + m[0].length; any = true;
+    }
+    if (!any) return;
+    out += esc(s.slice(last));
+    var sp = document.createElement('span'); sp.className = 'p44w'; sp.innerHTML = out;
+    t.parentNode.replaceChild(sp, t);
+  });
+};
+
+/* ---- 3. saved toast + no double taps ---- */
+var _show44 = show;
+show = function (t, c) {
+  var m = $('msg'); if (!m) return _show44(t, c);
+  if (m._t) clearTimeout(m._t); if (m._t2) clearTimeout(m._t2);
+  m.classList.remove('p44out');
+  m.className = c || ''; m.textContent = (c === 'ok' ? '✓ ' : '') + t; m.style.display = c === 'ok' ? 'flex' : 'block';
+  var ms = c === 'ok' ? 2200 : 6000;
+  m._t = setTimeout(function () { m.classList.add('p44out'); m._t2 = setTimeout(function () { m.style.display = 'none'; m.classList.remove('p44out'); }, 380); }, ms);
+};
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest ? e.target.closest('button.save') : null; if (!b) return;
+  var now = Date.now(); if (b._p44 && now - b._p44 < 1200) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); return; }
+  b._p44 = now;
+}, true);
+
+/* ---- 5. Home: alerts first, then today's numbers, then the chart ---- */
+p44.home = function () {
+  var box = $('pgHome'); if (!box) return;
+  var hero = box.querySelector('.hero'); if (!hero) return;
+  var ch = [].slice.call(box.children), alerts = [];
+  var feed = box.querySelector('#hcBox .hcard'); if (feed && /Feed running low/.test(feed.textContent)) alerts.push(feed);
+  ['mdBox', 'nyBox'].forEach(function (id) { var e = $(id); if (e) alerts.push(e); });
+  ch.forEach(function (c) { if (c.classList && c.classList.contains('att') && !c.classList.contains('good') && c.id !== 'nyBox') alerts.push(c); });
+  var at = hero;
+  alerts.forEach(function (a) { if (at.nextElementSibling !== a) at.insertAdjacentElement('afterend', a); at = a; });
+  var k = box.querySelector('.kpis'), hc = $('hcBox');
+  if (k && hc && k.nextElementSibling !== hc) k.insertAdjacentElement('afterend', hc);
+};
+var _rh44 = pro.renderHome;
+pro.renderHome = function () { var r = _rh44.apply(pro, arguments); try { p44.home(); } catch (e) {} return r; };
+var _ar44 = th.arrange;
+th.arrange = function () { var r = _ar44.apply(th, arguments); try { p44.home(); } catch (e) {} return r; };
+
+/* ---- 8. Urdu ---- */
+p44.U = {
+  'Home': 'ہوم', 'Enter': 'اندراج', 'Reports': 'رپورٹس', 'Customers': 'گاہک', 'More': 'مزید',
+  'Milk produced': 'دودھ کی پیداوار', 'Milk sold': 'دودھ کی فروخت', 'Sales today': 'آج کی فروخت', 'Expenses today': 'آج کے اخراجات',
+  'Milk Sale': 'دودھ کی فروخت', 'Production': 'پیداوار', 'Milk Production': 'دودھ کی پیداوار', 'Milk Use': 'دودھ کا استعمال',
+  'Payment Received': 'وصول شدہ رقم', 'Expense': 'خرچہ', 'Animal Purchase': 'جانور کی خریداری', 'Animal Sale': 'جانور کی فروخت',
+  'Investment': 'سرمایہ کاری', 'New Customer': 'نیا گاہک', 'New Animal': 'نیا جانور', 'Recent entries': 'حالیہ اندراجات',
+  'Today': 'آج', 'Yesterday': 'کل', 'Month': 'مہینہ', 'Last month': 'پچھلا مہینہ', 'Year': 'سال',
+  'Saved': 'محفوظ', 'All saved': 'سب محفوظ', 'Syncing…': 'ہم آہنگی ہو رہی ہے…', 'Save': 'محفوظ کریں', 'Cancel': 'منسوخ',
+  'Morning': 'صبح', 'Evening': 'شام', 'Remind': 'یاد دہانی', 'Total pending': 'کل بقایا',
+  'Customers who owe you': 'جن گاہکوں سے رقم لینی ہے', 'Nothing needs attention right now': 'فی الحال کوئی کام باقی نہیں',
+  'Net result': 'خالص نتیجہ', 'Download PDF': 'PDF ڈاؤن لوڈ کریں', 'WhatsApp summary': 'واٹس ایپ خلاصہ',
+  'Milk sales': 'دودھ کی فروخت', 'Expenses': 'اخراجات', 'What do you want to enter?': 'آپ کیا درج کرنا چاہتے ہیں؟',
+  'Dark mode': 'ڈارک موڈ', 'My account': 'میرا اکاؤنٹ', 'Simple view': 'آسان انداز', 'Language': 'زبان',
+  'Feed and stock': 'چارہ اور سٹاک', 'Staff and salaries': 'عملہ اور تنخواہیں', 'Animals': 'جانور', 'Breeding': 'بریڈنگ',
+  'Medicine list': 'ادویات کی فہرست', 'People': 'لوگ', 'Money': 'رقم', 'Milk': 'دودھ', 'Overdue customers': 'بقایا گاہک',
+  'Send statements': 'حساب بھیجیں', 'Daily closing': 'روزانہ حساب بند', 'Receipt photos': 'رسید کی تصاویر', 'Expense report': 'اخراجات کی رپورٹ',
+  'Cash flow': 'نقد بہاؤ', 'Year sheets': 'سالانہ شیٹس', 'Activity log': 'سرگرمی کا ریکارڈ', 'Reminder notes': 'یاد دہانی کے نوٹس',
+  'Pay salary': 'تنخواہ ادا کریں', 'Advance': 'ایڈوانس', 'Working now': 'اس وقت کام پر', 'Monthly payroll': 'ماہانہ تنخواہیں',
+  'Paid this month': 'اس ماہ ادا شدہ', 'Salary still due': 'باقی تنخواہ', 'Add a person': 'نیا فرد شامل کریں',
+  'Customer': 'گاہک', 'Litres': 'لیٹر', 'Rate': 'ریٹ', 'Amount': 'رقم', 'Date': 'تاریخ', 'Category': 'قسم', 'Session': 'وقت',
+  'Total': 'کل', 'Paid': 'ادا شدہ', 'Balance': 'بقایا', 'Delete': 'حذف کریں', 'Edit': 'ترمیم', 'Remove': 'ہٹائیں', 'Close': 'بند کریں',
+  'Milk balance today (litres)': 'آج کے دودھ کا حساب (لیٹر)', 'Milk left today': 'آج بچا ہوا دودھ', 'Feed running low': 'چارہ ختم ہونے والا ہے',
+  'Milk dropped': 'دودھ کم ہو گیا', 'Last 7 days': 'پچھلے 7 دن', 'Pay': 'ادا کریں', 'Search': 'تلاش', 'Settings': 'سیٹنگز',
+  'Custom range or month': 'اپنی مرضی کی مدت',
+  'Tools, security and settings': 'ٹولز، سیکیورٹی اور سیٹنگز', 'Off': 'بند', 'On': 'چالو', 'Name, Gmail, sign out': 'نام، جی میل، سائن آؤٹ',
+  'On: fewer buttons, easier screens': 'چالو: کم بٹن، آسان اسکرین', 'Home style': 'ہوم کا انداز', 'On: big buttons on Home': 'چالو: ہوم پر بڑے بٹن',
+  'Milk produced, last 7 days': 'دودھ کی پیداوار، پچھلے 7 دن', 'Production': 'پیداوار', 'Reminder': 'یاد دہانی', 'Current year': 'موجودہ سال', 'All years': 'تمام سال'
+};
+p44.G = { morning: 'صبح بخیر', afternoon: 'دوپہر بخیر', evening: 'شام بخیر' };
+p44.tr = function (root) {
+  var w = document.createTreeWalker(root && root.nodeType === 1 ? root : document.body, NodeFilter.SHOW_TEXT, null), n, nodes = [];
+  while ((n = w.nextNode())) { var pe = n.parentNode; if (pe && !p44.SKIP[pe.nodeName]) nodes.push(n); }
+  var ur = p44.lang === 'ur';
+  nodes.forEach(function (t) {
+    var s = t.nodeValue, tr = s.trim();
+    if (!ur) { if (t.__en != null) { t.nodeValue = t.__en; t.__en = null; } return; }
+    if (!tr || t.__en != null) return;
+    var out = null, g = /^Good (morning|afternoon|evening)(, (.*))?$/.exec(tr);
+    if (g) out = p44.G[g[1]] + (g[3] ? ' ' + g[3] : '');
+    else if (p44.U[tr]) out = p44.U[tr];
+    if (out == null) return;
+    t.__en = s; t.nodeValue = s.replace(tr, out);
+  });
+};
+p44.setLang = function (l) {
+  p44.lang = l; try { localStorage.setItem('lang', l); } catch (e) {}
+  document.body.classList.toggle('ur', l === 'ur'); document.documentElement.setAttribute('lang', l === 'ur' ? 'ur' : 'en');
+  p44.tr(document.body); p44.state();
+};
+p44.toggleLang = function () { p44.setLang(p44.lang === 'ur' ? '' : 'ur'); };
+p44.state = function () { var e = $('lgState'); if (e) e.textContent = p44.lang === 'ur' ? 'اردو' : 'English'; };
+mg.name = function (el) { var d = el.querySelector('div'), n = d && d.childNodes[0]; return n ? String(n.__en != null ? n.__en : n.textContent).trim() : ''; };
+
+/* row in More, after Dark mode */
+(function () {
+  var dm = document.querySelector('#pgMore .li[onclick="pro16.toggle()"]');
+  if (dm && !$('lgRow')) dm.insertAdjacentHTML('afterend', '<div class="li" id="lgRow" onclick="p44.toggleLang()"><span class="ic">\u{1F310}</span><div>Language<small id="lgState">English</small></div><span class="ch">&rsaquo;</span></div>');
+  p44.M['\u{1F310}'] = 'globe';
+  if (mg.TOP.indexOf('Language') < 0) mg.TOP.splice(mg.TOP.indexOf('Dark mode') + 1, 0, 'Language');
+  try { pro18.more(); } catch (e) {}
+})();
+
+/* keep both passes running on every redraw */
+p44.run = function () {
+  if (p44.busy) return; p44.busy = true;
+  try { p44.iconify(document.body); if (p44.lang === 'ur') p44.tr(document.body); } catch (e) {}
+  p44.busy = false;
+};
+p44.sched = 0;
+new MutationObserver(function () { if (p44.sched) return; p44.sched = requestAnimationFrame(function () { p44.sched = 0; p44.run(); }); })
+  .observe(document.body, { childList: true, subtree: true });
+document.body.classList.toggle('ur', p44.lang === 'ur'); p44.run(); p44.state();
+
+/* ==================== pro45: stuck / failed entries banner on Home ==================== */
+var sf = {};
+sf.bad = function () { return Q.filter(function (x) { return x.status === 'error' || x.status === 'conflict'; }); };
+sf.html = function () {
+  var bad = sf.bad(), w = ui.waiting(), conn = navigator.onLine;
+  if (!bad.length && !(w && !busy && conn && lastErr)) return '';
+  var h;
+  if (bad.length) {
+    h = '<div id="syncFix"><b>' + bad.length + ' entr' + (bad.length > 1 ? 'ies were' : 'y was') + ' not saved</b>' +
+      bad.slice(0, 3).map(function (x) { return '<div class="sfl">' + esc(ui.qLine(x)) + '<br><b style="display:inline">' + esc(x.err || 'Error') + '</b></div>'; }).join('') +
+      (bad.length > 3 ? '<div class="sfl">and ' + (bad.length - 3) + ' more</div>' : '') +
+      '<div class="sfb"><button onclick="sf.retry()">Try again</button><button class="g" onclick="ui.tab(\'E\')">See list</button></div></div>';
+  } else {
+    h = '<div id="syncFix" class="wait"><b>' + w + ' entr' + (w > 1 ? 'ies' : 'y') + ' waiting to upload</b>' +
+      '<div class="sfl">' + esc(lastErr) + '. Your entries are safe on this phone.</div>' +
+      '<div class="sfb"><button onclick="ui.sync()">Try again</button><button class="g" onclick="ui.tab(\'E\')">See list</button></div></div>';
+  }
+  return h;
+};
+sf.retry = function () {
+  Q.forEach(function (x) { if (x.status === 'error') { x.status = 'pending'; x.err = ''; } });
+  kvSet('queue', Q); backend._tried = false; backend._noBatch = false; ui.renderAll(); backend._force = true; backend.sync();
+};
+sf.render = function () {
+  var box = $('pgHome'); if (!box) return;
+  var old = $('syncFix'); if (old) old.remove();
+  var h = ''; try { h = sf.html(); } catch (e) {}
+  var hero = box.querySelector('.hero'); if (h && hero) hero.insertAdjacentHTML('afterend', h);
+};
+var _rh45 = pro.renderHome;
+pro.renderHome = function () { var r = _rh45.apply(pro, arguments); try { sf.render(); } catch (e) {} return r; };
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
