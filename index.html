@@ -498,6 +498,15 @@ body.ur button,body.ur .tile,body.ur .li{line-height:1.6}
 #syncFix button{border:0;border-radius:10px;padding:9px 14px;font-weight:700;background:#1f6140;color:#fff;min-height:40px}
 #syncFix button.g{background:rgba(0,0,0,.08);color:inherit}
 </style>
+<style id="p46css">#spBar{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:60;margin:0 auto;max-width:560px;display:none}
+#spBar .spc{margin:6px 10px 0;background:#10382a;color:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.22);font-size:13px}
+#spBar .spl{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+#spBar .spl span:last-child{font-weight:600;opacity:.85}
+#spBar .spt{height:6px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:6px;overflow:hidden}
+#spBar .spt i{display:block;height:100%;background:#7ee0a8;border-radius:4px;transition:width .35s ease}
+#spBar.ok .spc{background:#1f6140}
+#spBar.bad .spc{background:#8a2a1f}
+</style>
 </head>
 <body>
 <header>
@@ -2616,9 +2625,10 @@ var backend = {
       var syncResp = null, force = backend._force; backend._force = false;
       function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'feedEdit' ? 'editFeed' : it.kind === 'feedDelete' ? 'deleteFeed' : it.kind === 'breeding' ? 'saveBreeding' : 'save'; }
       var pend = Q.filter(function (x) { return x.status === 'pending'; });
+      backend.sp = pend.length ? { total: pend.length, done: 0, bad: 0 } : null; if (backend.sp) ui.setStat();
       if (pend.length && !backend._noBatch) {
         var chunks = [], cur = [], csz = 0;
-        pend.forEach(function (it) { var n = it.photo ? it.photo.length : 400; if (cur.length && (cur.length >= 15 || csz + n > 1500000)) { chunks.push(cur); cur = []; csz = 0; } cur.push(it); csz += n; });
+        pend.forEach(function (it) { var n = it.photo ? it.photo.length : 400; if (cur.length && (cur.length >= 5 || csz + n > 1500000)) { chunks.push(cur); cur = []; csz = 0; } cur.push(it); csz += n; });
         if (cur.length) chunks.push(cur);
         for (var s = 0; s < chunks.length; s++) {
           var chunk = chunks[s], r = null;
@@ -2639,6 +2649,9 @@ var backend = {
               else { it.status = 'error'; it.err = res.error || 'Error'; }
             });
             if (r.sync && r.sync.ok && !r.sync.same) syncResp = r.sync;
+            if (backend.sp) { chunk.forEach(function (it) { if (it.status === 'done') backend.sp.done++; else backend.sp.bad++; }); }
+            Q = Q.filter(function (x) { return x.status !== 'done'; }); try { await kvSet('queue', Q); } catch (e3) {}
+            try { ui.setStat(); ui.renderQueue(); } catch (e4) {}
           } else {
             if (r && (r.error === 'bad key' || r.error === 'unauthorized')) throw new Error('Wrong secret key. Tap ⚙ to fix.');
             if (r && r.code) break;
@@ -2658,7 +2671,7 @@ var backend = {
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ email: CFG.email, dev: CFG.dev, action: act, entry: it })
           });
-          if (res.ok) { it.status = 'done'; }
+          if (res.ok) { it.status = 'done'; if (backend.sp) backend.sp.done++; try { ui.setStat(); } catch (e5) {} }
           else if (res.error === 'bad key' || res.error === 'unauthorized') { throw new Error('Wrong secret key. Tap ⚙ to fix.'); }
           else if (res.conflict) { it.status = 'conflict'; it.err = res.error; }
           else { it.status = 'error'; it.err = res.error || 'Error'; }
@@ -7423,6 +7436,72 @@ sf.render = function () {
 };
 var _rh45 = pro.renderHome;
 pro.renderHome = function () { var r = _rh45.apply(pro, arguments); try { sf.render(); } catch (e) {} return r; };
+
+/* ==================== pro46: one tap = one entry, live sync progress ==================== */
+var ds = { last: 0 };
+/* 1. any second save within 1.5 s is ignored */
+['saveBulk', 'saveSingleEntry', 'saveSimple'].forEach(function (n) {
+  var f = ui[n]; if (!f) return;
+  ui[n] = function () {
+    var now = Date.now();
+    if (now - ds.last < 1500) return;
+    ds.last = now;
+    return f.apply(ui, arguments);
+  };
+});
+/* 2. collapse doubles that are waiting in the queue */
+ds.fp = function (x) {
+  var o = {}; ['type', 'date', 'animal', 'customer', 'morning', 'evening', 'litres', 'rate', 'amount', 'category', 'notes', 'partner', 'fat', 'session', 'kind', 'op', 'name', 'tag', 'status', 'left'].forEach(function (k) { o[k] = x[k] == null ? '' : x[k]; });
+  return JSON.stringify(o);
+};
+ds.born = function (x) { var t = parseInt(String(x.id || '').slice(0, 8), 36); return isNaN(t) ? 0 : t; };
+ds.dedupe = function () {
+  var seen = {}, keep = [], dropped = 0;
+  Q.forEach(function (x) {
+    if (x.status !== 'pending') { keep.push(x); return; }
+    var key = ui.overrideKey ? ui.overrideKey({ t: x.type, d: x.date, c: x.customer, s: x.session, a: x.animal }) : null;
+    var fp = key ? 'K' + key : 'F' + ds.fp(x);
+    var prev = seen[fp];
+    if (prev) {
+      if (key) { keep[prev.i] = x; dropped++; return; }
+      if (Math.abs(ds.born(x) - ds.born(prev.x)) < 15000) { dropped++; return; }
+    }
+    seen[fp] = { i: keep.length, x: x }; keep.push(x);
+  });
+  if (dropped) { Q = keep; try { kvSet('queue', Q); } catch (e) {} }
+  return dropped;
+};
+var _as46 = ui.afterSave;
+ui.afterSave = function () {
+  var n = 0; try { n = ds.dedupe(); } catch (e) {}
+  return _as46.apply(ui, arguments);
+};
+/* 3. live progress bar */
+ds.draw = function () {
+  var el = $('spBar'); if (!el) { el = document.createElement('div'); el.id = 'spBar'; document.body.appendChild(el); }
+  var sp = backend.sp, left = ui.waiting();
+  if (!sp || !sp.total) { el.style.display = 'none'; return; }
+  var done = sp.done, pct = Math.min(100, Math.round(done * 100 / sp.total));
+  if (busy) {
+    el.className = ''; el.innerHTML = '<div class="spc"><div class="spl"><span>Uploading ' + done + ' of ' + sp.total + '</span><span>' + left + ' left</span></div><div class="spt"><i style="width:' + pct + '%"></i></div></div>';
+    el.style.display = 'block'; ds.fin = 0;
+  } else {
+    var bad = Q.filter(function (x) { return x.status === 'error' || x.status === 'conflict'; }).length;
+    if (!ds.fin) ds.fin = Date.now();
+    if (Date.now() - ds.fin > 3500 && !left && !bad) { el.style.display = 'none'; return; }
+    if (left && !bad) { el.className = ''; el.innerHTML = '<div class="spc"><div class="spl"><span>Saved ' + done + ' of ' + sp.total + '</span><span>' + left + ' left. Will retry</span></div><div class="spt"><i style="width:' + pct + '%"></i></div></div>'; el.style.display = 'block'; return; }
+    el.className = bad ? 'bad' : 'ok';
+    el.innerHTML = '<div class="spc"><div class="spl"><span>' + (bad ? done + ' saved, ' + bad + ' need attention' : '✓ All ' + done + ' saved') + '</span><span>' + (bad ? 'See Home' : '') + '</span></div></div>';
+    el.style.display = 'block';
+  }
+};
+setInterval(function () { try { ds.draw(); } catch (e) {} }, 400);
+/* 4. faster live updates while the app is open */
+setInterval(function () { try { if (!document.hidden && navigator.onLine && !busy) backend.sync(); } catch (e) {} }, 15000);
+document.addEventListener('visibilitychange', function () { try { if (!document.hidden && !busy) backend.sync(); } catch (e) {} });
+window.addEventListener('online', function () { try { if (!busy) backend.sync(); } catch (e) {} });
+/* tidy any doubles already waiting from earlier taps */
+setTimeout(function () { try { var n = ds.dedupe(); if (n) { ui.renderAll(); show('Removed ' + n + ' double ' + (n > 1 ? 'entries' : 'entry') + ' that were waiting.', 'ok'); } } catch (e) {} }, 2500);
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
