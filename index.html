@@ -507,6 +507,24 @@ body.ur button,body.ur .tile,body.ur .li{line-height:1.6}
 #spBar.ok .spc{background:#1f6140}
 #spBar.bad .spc{background:#8a2a1f}
 </style>
+<style id="p47css">#syBox{position:fixed;inset:0;z-index:300;background:rgba(10,25,18,.55);display:none;align-items:flex-end;justify-content:center}
+#syBox .syc{background:var(--card,#fff);color:var(--ink,#14231b);width:100%;max-width:560px;max-height:84vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#syBox h3{margin:0 0 4px;font-size:18px}
+#syBox .syl{font-size:15px;margin:4px 0 10px;font-weight:700}
+#syBox .syl.ok{color:#1f6140}#syBox .syl.bad{color:#b3261e}#syBox .syl.wait{color:#9a6a00}
+#syBox .syr{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line,#e3ebe6);font-size:14px}
+#syBox .syr span:last-child{font-weight:700}
+#syBox .syq{margin-top:10px;font-size:13px}
+#syBox .syi{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line,#e3ebe6)}
+#syBox .syi .bd{flex:none;border-radius:8px;padding:2px 8px;font-size:11px;font-weight:800;background:#fff3cd;color:#7a5b00}
+#syBox .syi.error .bd,#syBox .syi.conflict .bd{background:#fde0dc;color:#9c1f16}
+#syBox .syi .tx{flex:1;line-height:1.35}
+#syBox .syi small{display:block;color:#b3261e}
+#syBox .syb{display:flex;gap:8px;margin-top:12px}
+#syBox .syb button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;background:#1f6140;color:#fff;min-height:44px}
+#syBox .syb button.g{background:rgba(0,0,0,.08);color:inherit}
+#stat{cursor:pointer}
+</style>
 </head>
 <body>
 <header>
@@ -7195,17 +7213,22 @@ ui.sync = function () {
 
 /* ==================== pro43: keep report/customer view on background refresh ==================== */
 var keep43 = {
+  key: function (d) {
+    var sm = d.querySelector('summary'); if (!sm) return '';
+    var c = sm.cloneNode(true);
+    [].forEach.call(c.querySelectorAll('.hd,.ico,.ei'), function (e) { e.remove(); });
+    return c.textContent.trim().slice(0, 30);
+  },
   snap: function (sel) {
     var o = { y: window.pageYOffset || 0, open: {} };
     [].forEach.call(document.querySelectorAll(sel + ' details'), function (d, i) {
-      var s = d.querySelector('summary');
-      o.open[(s ? s.textContent.trim().slice(0, 40) : '') + '#' + i] = d.open;
+      o.open[keep43.key(d) + '#' + i] = d.open;
     });
     return o;
   },
   restore: function (sel, o) {
     [].forEach.call(document.querySelectorAll(sel + ' details'), function (d, i) {
-      var s = d.querySelector('summary'), k = (s ? s.textContent.trim().slice(0, 40) : '') + '#' + i;
+      var k = keep43.key(d) + '#' + i;
       if (k in o.open) d.open = o.open[k];
     });
     if (o.y > 0) window.scrollTo(0, o.y);
@@ -7489,7 +7512,7 @@ ds.draw = function () {
     var bad = Q.filter(function (x) { return x.status === 'error' || x.status === 'conflict'; }).length;
     if (!ds.fin) ds.fin = Date.now();
     if (Date.now() - ds.fin > 3500 && !left && !bad) { el.style.display = 'none'; return; }
-    if (left && !bad) { el.className = ''; el.innerHTML = '<div class="spc"><div class="spl"><span>Saved ' + done + ' of ' + sp.total + '</span><span>' + left + ' left. Will retry</span></div><div class="spt"><i style="width:' + pct + '%"></i></div></div>'; el.style.display = 'block'; return; }
+    if (left && !bad) { el.style.display = 'none'; return; }
     el.className = bad ? 'bad' : 'ok';
     el.innerHTML = '<div class="spc"><div class="spl"><span>' + (bad ? done + ' saved, ' + bad + ' need attention' : '✓ All ' + done + ' saved') + '</span><span>' + (bad ? 'See Home' : '') + '</span></div></div>';
     el.style.display = 'block';
@@ -7502,6 +7525,207 @@ document.addEventListener('visibilitychange', function () { try { if (!document.
 window.addEventListener('online', function () { try { if (!busy) backend.sync(); } catch (e) {} });
 /* tidy any doubles already waiting from earlier taps */
 setTimeout(function () { try { var n = ds.dedupe(); if (n) { ui.renderAll(); show('Removed ' + n + ' double ' + (n > 1 ? 'entries' : 'entry') + ' that were waiting.', 'ok'); } } catch (e) {} }, 2500);
+
+/* ==================== pro47: smarter sync (backoff, idle throttle, status sheet) ==================== */
+var sy = { fails: 0, nextAt: 0, lastOk: 0, force: false, started: 0, active: Date.now(), w: 0 };
+['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach(function (ev) { document.addEventListener(ev, function () { sy.active = Date.now(); }, { passive: true, capture: true }); });
+sy.done = function () {
+  if (lastErr) {
+    sy.fails++;
+    var d = Math.min(300000, 4000 * Math.pow(2, sy.fails - 1)); d += Math.random() * d * 0.25;
+    sy.nextAt = Date.now() + d;
+    clearTimeout(sy.rt); sy.rt = setTimeout(function () { try { backend.sync(); } catch (e) {} }, d + 150);
+  } else { sy.fails = 0; sy.nextAt = 0; sy.lastOk = Date.now(); }
+  try { ui.setStat(); } catch (e) {}
+};
+sy.watch = function () {
+  if (sy.w) return;
+  sy.w = setInterval(function () { if (busy) return; clearInterval(sy.w); sy.w = 0; sy.done(); }, 250);
+};
+var _bs47 = backend.sync;
+backend.sync = function () {
+  var now = Date.now(), pend = ui.waiting();
+  if (busy) return _bs47.apply(backend, arguments);
+  if (!navigator.onLine) { try { ui.setStat(); } catch (e) {} return; }
+  if (!sy.force) {
+    if (now < sy.nextAt) return;
+    if (!pend && now - sy.active > 180000 && now - sy.started < 60000) return;
+  }
+  sy.force = false; sy.started = now;
+  var r = _bs47.apply(backend, arguments); sy.watch(); return r;
+};
+var _us47 = ui.sync;
+ui.sync = function () { sy.force = true; sy.nextAt = 0; return _us47.apply(ui, arguments); };
+backend.syncNow = function () { sy.force = true; sy.nextAt = 0; backend.sync(); };
+['online'].forEach(function (ev) { window.addEventListener(ev, function () { sy.nextAt = 0; sy.force = true; }); });
+/* pill: show counts and retry countdown */
+var _ss47 = ui.setStat;
+ui.setStat = function () {
+  _ss47.apply(ui, arguments);
+  var e = $('stat'); if (!e) return;
+  var m = /class="dot (\w+)"/.exec(e.innerHTML), c = m ? m[1] : 'ok', w = ui.waiting(), t;
+  if (busy && backend.sp && backend.sp.total) t = 'Uploading ' + backend.sp.done + '/' + backend.sp.total;
+  else if (w && sy.nextAt > Date.now()) t = w + ' waiting · retry ' + Math.ceil((sy.nextAt - Date.now()) / 1000) + 's';
+  else return;
+  e.innerHTML = '<i class="dot ' + c + '"></i>' + t;
+};
+setInterval(function () { try { if (ui.waiting() && sy.nextAt > Date.now()) ui.setStat(); } catch (e) {} }, 1000);
+/* status sheet */
+sy.fmt = function (t) { return t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'not yet'; };
+sy.html = function () {
+  var items = Q.filter(function (x) { return x.status !== 'done'; }), bad = items.filter(function (x) { return x.status === 'error' || x.status === 'conflict'; }), w = items.length - bad.length;
+  var head, cls;
+  if (!navigator.onLine) { head = 'Offline. Entries are safe on this phone and upload when internet returns.'; cls = 'wait'; }
+  else if (busy) { head = 'Uploading' + (backend.sp && backend.sp.total ? ' ' + backend.sp.done + ' of ' + backend.sp.total : '') + '…'; cls = 'wait'; }
+  else if (bad.length) { head = bad.length + ' entr' + (bad.length > 1 ? 'ies' : 'y') + ' could not be saved'; cls = 'bad'; }
+  else if (w && sy.nextAt > Date.now()) { head = 'Retrying in ' + Math.ceil((sy.nextAt - Date.now()) / 1000) + ' s' + (lastErr ? ' (' + lastErr + ')' : ''); cls = 'wait'; }
+  else if (w) { head = w + ' waiting to upload'; cls = 'wait'; }
+  else { head = '✓ Everything is saved'; cls = 'ok'; }
+  var h = '<div class="syc"><h3>Sync status</h3><div class="syl ' + cls + '">' + esc(head) + '</div>' +
+    '<div class="syr"><span>Last time saved to the sheet</span><span>' + sy.fmt(sy.lastOk || (D && D.at)) + '</span></div>' +
+    '<div class="syr"><span>Waiting to upload</span><span>' + w + '</span></div>' +
+    '<div class="syr"><span>Need attention</span><span>' + bad.length + '</span></div>' +
+    '<div class="syr"><span>Connection</span><span>' + (navigator.onLine ? 'Online' : 'Offline') + '</span></div>';
+  if (items.length) {
+    h += '<div class="syq">' + items.slice(0, 30).map(function (x) {
+      return '<div class="syi ' + x.status + '"><span class="bd">' + (x.status === 'pending' ? 'WAITING' : x.status === 'conflict' ? 'CLASH' : 'FAILED') + '</span><span class="tx">' + esc(ui.qLine(x)) + (x.err ? '<small>' + esc(x.err) + '</small>' : '') + '</span></div>';
+    }).join('') + (items.length > 30 ? '<div class="syi"><span class="tx">and ' + (items.length - 30) + ' more</span></div>' : '') + '</div>';
+  }
+  h += '<div class="syb"><button onclick="backend.syncNow()">Sync now</button>' + (bad.length ? '<button class="g" onclick="sf.retry()">Retry failed</button>' : '') + '<button class="g" onclick="sy.close()">Close</button></div></div>';
+  return h;
+};
+sy.open = function () {
+  var b = $('syBox'); if (!b) { b = document.createElement('div'); b.id = 'syBox'; b.addEventListener('click', function (e) { if (e.target === b) sy.close(); }); document.body.appendChild(b); }
+  b.innerHTML = sy.html(); b.style.display = 'flex';
+  if (!sy.t) sy.t = setInterval(function () { var x = $('syBox'); if (!x || x.style.display === 'none') { clearInterval(sy.t); sy.t = 0; return; } var sc = x.firstChild ? x.firstChild.scrollTop : 0; x.innerHTML = sy.html(); if (x.firstChild) x.firstChild.scrollTop = sc; }, 700);
+};
+sy.close = function () { var b = $('syBox'); if (b) b.style.display = 'none'; };
+var st47 = $('stat'); if (st47) st47.setAttribute('onclick', 'sy.open()');
+
+/* ==================== pro48: "you forgot some" check before Save + Home reminder ==================== */
+var ms = { skip: false };
+ms.has = function (rows, date, key, who, sess) {
+  return rows.some(function (r) {
+    if (r.d !== date) return false;
+    if (key === 'prod') return r.t === 'Milk Production' && r.a === who && (num(r.m) > 0 || num(r.e) > 0);
+    return r.t === 'Milk Sale' && r.c === who && r.s === sess && num(r.l) > 0;
+  });
+};
+ms.missingBulk = function () {
+  var panel = $('bulkPanel'), date = $('date') && $('date').value, out = [];
+  if (!panel || !panel._bulkItems || !date) return out;
+  var rows = ui.rows();
+  if (type === 'Milk Production') {
+    panel._bulkItems.forEach(function (name, i) {
+      var m = $('b_m_' + i), e = $('b_e_' + i);
+      if ((m && m.value) || (e && e.value)) return;
+      if (!ms.has(rows, date, 'prod', name)) out.push(name);
+    });
+  } else if (type === 'Milk Sale') {
+    var U = ui.usual(date);
+    panel._bulkItems.forEach(function (name, i) {
+      var u = U[name]; if (!u) return;
+      [['Morning', 'b_m_'], ['Evening', 'b_e_']].forEach(function (p) {
+        if (!u[p[0]]) return;
+        var inp = $(p[1] + i); if (inp && (inp.value || inp.offsetParent === null)) return;
+        if (!ms.has(rows, date, 'sale', name, p[0])) out.push(name + ' (' + p[0] + ')');
+      });
+    });
+  }
+  return out;
+};
+ms.close = function () { var b = $('msBox'); if (b) b.style.display = 'none'; };
+ms.go = function () { ms.close(); setTimeout(function () { var el = document.querySelector('#bulkTable input:not([value]), #bulkTable input[value=""]'); var any = [].slice.call(document.querySelectorAll('#bulkTable input')).filter(function (i) { return !i.value && i.type !== 'hidden'; })[0]; if (any) { any.scrollIntoView({ block: 'center' }); any.focus(); } }, 50); };
+ms.saveAnyway = function () { ms.close(); ms.skip = true; if (typeof ds !== 'undefined') ds.last = 0; try { ui.saveBulk(); } finally { ms.skip = false; } };
+ms.ask = function (miss) {
+  var b = $('msBox'); if (!b) { b = document.createElement('div'); b.id = 'msBox'; b.className = 'syoverlay'; b.setAttribute('style', 'position:fixed;inset:0;z-index:310;background:rgba(10,25,18,.55);display:none;align-items:flex-end;justify-content:center'); b.addEventListener('click', function (e) { if (e.target === b) ms.close(); }); document.body.appendChild(b); }
+  var what = type === 'Milk Production' ? 'animals' : 'usual sales';
+  b.innerHTML = '<div class="syc" style="background:var(--card,#fff);color:var(--ink,#14231b);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:80vh;overflow:auto">' +
+    '<h3 style="margin:0 0 6px;font-size:18px">Not entered yet (' + miss.length + ')</h3>' +
+    '<div style="font-size:14px;margin-bottom:8px;opacity:.85">These ' + what + ' have no value for ' + esc(fd($('date').value)) + '. Only what you filled will be saved.</div>' +
+    '<div style="font-size:15px;line-height:1.7;font-weight:700;background:#fff8e1;color:#5b4a10;border-radius:12px;padding:10px 12px">' + miss.map(esc).join('<br>') + '</div>' +
+    '<div class="syb" style="display:flex;gap:8px;margin-top:12px"><button style="flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;background:#1f6140;color:#fff;min-height:44px" onclick="ms.go()">Go back and fill</button>' +
+    '<button style="flex:1;border:0;border-radius:12px;padding:12px;font-weight:800;background:rgba(0,0,0,.08);color:inherit;min-height:44px" onclick="ms.saveAnyway()">Save anyway</button></div></div>';
+  b.style.display = 'flex';
+};
+var _sb48 = ui.saveBulk;
+ui.saveBulk = function () {
+  if (!ms.skip) {
+    var miss = []; try { miss = ms.missingBulk(); } catch (e) {}
+    if (miss.length) { ms.ask(miss); return; }
+  }
+  return _sb48.apply(ui, arguments);
+};
+/* Home reminder for today */
+ms.today = function () {
+  var d = ymd(new Date()), hr = new Date().getHours(), rows = ui.rows(), L = ui.effLists(), out = [];
+  if (hr >= 10) {
+    var miss = (L.animals || []).filter(function (a) { return !ms.has(rows, d, 'prod', a); });
+    if (miss.length) out.push({ t: 'Production not entered today', n: miss, go: "pro.goType('Milk Production')" });
+  }
+  var U = ui.usual(d);
+  [['Morning', 11], ['Evening', 19]].forEach(function (p) {
+    if (hr < p[1]) return;
+    var m = Object.keys(U).filter(function (c) { return U[c][p[0]] && !ms.has(rows, d, 'sale', c, p[0]); }).sort(natSort);
+    if (m.length) out.push({ t: p[0] + ' sales not entered today', n: m, go: "pro.goType('Milk Sale','" + p[0] + "')" });
+  });
+  return out;
+};
+ms.render = function () {
+  var box = $('pgHome'); if (!box) return;
+  var old = $('tdBox'); if (old) old.remove();
+  var items = []; try { items = ms.today(); } catch (e) {}
+  if (!items.length) return;
+  var h = '<div id="tdBox" class="att" style="display:block;cursor:default">' + items.map(function (x) {
+    return '<div style="margin:2px 0 8px"><b>' + esc(x.t) + ' (' + x.n.length + ')</b><div style="font-size:13px;margin:3px 0 6px">' + x.n.slice(0, 8).map(esc).join(', ') + (x.n.length > 8 ? ' and ' + (x.n.length - 8) + ' more' : '') + '</div><button type="button" class="sm" onclick="' + x.go + '">Enter now</button></div>';
+  }).join('') + '</div>';
+  var anchor = $('syncFix') || box.querySelector('.hero'); if (anchor) anchor.insertAdjacentHTML('afterend', h);
+};
+var _rh48 = pro.renderHome;
+pro.renderHome = function () { var r = _rh48.apply(pro, arguments); try { ms.render(); } catch (e) {} return r; };
+
+/* ==================== pro49: Save sends only NEW or CHANGED rows ==================== */
+var uc = {};
+uc.same = function (a, b) { return Math.abs(num(a) - num(b)) < 0.0001; };
+uc.unchanged = function () {
+  var panel = $('bulkPanel'), date = $('date') && $('date').value, out = [];
+  if (!panel || !panel._bulkItems || !date) return out;
+  var rows = ui.rows(), L = ui.effLists();
+  panel._bulkItems.forEach(function (name, i) {
+    var m = $('b_m_' + i), e = $('b_e_' + i);
+    if (type === 'Milk Production') {
+      if (!m || !e || (!m.value && !e.value)) return;
+      var ex = rows.filter(function (r) { return r.t === 'Milk Production' && r.d === date && r.a === name; });
+      if (!ex.length) return;
+      var X = ex[ex.length - 1];
+      if ((!m.value || uc.same(m.value, X.m)) && (!e.value || uc.same(e.value, X.e))) out.push(m, e);
+    } else if (type === 'Milk Sale') {
+      var r = $('b_r_' + i), rate = r && r.value ? r.value : (L.rates && L.rates[name]) || '';
+      [['Morning', m], ['Evening', e]].forEach(function (p) {
+        var inp = p[1]; if (!inp || !inp.value) return;
+        var ex2 = rows.filter(function (x) { return x.t === 'Milk Sale' && x.d === date && x.c === name && x.s === p[0]; });
+        if (!ex2.length) return;
+        var X2 = ex2[ex2.length - 1];
+        if (uc.same(inp.value, X2.l) && (!rate || uc.same(rate, X2.r))) out.push(inp);
+      });
+    }
+  });
+  return out;
+};
+var _sb49 = ui.saveBulk;
+ui.saveBulk = function () {
+  var skip = [], keep = [];
+  try { skip = uc.unchanged(); } catch (e) {}
+  skip.forEach(function (inp) { keep.push([inp, inp.value]); inp.value = ''; });
+  if (skip.length) {
+    var other = [].slice.call(document.querySelectorAll('#bulkTable input[id^=b_m_],#bulkTable input[id^=b_e_]')).some(function (i) { return i.value; });
+    if (!other) { keep.forEach(function (k) { k[0].value = k[1]; }); show('Nothing new to save. Everything shown is already saved.', 'ok'); return; }
+  }
+  var r;
+  try { r = _sb49.apply(ui, arguments); }
+  finally { keep.forEach(function (k) { if (document.body.contains(k[0]) && !k[0].value) k[0].value = k[1]; }); }
+  return r;
+};
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
