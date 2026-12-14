@@ -525,6 +525,19 @@ body.ur button,body.ur .tile,body.ur .li{line-height:1.6}
 #syBox .syb button.g{background:rgba(0,0,0,.08);color:inherit}
 #stat{cursor:pointer}
 </style>
+<style id="p50css">#pgEnter .types{display:block!important;overflow:visible!important}
+#pgEnter .g50h{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4a6a58;margin:12px 2px 6px}
+#pgEnter .g50r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#pgEnter .g50r .t{min-width:0;text-align:center}
+body.dark #pgEnter .g50h{color:#9db8a8}
+</style>
+<style id="p51css">.hlbox{padding:12px}.hlh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hlh b{font-size:16px}.hlh span{font-size:13px;color:var(--g,#1f6140);cursor:pointer;font-weight:600}
+.hlb{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.hlb button{padding:11px 4px;border-radius:12px;border:1.5px solid #1f6140;background:#fff;color:#1f6140;font-weight:700;font-size:14px}
+.hla{border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}.hla small{display:block;font-size:12px;opacity:.8}.hla.r{background:#fdecea;color:#8a1c14}.hla.y{background:#fff6e0;color:#7a5200}
+.hlr{margin-top:8px;border-top:1px solid #e3ebe6;padding-top:6px;font-size:13px}.hlr div{display:flex;justify-content:space-between;padding:3px 0}.hlr small{color:#6a7f72}
+body.dark .hlb button{background:#17231d;color:#9fd3b5;border-color:#3f8a62}body.dark .hla.r{background:#3a1a17;color:#ffb4ab}body.dark .hla.y{background:#33290f;color:#f3d38a}body.dark .hlr{border-color:#2c3b33}
+.hla.g{background:#e6f4ec;color:#1b5a3a}body.dark .hla.g{background:#17312a;color:#a8dcc0}
+</style>
 </head>
 <body>
 <header>
@@ -2641,7 +2654,7 @@ var backend = {
     ui.setStat();
     (async function () {
       var syncResp = null, force = backend._force; backend._force = false;
-      function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'feedEdit' ? 'editFeed' : it.kind === 'feedDelete' ? 'deleteFeed' : it.kind === 'breeding' ? 'saveBreeding' : 'save'; }
+      function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'feedEdit' ? 'editFeed' : it.kind === 'feedDelete' ? 'deleteFeed' : it.kind === 'breeding' ? 'saveBreeding' : it.kind === 'health' ? 'saveHealth' : 'save'; }
       var pend = Q.filter(function (x) { return x.status === 'pending'; });
       backend.sp = pend.length ? { total: pend.length, done: 0, bad: 0 } : null; if (backend.sp) ui.setStat();
       if (pend.length && !backend._noBatch) {
@@ -6457,11 +6470,12 @@ ui.bulkSum = function () {
 /* ==================== pro25: More menu in 5 sections that open and close ==================== */
 var mg = {};
 mg.GROUPS = [
-  { k: 'Milk', ic: '&#129371;', items: ['Overdue customers', 'Send statements', 'Daily closing', 'Reminder notes'] },
-  { k: 'Money', ic: '&#128176;', items: ['Feed and stock', 'Receipt photos', 'Expense report', 'Cash flow', 'Partners & investments'] },
-  { k: 'Animals', ic: '&#128004;', items: ['Animals', 'Breeding', 'Medicine list'] },
-  { k: 'People', ic: '&#128101;', items: ['Staff and salaries'] },
-  { k: 'Admin', ic: '&#9881;&#65039;', items: ['Entries: edit or delete', 'Activity log', 'Year sheets', 'Security & farm name'] }
+  { k: 'Production', t: 'Production', ic: '&#129371;', items: ['Animals', 'Breeding', 'Daily closing'] },
+  { k: 'Sale', t: 'Sale', ic: '&#128722;', items: ['Overdue customers', 'Send statements'] },
+  { k: 'Medicine', t: 'Medicine & injection', ic: '&#128138;', items: ['Health records', 'Medicine list'] },
+  { k: 'Expenses', t: 'Expenses', ic: '&#129534;', items: ['Feed and stock', 'Receipt photos', 'Expense report', 'Staff and salaries'] },
+  { k: 'Investment', t: 'Investment', ic: '&#128200;', items: ['Partners & investments', 'Cash flow'] },
+  { k: 'Other', t: 'Other', ic: '&#9881;&#65039;', items: ['Reminder notes', 'Entries: edit or delete', 'Activity log', 'Year sheets', 'Security & farm name'] }
 ];
 mg.TOP = ['Simple view', 'Dark mode', 'My account'];
 mg.open = function () { try { return JSON.parse(localStorage.getItem('moreOpen') || '{}'); } catch (e) { return {}; } };
@@ -6480,7 +6494,7 @@ pro18.more = function () {
   if (!wrap) {
     wrap = document.createElement('div'); wrap.id = 'mgWrap';
     wrap.innerHTML = '<div id="mgTop" class="mgcard"></div>' + mg.GROUPS.map(function (g) {
-      return '<section class="mg" id="mg_' + g.k + '"><div class="mgh" role="button" tabindex="0" aria-expanded="false" onclick="mg.toggle(\'' + g.k + '\')" onkeydown="if(event.key===\'Enter\')mg.toggle(\'' + g.k + '\')"><span class="mgi">' + g.ic + '</span><div class="mgt"><b>' + g.k + '</b><small></small></div><span class="mgn"></span><span class="mgc">&#9662;</span></div><div class="mgb"></div></section>';
+      return '<section class="mg" id="mg_' + g.k + '"><div class="mgh" role="button" tabindex="0" aria-expanded="false" onclick="mg.toggle(\'' + g.k + '\')" onkeydown="if(event.key===\'Enter\')mg.toggle(\'' + g.k + '\')"><span class="mgi">' + g.ic + '</span><div class="mgt"><b>' + (g.t || g.k) + '</b><small></small></div><span class="mgn"></span><span class="mgc">&#9662;</span></div><div class="mgb"></div></section>';
     }).join('');
     var anchor = M.querySelector('.page-sub'); anchor.insertAdjacentElement('afterend', wrap);
   }
@@ -6489,7 +6503,7 @@ pro18.more = function () {
   var o = mg.open();
   mg.GROUPS.forEach(function (g) {
     var sec = $('mg_' + g.k), body = sec.querySelector('.mgb');
-    var names = g.items.slice(); if (g.k === 'Admin') Object.keys(by).forEach(function (n) { if (!known[n] && n) names.push(n); });
+    var names = g.items.slice(); if (g.k === 'Other') Object.keys(by).forEach(function (n) { if (!known[n] && n) names.push(n); });
     names.forEach(function (n) { if (by[n]) body.appendChild(by[n]); });
     var vis = Array.prototype.filter.call(body.children, function (el) { return getComputedStyle(el).display !== 'none'; });
     sec.style.display = vis.length ? '' : 'none';
@@ -7369,7 +7383,7 @@ p44.U = {
   'Milk sales': 'دودھ کی فروخت', 'Expenses': 'اخراجات', 'What do you want to enter?': 'آپ کیا درج کرنا چاہتے ہیں؟',
   'Dark mode': 'ڈارک موڈ', 'My account': 'میرا اکاؤنٹ', 'Simple view': 'آسان انداز', 'Language': 'زبان',
   'Feed and stock': 'چارہ اور سٹاک', 'Staff and salaries': 'عملہ اور تنخواہیں', 'Animals': 'جانور', 'Breeding': 'بریڈنگ',
-  'Medicine list': 'ادویات کی فہرست', 'People': 'لوگ', 'Money': 'رقم', 'Milk': 'دودھ', 'Overdue customers': 'بقایا گاہک',
+  'Medicine list': 'ادویات کی فہرست', 'People': 'لوگ', 'Production': 'پیداوار', 'Sale': 'فروخت', 'Medicine & injection': 'دوائی اور ٹیکے', 'Expenses': 'اخراجات', 'Investment': 'سرمایہ کاری', 'Other': 'دیگر', 'Animal health': 'جانوروں کی صحت', 'Health records': 'صحت کا ریکارڈ', 'Money': 'رقم', 'Milk': 'دودھ', 'Overdue customers': 'بقایا گاہک',
   'Send statements': 'حساب بھیجیں', 'Daily closing': 'روزانہ حساب بند', 'Receipt photos': 'رسید کی تصاویر', 'Expense report': 'اخراجات کی رپورٹ',
   'Cash flow': 'نقد بہاؤ', 'Year sheets': 'سالانہ شیٹس', 'Activity log': 'سرگرمی کا ریکارڈ', 'Reminder notes': 'یاد دہانی کے نوٹس',
   'Pay salary': 'تنخواہ ادا کریں', 'Advance': 'ایڈوانس', 'Working now': 'اس وقت کام پر', 'Monthly payroll': 'ماہانہ تنخواہیں',
@@ -7726,6 +7740,200 @@ ui.saveBulk = function () {
   finally { keep.forEach(function (k) { if (document.body.contains(k[0]) && !k[0].value) k[0].value = k[1]; }); }
   return r;
 };
+
+/* ==================== pro50: Enter page grouped by category ==================== */
+var g50 = {
+  groups: [
+    ['Production', [['Milk Production','Milk production'],['New Animal','New animal']]],
+    ['Sale', [['Milk Sale','Milk sale'],['Payment Received','Payment received'],['Animal Sale','Animal sale']]],
+    ['Medicine & injection', [['@med','Medicine'],['@inj','Injection / vaccine']]],
+    ['Expenses', [['Expense','Expense'],['Animal Purchase','Animal purchase']]],
+    ['Investment', [['Investment','Investment']]],
+    ['Other', [['New Customer','New customer']]]
+  ]
+};
+g50.pick = function (kind) {
+  type = 'Expense'; selectedCustomers.clear(); try { $('msg').style.display = 'none'; } catch (e) {}
+  ui.renderTypes(); ui.renderFields(); ui.renderBulkPanel(); ui.renderManage();
+  var cat = $('f_category'), notes = $('f_notes');
+  if (cat) {
+    var want = null;
+    [].slice.call(cat.options).forEach(function (o) { if (/medicine|vet/i.test(o.value)) want = o.value; });
+    if (want) { cat.value = want; try { cat.dispatchEvent(new Event('change')); } catch (e) {} }
+  }
+  if (notes && !notes.value) notes.value = kind === '@inj' ? 'Injection / vaccine: ' : 'Medicine: ';
+  try { if (notes) notes.focus(); } catch (e) {}
+};
+ui.renderTypes = function () {
+  var box = $('types'); box.innerHTML = '';
+  g50.groups.forEach(function (g) {
+    var h = document.createElement('div'); h.className = 'g50h'; h.textContent = g[0]; box.appendChild(h);
+    var row = document.createElement('div'); row.className = 'g50r';
+    g[1].forEach(function (it) {
+      var k = it[0];
+      if (k.charAt(0) !== '@' && !F[k]) return;
+      var b = document.createElement('div');
+      b.className = 't' + (k === type ? ' on' : '');
+      b.textContent = it[1];
+      b.onclick = function () {
+        if (k.charAt(0) === '@') { g50.pick(k); return; }
+        type = k; selectedCustomers.clear(); try { $('msg').style.display = 'none'; } catch (e) {}
+        ui.renderTypes(); ui.renderFields(); ui.renderBulkPanel(); ui.renderManage();
+      };
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+  });
+};
+
+/* ==================== pro51: Animal health (medicine, injection, vaccine, heat) ==================== */
+var hl = {};
+hl.addDays = function (d, n) { var x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return ymd(x); };
+hl.rows = function () {
+  var R = ((D && D.health) || []).map(function (r) { return { d: r[0], a: r[1], t: r[2], m: r[3], dose: r[4], by: r[5], cost: r[6], until: r[7], next: r[8], n: r[9], q: 0 }; });
+  Q.forEach(function (x) { if (x.kind === 'health' && x.status === 'pending') R.push({ d: x.date, a: x.animal, t: x.htype, m: x.medicine || '', dose: x.dose || '', by: x.given || '', cost: x.cost || '', until: x.until || '', next: x.next || '', n: x.notes || '', q: 1 }); });
+  R.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  return R;
+};
+hl.alerts = function () {
+  var R = hl.rows(), t0 = ymd(new Date()), soon = hl.addDays(t0, 7), out = { milk: [], due: [], heat: [] }, seen = {};
+  R.forEach(function (r) {
+    if (r.until && r.until >= t0 && !seen[r.a]) { seen[r.a] = 1; out.milk.push({ a: r.a, until: r.until, what: r.m || r.t }); }
+    if (r.next && r.next <= soon) {
+      var key = r.m || r.t, later = R.some(function (x) { return x.a === r.a && (x.m || x.t) === key && x.d > r.d; });
+      if (!later) out.due.push({ a: r.a, what: key, next: r.next });
+    }
+  });
+  var B = br.rows(), from = hl.addDays(t0, -3);
+  B.forEach(function (h) {
+    if (h.e !== 'Heat' || h.d < from) return;
+    var done = B.some(function (x) { return x.a === h.a && x.e !== 'Heat' && x.d >= h.d; });
+    if (!done && !out.heat.some(function (y) { return y.a === h.a; })) out.heat.push({ a: h.a, d: h.d });
+  });
+  return out;
+};
+hl.mating = function () {
+  var A = br.all(), t0 = ymd(new Date());
+  return { ins: A.filter(function (s) { return s.state === 'Inseminated'; }), preg: A.filter(function (s) { return s.state === 'Pregnant'; }), t0: t0 };
+};
+hl.card = function () {
+  var box = $('pgHome'); if (!box) return;
+  var old = $('hlBox'); if (old) old.remove();
+  var A = hl.alerts(), t0 = ymd(new Date()), recent = hl.rows().slice(0, 3), L = [];
+  A.milk.forEach(function (x) { L.push('<div class="hla r"><b>' + esc(x.a) + '</b> milk not for sale until ' + fd(x.until) + '<small>' + esc(x.what) + '</small></div>'); });
+  A.heat.forEach(function (x) { L.push('<div class="hla y"><b>' + esc(x.a) + '</b> in heat (' + fd(x.d) + ')<small>Inseminate in time</small></div>'); });
+  A.due.forEach(function (x) { var dd = dDiff(t0, x.next); L.push('<div class="hla y"><b>' + esc(x.a) + '</b> ' + esc(x.what) + ' due ' + (dd < 0 ? Math.abs(dd) + ' days late' : dd === 0 ? 'today' : 'in ' + dd + ' days') + '</div>'); });
+  var M = hl.mating();
+  M.ins.forEach(function (s) { L.push('<div class="hla g"><b>' + esc(s.tag) + '</b> mated ' + (s.ai ? fd(s.ai.d) : '') + (s.ai && s.ai.bull ? ' (' + esc(s.ai.bull) + ')' : '') + '<small>Waiting for pregnancy check' + (s.exp ? ' · calving expected ' + fd(s.exp) : '') + '</small></div>'); });
+  if (M.preg.length) L.push('<div class="hla g" onclick="ui.tab(\'B\')" style="cursor:pointer"><b>' + M.preg.length + ' pregnant</b> ' + esc(M.preg.slice(0, 4).map(function (s) { return s.tag; }).join(', ')) + (M.preg.length > 4 ? ' +' + (M.preg.length - 4) : '') + '</div>');
+  var h = '<div id="hlBox" class="panel hlbox"><div class="hlh"><b>Animal health</b><span onclick="ui.tab(\'HL\')">Who got what &rsaquo;</span></div>' +
+    '<div class="hlb"><button onclick="hl.form(\'Medicine\')">Medicine</button><button onclick="hl.form(\'Injection\')">Injection</button><button onclick="hl.form(\'In heat\')">In heat</button></div>' +
+    L.join('') +
+    (recent.length ? '<div class="hlr">' + recent.map(function (r) { return '<div><span>' + esc(r.a) + ' · ' + esc(r.t) + (r.m ? ': ' + esc(r.m) : '') + '</span><small>' + fd(r.d) + '</small></div>'; }).join('') + '</div>' : '<div class="hlr"><small>No treatments recorded yet.</small></div>') + '</div>';
+  var anchor = $('tdBox') || $('syncFix') || box.querySelector('.hero'); if (anchor) anchor.insertAdjacentHTML('afterend', h);
+};
+var _rh51 = pro.renderHome;
+pro.renderHome = function () { var r = _rh51.apply(pro, arguments); try { hl.card(); } catch (e) {} return r; };
+
+hl.form = function (t, keep) {
+  keep = keep || {};
+  var L = ui.effLists(), tags = L.animals.filter(function (a) { return !/bull/i.test(L.animalKinds[a] || ''); }).sort(natSort);
+  var meds = (L.medicines || []);
+  stf.open('<h3>Animal health</h3><label>Animal</label><select id="hlA"><option value="">-- choose --</option>' + tags.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join('') + '</select>' +
+    '<label>What happened?</label><select id="hlT" onchange="hl.sw()">' + ['Medicine', 'Injection', 'Vaccine', 'Other treatment', 'In heat'].map(function (x) { return '<option' + (x === t ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
+    stf.fld('hlD', 'Date', keep.d || ymd(new Date()), 'date') +
+    '<div id="hlG">' +
+    '<label>Medicine / vaccine name</label><input id="hlM" list="hlML" value="' + esc(keep.m || '') + '" placeholder="Type or pick from your medicine list"><datalist id="hlML">' + meds.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>' +
+    stf.fld('hlDose', 'Dose (optional)', keep.dose || '') + stf.fld('hlBy', 'Given by', keep.by || (CFG && CFG.name) || '') +
+    stf.fld('hlW', 'Keep milk out of sale for (days, 0 if none)', keep.w || '', 'number') +
+    stf.fld('hlR', 'Repeat after (days, optional)', keep.r || '', 'number') +
+    stf.fld('hlC', 'Cost Rs (optional)', keep.c || '', 'number') +
+    '<div id="hlXw" style="display:none"><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="hlX" type="checkbox" checked style="width:auto"> Also add to expenses (Medicine / Vet)</label><label>Paid by</label><select id="hlP">' + (L.partners || []).map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select></div>' +
+    '</div>' + stf.fld('hlN', 'Note: sickness or reason (optional)', '') +
+    '<button class="save" onclick="hl.save(false)">Save</button><button class="sm" style="width:100%;margin-top:8px" onclick="hl.save(true)">Save and add another animal</button>' + stf.cancel);
+  var c = $('hlC'); if (c) c.addEventListener('input', hl.sw);
+  hl.sw();
+};
+hl.sw = function () {
+  var t = $('hlT').value; $('hlG').style.display = t === 'In heat' ? 'none' : 'block';
+  var c = num(($('hlC') || {}).value); $('hlXw').style.display = c > 0 ? 'block' : 'none';
+};
+hl.save = function (another) {
+  var a = $('hlA').value, t = $('hlT').value, d = $('hlD').value, n = $('hlN').value.trim();
+  if (!a) { show('Choose the animal.', 'err'); return; }
+  if (!d || d > ymd(new Date())) { show('Pick a date that is not in the future.', 'err'); return; }
+  var keep = { d: d };
+  if (t === 'In heat') {
+    Q.push({ id: uid(), kind: 'breeding', date: d, animal: a, event: 'Heat', bull: '', notes: n, status: 'pending' });
+  } else {
+    var med = $('hlM').value.trim();
+    if (!med && t !== 'Other treatment') { show('Enter the ' + t.toLowerCase() + ' name.', 'err'); return; }
+    var w = parseInt($('hlW').value, 10) || 0, r = parseInt($('hlR').value, 10) || 0, cost = num($('hlC').value);
+    Q.push({ id: uid(), kind: 'health', date: d, animal: a, htype: t, medicine: med, dose: $('hlDose').value.trim(), given: $('hlBy').value.trim(), cost: cost > 0 ? String(cost) : '', until: w > 0 ? hl.addDays(d, w) : '', next: r > 0 ? hl.addDays(d, r) : '', notes: n, by: CFG.name, status: 'pending' });
+    if (cost > 0 && $('hlX').checked) {
+      var L = ui.effLists(), cat = (L.expCats || []).filter(function (c) { return /medicine|vet/i.test(c); })[0] || 'Other';
+      Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(cost), category: cat, notes: t + ': ' + a + (med ? ' - ' + med : ''), partner: $('hlP').value, fat: '', session: '', by: CFG.name, force: false, status: 'pending' });
+    }
+    keep = { d: d, m: med, dose: $('hlDose').value.trim(), by: $('hlBy').value.trim(), w: $('hlW').value, r: $('hlR').value, c: $('hlC').value };
+  }
+  kvSet('queue', Q); ui.closeQC(); backend.sync(); show('Saved.', 'ok');
+  try { hl.card(); } catch (e) {} if ($('pgHealth') && $('pgHealth').style.display === 'block') hl.render();
+  if (another) setTimeout(function () { hl.form(t, keep); }, 250);
+};
+
+/* Health page: who got what */
+hl._a = ''; hl._m = '';
+hl.render = function () {
+  var R = hl.rows(), L = ui.effLists(), tags = L.animals.slice().sort(natSort), t0 = ymd(new Date());
+  var meds = {}; R.forEach(function (r) { if (r.m) meds[r.m] = 1; }); (L.medicines || []).forEach(function (m) { meds[m] = 1; });
+  var ml = Object.keys(meds).sort(natSort);
+  var F = R.filter(function (r) { return (!hl._a || r.a === hl._a) && (!hl._m || r.m === hl._m); });
+  var M = hl.mating(), heatNow = hl.alerts().heat, mat = '';
+  mat = '<div class="panel"><h4 style="margin:0 0 6px">Mating and breeding now</h4>' +
+    (heatNow.length ? heatNow.map(function (x) { return '<div class="crow"><span>' + esc(x.a) + '</span><b>In heat · ' + fd(x.d) + '</b></div>'; }).join('') : '') +
+    (M.ins.length ? M.ins.map(function (s) { return '<div class="crow"><span>' + esc(s.tag) + '</span><b>Mated ' + (s.ai ? fd(s.ai.d) : '') + (s.ai && s.ai.bull ? ' · ' + esc(s.ai.bull) : '') + '</b></div>'; }).join('') : '') +
+    (M.preg.length ? M.preg.map(function (s) { return '<div class="crow"><span>' + esc(s.tag) + '</span><b>Pregnant' + (s.exp ? ' · calving ' + fd(s.exp) : '') + '</b></div>'; }).join('') : '') +
+    (!heatNow.length && !M.ins.length && !M.preg.length ? '<small>No animal is in heat, mated or pregnant right now.</small>' : '') + '</div>';
+  var who = '';
+  if (hl._m) {
+    var by = {}; F.forEach(function (r) { if (!by[r.a]) by[r.a] = { n: 0, last: r.d }; by[r.a].n++; });
+    var names = Object.keys(by).sort(natSort);
+    who = '<div class="panel"><h4 style="margin:0 0 6px">' + esc(hl._m) + ' was given to ' + names.length + ' animal' + (names.length === 1 ? '' : 's') + '</h4>' +
+      (names.length ? names.map(function (a) { return '<div class="crow"><span>' + esc(a) + '</span><b>' + by[a].n + (by[a].n === 1 ? ' time' : ' times') + ' · last ' + fd(by[a].last) + '</b></div>'; }).join('') : '<small>No animal yet.</small>') + '</div>';
+  }
+  var B = br.rows().filter(function (r) { return !hl._m && (!hl._a || r.a === hl._a); }).map(function (r) { return { d: r.d, a: r.a, t: 'Breeding', m: r.e + (r.bull ? ' (' + r.bull + ')' : ''), dose: '', by: '', cost: '', until: '', next: '', n: r.n }; });
+  var rows = F.concat(B).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 200);
+  $('pgHealthB').innerHTML = '<div class="page-title">Health records</div><div class="page-sub">Medicine, injections, vaccines, heat and breeding. Pick an animal, or a medicine to see which animals got it.</div>' +
+    '<div class="btns" style="display:flex;gap:8px;margin-bottom:10px"><button class="save" style="flex:1" onclick="hl.form(\'Medicine\')">+ Medicine</button><button class="save" style="flex:1" onclick="hl.form(\'Injection\')">+ Injection</button><button class="save" style="flex:1" onclick="hl.form(\'In heat\')">+ In heat</button></div>' +
+    '<label>Animal</label><select onchange="hl._a=this.value;hl.render()"><option value="">All animals</option>' + tags.map(function (a) { return '<option' + (a === hl._a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
+    '<label>Medicine / vaccine</label><select onchange="hl._m=this.value;hl.render()"><option value="">All</option>' + ml.map(function (m) { return '<option' + (m === hl._m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>' + (!hl._m ? mat : '') + who +
+    (rows.length ? rows.map(function (r) {
+      var sub = [fd(r.d), r.dose && 'dose ' + r.dose, r.by && 'by ' + r.by, r.until && r.until >= t0 && 'milk out until ' + fd(r.until), r.next && 'next ' + fd(r.next), r.n].filter(Boolean).map(esc).join(' · ');
+      return '<div class="erow"><span>' + esc(r.a) + ' · ' + esc(r.t) + (r.m ? ': ' + esc(r.m) : '') + '<small>' + sub + '</small></span>' + (num(r.cost) > 0 ? '<b>Rs ' + fmt(num(r.cost)) + '</b>' : '') + '</div>';
+    }).join('') : '<div class="empty">No records yet. Tap + Medicine or + Injection to start.</div>');
+};
+(function () {
+  var m = $('pgMore');
+  if (m && !$('pgHealth')) m.insertAdjacentHTML('beforebegin', '<main id="pgHealth" style="display:none"><div id="pgHealthB"></div></main>');
+  PG15.HL = ['pgHealth', function () { hl.render(); }];
+  var med = [].slice.call(document.querySelectorAll('#pgMore .li')).filter(function (e) { return /Medicine list/.test(e.textContent); })[0];
+  if (med && !$('liHealth')) med.insertAdjacentHTML('beforebegin', '<div class="li" id="liHealth" onclick="ui.tab(\'HL\')"><span class="ic">&#128137;</span><div>Health records<small>Medicine, injections, vaccines and heat for each animal</small></div><span class="ch">&rsaquo;</span></div>');
+  try { pro18.more(); } catch (e) {}
+})();
+var _ql51 = ui.qLine;
+ui.qLine = function (x) { if (x.kind === 'health') return 'Health | ' + x.animal + ' | ' + x.htype + (x.medicine ? ' | ' + x.medicine : '') + ' | ' + fdm(x.date); return _ql51.apply(ui, arguments); };
+(function () {
+  var old = ani.profile;
+  ani.profile = function (tag) {
+    old.apply(ani, arguments);
+    var body = $('aniBody'); if (!body) return;
+    var R = hl.rows().filter(function (r) { return r.a === tag; }).slice(0, 8), t0 = ymd(new Date());
+    if (!R.length) return;
+    body.insertAdjacentHTML('beforeend', '<div class="panel"><h4 style="margin:0 0 6px">Health</h4>' + R.map(function (r) {
+      return '<div class="crow"><span>' + esc(r.t) + (r.m ? ': ' + esc(r.m) : '') + '<small style="display:block;color:var(--mut)">' + fd(r.d) + (r.until && r.until >= t0 ? ' · milk out until ' + fd(r.until) : '') + (r.next ? ' · next ' + fd(r.next) : '') + '</small></span></div>'; }).join('') +
+      '<div class="btns" style="margin-top:8px"><button class="sm" onclick="hl._a=\'' + esc(tag) + '\';hl._m=\'\';ui.tab(\'HL\')">All health records</button></div></div>');
+  };
+})();
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
