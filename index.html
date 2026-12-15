@@ -5940,7 +5940,7 @@ pro17.TYPES = { 'Expense': 1, 'Animal Purchase': 1, 'Investment': 1 };
 pro17.inner = function () {
   return pro17.photo
     ? '<img src="' + pro17.photo + '" alt="Receipt" style="height:72px;border-radius:8px;vertical-align:middle"> <button type="button" class="sm" style="margin:0 0 0 6px" onclick="pro17.clear()">Remove</button> <small style="color:var(--mut)">' + Math.round(pro17.photo.length * 0.75 / 1024) + ' KB</small>'
-    : '<label class="sm" style="display:inline-block;cursor:pointer;margin:0">&#128247; Add receipt photo<input type="file" accept="image/*" style="display:none" onchange="pro17.pick(this)"></label><small style="color:var(--mut);margin-left:6px">optional</small>';
+    : '<label class="sm" style="display:inline-block;cursor:pointer;margin:0">&#128247; Add ' + (pro17.lbl || 'receipt') + ' photo<input type="file" accept="image/*" style="display:none" onchange="pro17.pick(this)"></label><small style="color:var(--mut);margin-left:6px">optional</small>';
 };
 pro17.box = function (reset) { if (reset) pro17.photo = ''; return '<div class="phbox" style="margin:8px 0">' + pro17.inner() + '</div>'; };
 pro17.refresh = function () { Array.prototype.forEach.call(document.querySelectorAll('.phbox'), function (el) { el.innerHTML = pro17.inner(); }); };
@@ -7790,8 +7790,8 @@ ui.renderTypes = function () {
 var hl = {};
 hl.addDays = function (d, n) { var x = new Date(d + 'T00:00:00'); x.setDate(x.getDate() + n); return ymd(x); };
 hl.rows = function () {
-  var R = ((D && D.health) || []).map(function (r) { return { d: r[0], a: r[1], t: r[2], m: r[3], dose: r[4], by: r[5], cost: r[6], until: r[7], next: r[8], n: r[9], q: 0 }; });
-  Q.forEach(function (x) { if (x.kind === 'health' && x.status === 'pending') R.push({ d: x.date, a: x.animal, t: x.htype, m: x.medicine || '', dose: x.dose || '', by: x.given || '', cost: x.cost || '', until: x.until || '', next: x.next || '', n: x.notes || '', q: 1 }); });
+  var R = ((D && D.health) || []).map(function (r) { return { d: r[0], a: r[1], t: r[2], m: r[3], dose: r[4], by: r[5], cost: r[6], until: r[7], next: r[8], n: r[9], p: r[11] || '', ph: r[12] || '', q: 0 }; });
+  Q.forEach(function (x) { if (x.kind === 'health' && x.status === 'pending') R.push({ d: x.date, a: x.animal, t: x.htype, m: x.medicine || '', dose: x.dose || '', by: x.given || '', cost: x.cost || '', until: x.until || '', next: x.next || '', n: x.notes || '', p: x.paidby || '', ph: x.photo ? 'waiting' : '', q: 1 }); });
   R.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
   return R;
 };
@@ -7835,21 +7835,27 @@ hl.card = function () {
 var _rh51 = pro.renderHome;
 pro.renderHome = function () { var r = _rh51.apply(pro, arguments); try { hl.card(); } catch (e) {} return r; };
 
+hl.medList = function () {
+  var meds = ((D && D.lists && D.lists.medicines) || []).map(function (m) { return [m[0], m[1] || '']; });
+  Q.forEach(function (x) { if (x.kind === 'medicine' && x.status !== 'done' && !meds.some(function (m) { return m[0].toLowerCase() === String(x.name).toLowerCase(); })) meds.push([x.name, x.notes || '']); });
+  return meds;
+};
+hl.findMed = function (name) { var n = String(name || '').trim().toLowerCase(); return hl.medList().filter(function (m) { return m[0].toLowerCase() === n; })[0] || null; };
 hl.form = function (t, keep) {
-  keep = keep || {};
+  keep = keep || {}; pro17.lbl = 'medicine';
   var L = ui.effLists(), tags = L.animals.filter(function (a) { return !/bull/i.test(L.animalKinds[a] || ''); }).sort(natSort);
-  var meds = (L.medicines || []);
+  var meds = hl.medList().map(function (m) { return m[0]; }).sort(natSort);
   stf.open('<h3>Animal health</h3><label>Animal</label><select id="hlA"><option value="">-- choose --</option>' + tags.map(function (a) { return '<option>' + esc(a) + '</option>'; }).join('') + '</select>' +
     '<label>What happened?</label><select id="hlT" onchange="hl.sw()">' + ['Medicine', 'Injection', 'Vaccine', 'Other treatment', 'In heat'].map(function (x) { return '<option' + (x === t ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
     stf.fld('hlD', 'Date', keep.d || ymd(new Date()), 'date') +
     '<div id="hlG">' +
-    '<label>Medicine / vaccine name</label><input id="hlM" list="hlML" value="' + esc(keep.m || '') + '" placeholder="Type or pick from your medicine list"><datalist id="hlML">' + meds.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>' +
-    stf.fld('hlDose', 'Dose (optional)', keep.dose || '') + stf.fld('hlBy', 'Given by', keep.by || (CFG && CFG.name) || '') +
+    '<label>Medicine / vaccine name</label><input id="hlM" list="hlML" value="' + esc(keep.m || '') + '" placeholder="Type or pick from your medicine list" oninput="hl.sw()"><datalist id="hlML">' + meds.map(function (m) { return '<option value="' + esc(m) + '">'; }).join('') + '</datalist>' +
+    '<div id="hlPw" style="display:none"><label id="hlPl"></label><input id="hlPu" placeholder="e.g. fever, worms, mastitis, tick control"></div>' + stf.fld('hlDose', 'Dose (optional)', keep.dose || '') + stf.fld('hlBy', 'Given by', keep.by || (CFG && CFG.name) || '') +
     stf.fld('hlW', 'Keep milk out of sale for (days, 0 if none)', keep.w || '', 'number') +
     stf.fld('hlR', 'Repeat after (days, optional)', keep.r || '', 'number') +
     stf.fld('hlC', 'Cost Rs (optional)', keep.c || '', 'number') +
-    '<div id="hlXw" style="display:none"><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="hlX" type="checkbox" checked style="width:auto"> Also add to expenses (Medicine / Vet)</label><label>Paid by</label><select id="hlP">' + (L.partners || []).map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select></div>' +
-    '</div>' + stf.fld('hlN', 'Note: sickness or reason (optional)', '') +
+    '<div id="hlXw" style="display:none"><label>Paid by (the cost is added to Expenses as Medicine / Vet)</label><select id="hlP"><option value="">-- who paid? --</option>' + (L.partners || []).map(function (p) { return '<option' + (keep.p === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></div>' +
+    '</div>' + stf.fld('hlN', 'Note: sickness or reason (optional)', '') + '<div id="hlPh">' + pro17.box(true) + '</div>' +
     '<button class="save" onclick="hl.save(false)">Save</button><button class="sm" style="width:100%;margin-top:8px" onclick="hl.save(true)">Save and add another animal</button>' + stf.cancel);
   var c = $('hlC'); if (c) c.addEventListener('input', hl.sw);
   hl.sw();
@@ -7857,6 +7863,10 @@ hl.form = function (t, keep) {
 hl.sw = function () {
   var t = $('hlT').value; $('hlG').style.display = t === 'In heat' ? 'none' : 'block';
   var c = num(($('hlC') || {}).value); $('hlXw').style.display = c > 0 ? 'block' : 'none';
+  var nm = ($('hlM') || {}).value, pw = $('hlPw'), f = hl.findMed(nm); nm = (nm || '').trim();
+  if (t === 'In heat' || !nm) { pw.style.display = 'none'; }
+  else if (f) { pw.style.display = 'block'; $('hlPl').textContent = 'In your Medicine list: ' + (f[1] || 'no purpose saved yet'); $('hlPu').style.display = 'none'; }
+  else { pw.style.display = 'block'; $('hlPl').textContent = 'New medicine. What is it used for? (added to your Medicine list)'; $('hlPu').style.display = 'block'; }
 };
 hl.save = function (another) {
   var a = $('hlA').value, t = $('hlT').value, d = $('hlD').value, n = $('hlN').value.trim();
@@ -7869,14 +7879,18 @@ hl.save = function (another) {
     var med = $('hlM').value.trim();
     if (!med && t !== 'Other treatment') { show('Enter the ' + t.toLowerCase() + ' name.', 'err'); return; }
     var w = parseInt($('hlW').value, 10) || 0, r = parseInt($('hlR').value, 10) || 0, cost = num($('hlC').value);
-    Q.push({ id: uid(), kind: 'health', date: d, animal: a, htype: t, medicine: med, dose: $('hlDose').value.trim(), given: $('hlBy').value.trim(), cost: cost > 0 ? String(cost) : '', until: w > 0 ? hl.addDays(d, w) : '', next: r > 0 ? hl.addDays(d, r) : '', notes: n, by: CFG.name, status: 'pending' });
-    if (cost > 0 && $('hlX').checked) {
+    var L0 = ui.effLists(), paid = ($('hlP') || {}).value || '', purpose = ($('hlPu') || {}).value.trim(), isNew = med && !hl.findMed(med);
+    if (isNew && !purpose) { show('Enter what ' + med + ' is used for.', 'err'); return; }
+    if (cost > 0 && !paid && (L0.partners || []).length) { show('Choose who paid the Rs ' + fmt(cost) + '.', 'err'); return; }
+    if (isNew) Q.push({ id: uid(), kind: 'medicine', name: med, notes: purpose, status: 'pending' });
+    Q.push({ id: uid(), kind: 'health', date: d, animal: a, htype: t, medicine: med, dose: $('hlDose').value.trim(), given: $('hlBy').value.trim(), cost: cost > 0 ? String(cost) : '', until: w > 0 ? hl.addDays(d, w) : '', next: r > 0 ? hl.addDays(d, r) : '', paidby: cost > 0 ? paid : '', notes: n, by: CFG.name, photo: pro17.photo || undefined, status: 'pending' });
+    if (cost > 0) {
       var L = ui.effLists(), cat = (L.expCats || []).filter(function (c) { return /medicine|vet/i.test(c); })[0] || 'Other';
-      Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(cost), category: cat, notes: t + ': ' + a + (med ? ' - ' + med : ''), partner: $('hlP').value, fat: '', session: '', by: CFG.name, force: false, status: 'pending' });
+      Q.push({ id: uid(), date: d, type: 'Expense', animal: '', customer: '', morning: '', evening: '', litres: '', rate: '', amount: String(cost), category: cat, notes: t + ': ' + a + (med ? ' - ' + med : ''), partner: paid, fat: '', session: '', by: CFG.name, photo: pro17.photo || undefined, force: false, status: 'pending' });
     }
-    keep = { d: d, m: med, dose: $('hlDose').value.trim(), by: $('hlBy').value.trim(), w: $('hlW').value, r: $('hlR').value, c: $('hlC').value };
+    keep = { d: d, m: med, dose: $('hlDose').value.trim(), by: $('hlBy').value.trim(), w: $('hlW').value, r: $('hlR').value, c: $('hlC').value, p: paid };
   }
-  kvSet('queue', Q); ui.closeQC(); backend.sync(); show('Saved.', 'ok');
+  pro17.photo = ''; kvSet('queue', Q); ui.closeQC(); backend.sync(); show('Saved.', 'ok');
   try { hl.card(); } catch (e) {} if ($('pgHealth') && $('pgHealth').style.display === 'block') hl.render();
   if (another) setTimeout(function () { hl.form(t, keep); }, 250);
 };
@@ -7908,8 +7922,9 @@ hl.render = function () {
     '<label>Animal</label><select onchange="hl._a=this.value;hl.render()"><option value="">All animals</option>' + tags.map(function (a) { return '<option' + (a === hl._a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select>' +
     '<label>Medicine / vaccine</label><select onchange="hl._m=this.value;hl.render()"><option value="">All</option>' + ml.map(function (m) { return '<option' + (m === hl._m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>' + (!hl._m ? mat : '') + who +
     (rows.length ? rows.map(function (r) {
-      var sub = [fd(r.d), r.dose && 'dose ' + r.dose, r.by && 'by ' + r.by, r.until && r.until >= t0 && 'milk out until ' + fd(r.until), r.next && 'next ' + fd(r.next), r.n].filter(Boolean).map(esc).join(' · ');
-      return '<div class="erow"><span>' + esc(r.a) + ' · ' + esc(r.t) + (r.m ? ': ' + esc(r.m) : '') + '<small>' + sub + '</small></span>' + (num(r.cost) > 0 ? '<b>Rs ' + fmt(num(r.cost)) + '</b>' : '') + '</div>';
+      var sub = [fd(r.d), r.dose && 'dose ' + r.dose, r.by && 'by ' + r.by, r.p && num(r.cost) > 0 && 'paid by ' + r.p, r.until && r.until >= t0 && 'milk out until ' + fd(r.until), r.next && 'next ' + fd(r.next), r.n].filter(Boolean).map(esc).join(' · ');
+      var pl = r.ph && r.ph !== 'waiting' ? ' <a href="' + esc(r.ph) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">&#128206; photo</a>' : r.ph === 'waiting' ? ' · photo uploading' : '';
+      return '<div class="erow"><span>' + esc(r.a) + ' · ' + esc(r.t) + (r.m ? ': ' + esc(r.m) : '') + '<small>' + sub + pl + '</small></span>' + (num(r.cost) > 0 ? '<b>Rs ' + fmt(num(r.cost)) + '</b>' : '') + '</div>';
     }).join('') : '<div class="empty">No records yet. Tap + Medicine or + Injection to start.</div>');
 };
 (function () {
@@ -7920,6 +7935,8 @@ hl.render = function () {
   if (med && !$('liHealth')) med.insertAdjacentHTML('beforebegin', '<div class="li" id="liHealth" onclick="ui.tab(\'HL\')"><span class="ic">&#128137;</span><div>Health records<small>Medicine, injections, vaccines and heat for each animal</small></div><span class="ch">&rsaquo;</span></div>');
   try { pro18.more(); } catch (e) {}
 })();
+var _cq51 = ui.closeQC;
+ui.closeQC = function () { pro17.lbl = ''; return _cq51.apply(ui, arguments); };
 var _ql51 = ui.qLine;
 ui.qLine = function (x) { if (x.kind === 'health') return 'Health | ' + x.animal + ' | ' + x.htype + (x.medicine ? ' | ' + x.medicine : '') + ' | ' + fdm(x.date); return _ql51.apply(ui, arguments); };
 (function () {
@@ -7930,7 +7947,7 @@ ui.qLine = function (x) { if (x.kind === 'health') return 'Health | ' + x.animal
     var R = hl.rows().filter(function (r) { return r.a === tag; }).slice(0, 8), t0 = ymd(new Date());
     if (!R.length) return;
     body.insertAdjacentHTML('beforeend', '<div class="panel"><h4 style="margin:0 0 6px">Health</h4>' + R.map(function (r) {
-      return '<div class="crow"><span>' + esc(r.t) + (r.m ? ': ' + esc(r.m) : '') + '<small style="display:block;color:var(--mut)">' + fd(r.d) + (r.until && r.until >= t0 ? ' · milk out until ' + fd(r.until) : '') + (r.next ? ' · next ' + fd(r.next) : '') + '</small></span></div>'; }).join('') +
+      return '<div class="crow"><span>' + esc(r.t) + (r.m ? ': ' + esc(r.m) : '') + '<small style="display:block;color:var(--mut)">' + fd(r.d) + (r.until && r.until >= t0 ? ' · milk out until ' + fd(r.until) : '') + (r.next ? ' · next ' + fd(r.next) : '') + (r.ph && r.ph !== 'waiting' ? ' · <a href="' + esc(r.ph) + '" target="_blank" rel="noopener">&#128206; photo</a>' : '') + '</small></span></div>'; }).join('') +
       '<div class="btns" style="margin-top:8px"><button class="sm" onclick="hl._a=\'' + esc(tag) + '\';hl._m=\'\';ui.tab(\'HL\')">All health records</button></div></div>');
   };
 })();
