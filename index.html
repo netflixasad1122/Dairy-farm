@@ -7933,6 +7933,14 @@ hl.render = function () {
     who = '<div class="panel"><h4 style="margin:0 0 6px">' + esc(hl._m) + ' was given to ' + names.length + ' animal' + (names.length === 1 ? '' : 's') + '</h4>' +
       (names.length ? names.map(function (a) { return '<div class="crow"><span>' + esc(a) + '</span><b>' + by[a].n + (by[a].n === 1 ? ' time' : ' times') + ' · last ' + fd(by[a].last) + '</b></div>'; }).join('') : '<small>No animal yet.</small>') + '</div>';
   }
+  if (!hl._m) {
+    var gm = {}; F.forEach(function (r) { if (!r.m) return; var g = gm[r.m] || (gm[r.m] = {}); g[r.a] = (g[r.a] || 0) + 1; });
+    var gk = Object.keys(gm).sort(natSort).slice(0, 12);
+    if (gk.length) who = '<div class="panel"><h4 style="margin:0 0 6px">Who got what</h4>' + gk.map(function (m) {
+      var an = Object.keys(gm[m]).sort(natSort);
+      return '<div class="crow"><span>' + esc(m) + '</span><b>' + an.map(function (x) { return esc(x) + (gm[m][x] > 1 ? ' ×' + gm[m][x] : ''); }).join(', ') + '</b></div>';
+    }).join('') + '</div>';
+  }
   var B = br.rows().filter(function (r) { return !hl._m && (!hl._a || r.a === hl._a); }).map(function (r) { return { d: r.d, a: r.a, t: 'Breeding', m: r.e + (r.bull ? ' (' + r.bull + ')' : ''), dose: '', by: '', cost: '', until: '', next: '', n: r.n }; });
   var rows = F.concat(B).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }).slice(0, 200);
   $('pgHealthB').innerHTML = '<div class="page-title">Health records</div><div class="page-sub">Medicine, injections, vaccines, heat and breeding. Pick an animal, or a medicine to see which animals got it.</div>' +
