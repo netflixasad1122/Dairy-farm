@@ -7467,6 +7467,7 @@ sf.html = function () {
     h = '<div id="syncFix"><b>' + bad.length + ' entr' + (bad.length > 1 ? 'ies were' : 'y was') + ' not saved</b>' +
       bad.slice(0, 3).map(function (x) { return '<div class="sfl">' + esc(ui.qLine(x)) + '<br><b style="display:inline">' + esc(x.err || 'Error') + '</b></div>'; }).join('') +
       (bad.length > 3 ? '<div class="sfl">and ' + (bad.length - 3) + ' more</div>' : '') +
+      (bad.some(function (x) { return /unknown action/i.test(x.err || ''); }) ? '<div class="sfl"><b style="display:inline">Your Apps Script is running an old Code.gs.</b> Paste the newest Code.gs, then Deploy > Manage deployments > pencil > Version: New version > Deploy. Then tap Try again.</div>' : '') +
       '<div class="sfb"><button onclick="sf.retry()">Try again</button><button class="g" onclick="ui.tab(\'E\')">See list</button></div></div>';
   } else {
     h = '<div id="syncFix" class="wait"><b>' + w + ' entr' + (w > 1 ? 'ies' : 'y') + ' waiting to upload</b>' +
@@ -7613,7 +7614,8 @@ sy.html = function () {
     '<div class="syr"><span>Last time saved to the sheet</span><span>' + sy.fmt(sy.lastOk || (D && D.at)) + '</span></div>' +
     '<div class="syr"><span>Waiting to upload</span><span>' + w + '</span></div>' +
     '<div class="syr"><span>Need attention</span><span>' + bad.length + '</span></div>' +
-    '<div class="syr"><span>Connection</span><span>' + (navigator.onLine ? 'Online' : 'Offline') + '</span></div>';
+    '<div class="syr"><span>Connection</span><span>' + (navigator.onLine ? 'Online' : 'Offline') + '</span></div>' +
+    '<div class="syr"><span>Server code (Code.gs)</span><span style="color:' + (D && D.ver ? '#1f6140' : '#b3261e') + '">' + esc(D && D.ver ? D.ver : 'OLD, deploy the new one') + '</span></div>';
   if (items.length) {
     h += '<div class="syq">' + items.slice(0, 30).map(function (x) {
       return '<div class="syi ' + x.status + '"><span class="bd">' + (x.status === 'pending' ? 'WAITING' : x.status === 'conflict' ? 'CLASH' : 'FAILED') + '</span><span class="tx">' + esc(ui.qLine(x)) + (x.err ? '<small>' + esc(x.err) + '</small>' : '') + '</span></div>';
