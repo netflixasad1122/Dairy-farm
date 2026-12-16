@@ -2719,7 +2719,7 @@ var backend = {
       await kvSet('queue', Q);
       var d = syncResp;
       if (!d) {
-        var have = (!force && D && D.stamp && !pend.length && !Q.some(function (x) { return x.status === 'pending'; })) ? D.stamp : '';
+        var have = (!force && D && D.stamp && D.health && D.ver && !pend.length && !Q.some(function (x) { return x.status === 'pending'; })) ? D.stamp : '';
         d = await backend.api(CFG.url, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
