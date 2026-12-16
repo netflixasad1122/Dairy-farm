@@ -2040,14 +2040,15 @@ var ui = {
     if (L.medicines.some(function (m) { return m.toLowerCase() === name.toLowerCase(); })) { showMed('This medicine already exists.', 'err'); return; }
 
     var entryObj = {
-      id: uid(), kind: 'medicine', name: name, notes: notes, status: 'pending'
+      id: uid(), kind: 'medicine', name: name, notes: notes, photo: pro17.photo || undefined, status: 'pending'
     };
     Q.push(entryObj);
     kvSet('queue', Q).then(function () {
       showMed('Medicine "' + name + '" added.', 'ok');
       $('medName').value = '';
       $('medNotes').value = '';
-      ui.renderAll();
+      pro17.photo = ''; try { mp.draw(); } catch (e) {}
+      ui.renderAll(); try { ui.loadMed(); } catch (e) {}
       backend.sync();
     });
   },
@@ -2655,7 +2656,7 @@ var backend = {
     ui.setStat();
     (async function () {
       var syncResp = null, force = backend._force; backend._force = false;
-      function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'feedEdit' ? 'editFeed' : it.kind === 'feedDelete' ? 'deleteFeed' : it.kind === 'breeding' ? 'saveBreeding' : it.kind === 'health' ? 'saveHealth' : 'save'; }
+      function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'feedEdit' ? 'editFeed' : it.kind === 'feedDelete' ? 'deleteFeed' : it.kind === 'breeding' ? 'saveBreeding' : it.kind === 'health' ? 'saveHealth' : it.kind === 'medphoto' ? 'setMedicinePhoto' : 'save'; }
       var pend = Q.filter(function (x) { return x.status === 'pending'; });
       backend.sp = pend.length ? { total: pend.length, done: 0, bad: 0 } : null; if (backend.sp) ui.setStat();
       if (pend.length && !backend._noBatch) {
@@ -7878,7 +7879,7 @@ hl.sw = function () {
   var c = num(($('hlC') || {}).value); $('hlXw').style.display = c > 0 ? 'block' : 'none';
   var nm = ($('hlM') || {}).value, pw = $('hlPw'), f = hl.findMed(nm); nm = (nm || '').trim();
   if (t === 'In heat' || !nm) { pw.style.display = 'none'; }
-  else if (f) { pw.style.display = 'block'; $('hlPl').textContent = 'In your Medicine list: ' + (f[1] || 'no purpose saved yet'); $('hlPu').style.display = 'none'; }
+  else if (f) { pw.style.display = 'block'; $('hlPl').innerHTML = 'In your Medicine list: ' + esc(f[1] || 'no purpose saved yet') + (mp.photoOf(f[0]).url ? ' <a href="#" onclick="rc.open(\'' + esc(mp.photoOf(f[0]).url) + '\',' + JSON.stringify(f[0]).replace(/"/g, '&quot;') + ');return false">&#128247; picture</a>' : ''); $('hlPu').style.display = 'none'; }
   else { pw.style.display = 'block'; $('hlPl').textContent = 'New medicine. What is it used for? (added to your Medicine list)'; $('hlPu').style.display = 'block'; }
 };
 hl.save = function (another) {
@@ -7895,7 +7896,7 @@ hl.save = function (another) {
     var L0 = ui.effLists(), paid = ($('hlP') || {}).value || '', purpose = ($('hlPu') || {}).value.trim(), isNew = med && !hl.findMed(med);
     if (isNew && !purpose) { show('Enter what ' + med + ' is used for.', 'err'); return; }
     if (cost > 0 && !paid && (L0.partners || []).length) { show('Choose who paid the Rs ' + fmt(cost) + '.', 'err'); return; }
-    if (isNew) Q.push({ id: uid(), kind: 'medicine', name: med, notes: purpose, status: 'pending' });
+    if (isNew) Q.push({ id: uid(), kind: 'medicine', name: med, notes: purpose, photo: pro17.photo || undefined, status: 'pending' });
     Q.push({ id: uid(), kind: 'health', date: d, animal: a, htype: t, medicine: med, dose: $('hlDose').value.trim(), given: $('hlBy').value.trim(), cost: cost > 0 ? String(cost) : '', until: w > 0 ? hl.addDays(d, w) : '', next: r > 0 ? hl.addDays(d, r) : '', paidby: cost > 0 ? paid : '', notes: n, by: CFG.name, photo: pro17.photo || undefined, status: 'pending' });
     if (cost > 0) {
       var L = ui.effLists(), cat = (L.expCats || []).filter(function (c) { return /medicine|vet/i.test(c); })[0] || 'Other';
@@ -7964,6 +7965,51 @@ ui.qLine = function (x) { if (x.kind === 'health') return 'Health | ' + x.animal
       '<div class="btns" style="margin-top:8px"><button class="sm" onclick="hl._a=\'' + esc(tag) + '\';hl._m=\'\';ui.tab(\'HL\')">All health records</button></div></div>');
   };
 })();
+
+/* ==================== pro52: picture for each medicine ==================== */
+var mp = {};
+mp.photoOf = function (name) {
+  var n = String(name || '').toLowerCase(), u = '', pend = '';
+  ((D && D.lists && D.lists.medicines) || []).forEach(function (m) { if (String(m[0]).toLowerCase() === n && m[2]) u = m[2]; });
+  Q.forEach(function (x) { if ((x.kind === 'medicine' || x.kind === 'medphoto') && x.status !== 'done' && String(x.name).toLowerCase() === n && x.photo) pend = x.photo; });
+  return { url: u, pend: pend };
+};
+ui.loadMed = function () {
+  var meds = (D.lists && D.lists.medicines || []).map(function (m) { return [m[0], m[1], m[2] || '']; });
+  Q.forEach(function (x) {
+    if (x.status !== 'done' && x.kind === 'medicine' && !meds.some(function (m) { return m[0] === x.name; })) meds.push([x.name, x.notes || '', '']);
+  });
+  meds.sort(function (x, y) { return natSort(x[0], y[0]); });
+  ui._meds = meds; ui.renderMedList(meds); $('mstamp').textContent = ui.ageText();
+};
+ui.renderMedList = function (list) {
+  var h = '<h4>Medicine List (' + list.length + ')</h4>' + ui.tbl(['Picture', 'Medicine', 'Used For'], list.map(function (m) {
+    var ph = mp.photoOf(m[0]), q = JSON.stringify(m[0]).replace(/"/g, '&quot;'), cell;
+    if (ph.pend) cell = '<img src="' + ph.pend + '" alt="" style="width:46px;height:46px;object-fit:cover;border-radius:8px" onclick="rc.zoom(this)">';
+    else if (ph.url) cell = '<button class="sm" style="margin:0;padding:8px 10px" onclick="rc.open(\'' + esc(ph.url) + '\',' + q + ')">&#128247; View</button>';
+    else cell = '<button class="sm" style="margin:0;padding:8px 10px" onclick="mp.add(' + q + ')">+ Photo</button>';
+    return [cell, esc(m[0]), esc(m[1])];
+  }));
+  $('mrep').innerHTML = h;
+};
+mp.add = function (name) {
+  pro17.lbl = 'medicine'; pro17.photo = '';
+  stf.open('<h3>Photo of ' + esc(name) + '</h3><div id="mpPh">' + pro17.box(true) + '</div><button class="save" onclick="mp.save(' + JSON.stringify(name).replace(/"/g, '&quot;') + ')">Save photo</button>' + stf.cancel);
+};
+mp.save = function (name) {
+  if (!pro17.photo) { show('Take or choose a photo first.', 'err'); return; }
+  Q.push({ id: uid(), kind: 'medphoto', name: name, photo: pro17.photo, status: 'pending' });
+  pro17.photo = ''; kvSet('queue', Q); ui.closeQC(); backend.sync(); show('Photo saved. Uploading.', 'ok'); ui.loadMed();
+};
+(function () {
+  var pnl = $('medicineEntryPanel'), btn = $('medSave');
+  if (pnl && btn && !$('medPh')) btn.insertAdjacentHTML('beforebegin', '<div id="medPh" style="margin-top:8px"></div>');
+  mp.draw = function () { var b = $('medPh'); if (b) { pro17.lbl = 'medicine'; b.innerHTML = pro17.box(true); } };
+  var _tab = ui.tab;
+  ui.tab = function (w) { var r = _tab.apply(ui, arguments); if (w === 'M') { try { mp.draw(); } catch (e) {} } return r; };
+})();
+var _ql52 = ui.qLine;
+ui.qLine = function (x) { if (x.kind === 'medphoto') return 'Medicine photo | ' + x.name; return _ql52.apply(ui, arguments); };
 
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
