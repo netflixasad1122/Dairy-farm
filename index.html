@@ -569,6 +569,7 @@ body.dark .hlb button{background:#17231d;color:#9fd3b5;border-color:#3f8a62}body
     <div style="display:none"><input id="s_key"><input id="s_ssid"><button id="s_show" type="button"></button></div>
     <button class="save" id="s_go">Continue</button>
     <div id="s_msg" style="margin-top:12px"></div>
+    <div style="text-align:center;margin-top:10px"><a href="#" onclick="pro57.change();return false" style="font-size:13px;color:var(--mut,#667)">Change web app link</a></div>
     </div>
   </div>
 </main>
@@ -4308,6 +4309,7 @@ pro6.account = function () {
     '<div class="kv"><span>Name</span><b>' + esc(c.name || '') + '</b></div><div class="kv"><span>Gmail</span><b>' + esc(c.email || '') + '</b></div><div class="kv"><span>Role</span><b>' + esc(c.role || 'Entry') + '</b></div>' +
     (w ? '<div class="bad" style="padding:8px;border-radius:8px;margin-top:8px">' + w + ' entr' + (w > 1 ? 'ies are' : 'y is') + ' still waiting to upload. Sync before signing out.</div>' : '') +
     '<button class="save" onclick="ui.closeQC();ui.sync()">Sync now</button>' +
+    '<button class="sm" style="width:100%;margin-top:8px" onclick="pro57.change()">Change web app link</button>' +
     '<button class="sm" style="width:100%;margin-top:8px;color:var(--red)" onclick="pro6.signOut()">Sign out</button>' +
     '<button class="sm" style="width:100%;margin-top:8px" onclick="ui.closeQC()">Close</button>';
   $('modal5').style.display = 'flex';
@@ -8013,6 +8015,18 @@ mp.save = function (name) {
 var _ql52 = ui.qLine;
 ui.qLine = function (x) { if (x.kind === 'medphoto') return 'Medicine photo | ' + x.name; return _ql52.apply(ui, arguments); };
 
+/* pro57: change the saved web app link from inside the app */
+var pro57 = {};
+pro57.change = function () {
+  var cur = (CFG && CFG.url) || '';
+  var u = prompt('Paste the new web app link (it ends with /exec):', cur);
+  if (u === null) return;
+  u = u.trim();
+  if (u.indexOf('https://script.google.com/') !== 0 || u.indexOf('/exec') < 0) { show('That is not a web app link. It starts with https://script.google.com and ends with /exec.', 'err'); return; }
+  if (u === cur) { show('That is already the saved link.', 'ok'); return; }
+  var c = CFG || {}; CFG = { url: u, name: c.name, email: c.email };
+  kvSet('cfg', CFG).then(function () { try { ui.closeQC(); } catch (e) {} pro6.hold = true; ui.showSetup({ html: 'New link saved. Tap Continue to sign in again. Entries waiting on this phone are kept.', cls: 'ok' }); });
+};
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
   if (mode === 'memory') {
