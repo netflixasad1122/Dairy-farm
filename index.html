@@ -5376,7 +5376,7 @@ ui.qLine = function (x) {
 var _as15 = ui.applySync;
 ui.applySync = function (d) {
   var p = _as15.apply(ui, arguments);
-  if (D) { D.feed = (d && d.feed) || []; D.breeding = (d && d.breeding) || []; D.stamp = (d && d.stamp) || ''; }
+  if (D) { D.feed = (d && d.feed) || []; D.breeding = (d && d.breeding) || []; D.stamp = (d && d.stamp) || ''; if (d && d.health) D.health = d.health; D.ver = (d && d.ver) || D.ver || ''; }
   return p.then(function () { return kvSet('data', D); });
 };
 
