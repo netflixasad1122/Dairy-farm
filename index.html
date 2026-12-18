@@ -2657,7 +2657,7 @@ var backend = {
     ui.setStat();
     (async function () {
       var syncResp = null, force = backend._force; backend._force = false;
-      function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'feedEdit' ? 'editFeed' : it.kind === 'feedDelete' ? 'deleteFeed' : it.kind === 'breeding' ? 'saveBreeding' : it.kind === 'health' ? 'saveHealth' : it.kind === 'medphoto' ? 'setMedicinePhoto' : 'save'; }
+      function actOf(it) { return it.kind === 'customer' ? 'addCustomer' : it.kind === 'animal' ? 'addAnimal' : it.kind === 'medicine' ? 'addMedicine' : it.kind === 'deleteSale' ? 'deleteSale' : it.kind === 'setUsual' ? 'setUsual' : it.kind === 'animalStatus' ? 'setAnimalStatus' : it.kind === 'setContact' ? 'setContact' : it.kind === 'staff' ? 'saveStaff' : it.kind === 'editEntry' ? 'editEntry' : it.kind === 'deleteEntry' ? 'deleteEntry' : it.kind === 'feed' ? 'saveFeed' : it.kind === 'feedEdit' ? 'editFeed' : it.kind === 'feedDelete' ? 'deleteFeed' : it.kind === 'breeding' ? 'saveBreeding' : it.kind === 'health' ? 'saveHealth' : it.kind === 'partner' ? 'addPartner' : it.kind === 'medphoto' ? 'setMedicinePhoto' : 'save'; }
       var pend = Q.filter(function (x) { return x.status === 'pending'; });
       backend.sp = pend.length ? { total: pend.length, done: 0, bad: 0 } : null; if (backend.sp) ui.setStat();
       if (pend.length && !backend._noBatch) {
@@ -6490,7 +6490,7 @@ mg.GROUPS = [
   { k: 'Sale', t: 'Sale', ic: '&#128722;', items: ['Overdue customers', 'Send statements'] },
   { k: 'Medicine', t: 'Medicine & injection', ic: '&#128138;', items: ['Health records', 'Medicine list'] },
   { k: 'Expenses', t: 'Expenses', ic: '&#129534;', items: ['Feed and stock', 'Receipt photos', 'Expense report', 'Staff and salaries'] },
-  { k: 'Investment', t: 'Investment', ic: '&#128200;', items: ['Partners & investments', 'Cash flow'] },
+  { k: 'Investment', t: 'Investment', ic: '&#128200;', items: ['Partners & investments', 'Add a partner', 'Cash flow'] },
   { k: 'Other', t: 'Other', ic: '&#9881;&#65039;', items: ['Reminder notes', 'Entries: edit or delete', 'Activity log', 'Year sheets', 'Security & farm name'] }
 ];
 mg.TOP = ['Simple view', 'Dark mode', 'My account'];
@@ -8035,6 +8035,34 @@ pro57.change = function () {
   var c = CFG || {}; CFG = { url: u, name: c.name, email: c.email };
   kvSet('cfg', CFG).then(function () { try { ui.closeQC(); } catch (e) {} pro6.hold = true; ui.showSetup({ html: 'New link saved. Tap Continue to sign in again. Entries waiting on this phone are kept.', cls: 'ok' }); });
 };
+/* pro61: add a partner in two taps */
+var pp = {};
+pp.form = function () {
+  var P = (ui.effLists().partners || []);
+  stf.open('<h3>Add a partner</h3>' +
+    '<small style="display:block;margin-bottom:8px;color:var(--mut)">Partners now: ' + (P.length ? esc(P.join(', ')) : 'none') + '</small>' +
+    stf.fld('ppN', 'Partner name', '') + stf.fld('ppD', 'Joined on', ymd(new Date()), 'date') +
+    '<label>Profit share from the joining date</label><select id="ppE" onchange="document.getElementById(\'ppSw\').style.display=this.value===\'1\'?\'none\':\'block\'"><option value="1">Equal for everyone (' + (P.length + 1) + ' partners)</option><option value="0">I will type his share</option></select>' +
+    '<div id="ppSw" style="display:none">' + stf.fld('ppS', 'His share % (the others keep theirs; check they add up to 100 in the sheet)', '', 'number') + '</div>' +
+    '<small style="display:block;margin-top:8px;color:var(--mut)">Profit before this date stays with the earlier partners. Money he puts in later is entered as an Investment under his name.</small>' +
+    '<button class="save" style="margin-top:10px" onclick="pp.save()">Add partner</button><button class="sm" style="width:100%;margin-top:8px" onclick="stf.cancel()">Cancel</button>');
+};
+pp.save = function () {
+  var n = $('ppN').value.trim(), d = $('ppD').value, eq = $('ppE').value === '1', sh = $('ppS') ? $('ppS').value : '';
+  if (!n) { show('Enter the partner name.', 'err'); return; }
+  if (!d || d > ymd(new Date())) { show('Pick today or an earlier date.', 'err'); return; }
+  if ((ui.effLists().partners || []).some(function (x) { return String(x).toLowerCase() === n.toLowerCase(); })) { show(n + ' is already a partner.', 'err'); return; }
+  if (!eq && !(Number(sh) > 0 && Number(sh) <= 100)) { show('Enter his share between 1 and 100.', 'err'); return; }
+  Q.push({ id: uid(), kind: 'partner', name: n, date: d, equal: eq, share: eq ? '' : sh, by: CFG && CFG.name, status: 'pending' });
+  kvSet('queue', Q); ui.closeQC(); backend.sync(); show('Partner will be added.', 'ok');
+};
+(function () {
+  var v = [].slice.call(document.querySelectorAll('#pgMore .li')).filter(function (e) { return /Partners & investments/.test(e.textContent); })[0];
+  if (v && !$('liPartner')) v.insertAdjacentHTML('afterend', '<div class="li" id="liPartner" onclick="pp.form()"><span class="ic">&#10133;</span><div>Add a partner<small>Name, joining date and profit share</small></div><span class="ch">&rsaquo;</span></div>');
+  try { pro18.more(); } catch (e) {}
+})();
+var _ql61 = ui.qLine;
+ui.qLine = function (x) { if (x.kind === 'partner') return 'Add partner | ' + x.name + ' | ' + fdm(x.date); return _ql61.apply(ui, arguments); };
 /* ==================== INIT ==================== */
 initStore().then(function (mode) {
   if (mode === 'memory') {
