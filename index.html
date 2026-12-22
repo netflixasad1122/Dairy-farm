@@ -3573,6 +3573,12 @@ ui.loadReport = function () {
       '<div class="kv tot"><span>Not recorded</span><b class="' + (un < -0.004 ? 'neg' : '') + '">' + pro.L(un) + ' L</b></div>' +
       '<div class="bulk-hint">Not recorded = produced − sold − used. Add what was used (home, calves, waste) under Enter &gt; Milk Use so this reaches zero.</div>';
     h += rp.acc('&#9878;&#65039;', 'Milk accounting', pro.L(un) + ' L unrecorded', rows, false);
+    var dest = Object.keys(R.byCust).filter(function (k) { return R.byCust[k].l > 0; }).map(function (k) { return [esc(k || '-'), R.byCust[k].l, 0]; });
+    Object.keys(u.by).forEach(function (k) { dest.push([esc(k), u.by[k], 1]); });
+    dest.sort(function (x, y) { return y[1] - x[1]; });
+    var den = R.milk || 1, drow = dest.map(function (x) { return [x[2] ? '<i>' + x[0] + ' (used)</i>' : x[0], pro.L(x[1]), (x[1] / den * 100).toFixed(1) + '%']; });
+    drow.push(['<b>Not recorded</b>', pro.L(un), (un / den * 100).toFixed(1) + '%']);
+    h += rp.acc('&#129371;', 'Where the milk went', pro.L(R.milk) + ' L produced', rp.tbl(['Goes to', 'Litres', '% of produced'], drow), false);
   })();
 
   /* ---- Customers ---- */
@@ -4991,7 +4997,7 @@ pro.renderHome = function () {
   if (S) {
     function row(lab, p, s, u) { var l = p - s - u; return '<div class="r"><span>' + lab + '</span><span>' + pro.L(p) + '</span><span>' + pro.L(s) + '</span><span>' + pro.L(u) + '</span><b class="' + (l < -0.004 ? 'neg' : 'ok') + '">' + pro.L(l) + '</b></div>'; }
     ins += '<div class="mbal"><h5>Milk balance today (litres)</h5><div class="r hd"><span></span><span>Produced</span><span>Sold</span><span>Used</span><span>Left</span></div>' +
-      row('Morning', S.Morning.p, S.Morning.s, S.Morning.u) + row('Evening', S.Evening.p, S.Evening.s, S.Evening.u) + row('Total', S.Morning.p + S.Evening.p, S.Morning.s + S.Evening.s, S.Morning.u + S.Evening.u + S.other) + '</div>';
+      row('Morning', S.Morning.p, S.Morning.s, S.Morning.u) + row('Evening', S.Evening.p, S.Evening.s, S.Evening.u) + row('Total', S.Morning.p + S.Evening.p, S.Morning.s + S.Evening.s, S.Morning.u + S.Evening.u + S.other) + (function () { var t0 = ymd(new Date()), tu = pro13.uses(t0, t0), ul = Object.keys(tu.by).map(function (k) { return esc(k) + ' ' + pro.L(tu.by[k]) + ' L'; }).join(' &middot; '); return ul ? '<div class="bulk-hint" style="margin-top:6px">Used today: ' + ul + '</div>' : ''; })() + '</div>';
   }
   if (stf.owner() && D && D.staff && D.staff.length) {
     var due = 0, n = 0, yr = new Date().getFullYear();
