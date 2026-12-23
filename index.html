@@ -3524,6 +3524,13 @@ ui.loadReport = function () {
     '<div class="rp-kpi"><small>Milk sales</small><b>Rs ' + fmt(R.sales) + '</b><span>' + (R.soldL ? 'Rs ' + (R.sales / R.soldL).toFixed(2) + ' per litre' : '—') + '</span><span>' + rp.dl(R.sales, P.sales, true) + '</span></div>' +
     '<div class="rp-kpi"><small>Expenses</small><b class="neg">Rs ' + fmt(R.exp) + '</b><span>' + (topCat ? 'Mostly ' + esc(topCat) : '—') + '</span><span>' + rp.dl(R.exp, P.exp, false) + '</span></div>' +
     '</div>';
+  (function () {
+    var u = pro13.uses(a, b), keys = Object.keys(u.by).sort(function (x, y) { return u.by[y] - u.by[x]; });
+    h += '<div class="rp-card"><h5>Milk used (not sold)</h5>' +
+      (keys.length ? '<div class="kv tot"><span>Total used</span><b>' + pro.L(u.total) + ' L</b></div>' +
+        keys.map(function (k) { return '<div class="kv"><span>' + esc(k) + '</span><b>' + pro.L(u.by[k]) + ' L</b></div>'; }).join('')
+        : '<div class="bulk-hint">Nothing recorded. Use Enter &gt; Production &gt; Milk use to record Dera, short or test milk.</div>') + '</div>';
+  })();
   var ch = rp.chart(R, a, effB);
   if (ch) h += '<div class="rp-card"><h5>Milk ' + (span > 62 ? 'per month' : 'per day') + '</h5>' + ch + '</div>';
 
