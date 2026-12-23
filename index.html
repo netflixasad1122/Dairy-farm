@@ -2837,8 +2837,8 @@ var pro = {
 
     function dl(a, b) { var x = a - b; return x === 0 ? '' : (x > 0 ? '&#9650; ' : '&#9660; ') + pro.L(Math.abs(x)) + ' L vs yesterday'; }
     h += '<div class="kpis">' +
-      '<div class="kpi"><small>Milk produced</small><b>' + pro.L(d.prod) + ' L</b><span>' + (d.prod || y.prod ? dl(d.prod, y.prod) || 'same as yesterday' : 'nothing entered yet') + '</span></div>' +
-      '<div class="kpi"><small>Milk sold</small><b>' + pro.L(d.sold) + ' L</b><span>Morning ' + pro.L(d.sm) + ' · Evening ' + pro.L(d.se) + '</span><span>Used (Dera, short, test): ' + pro.L(pro13.uses(ymd(new Date()), ymd(new Date())).total) + ' L</span></div>' +
+      '<div class="kpi"><small>Milk produced</small><b>' + pro.L(d.prod) + ' L</b><span>' + (d.prod || y.prod ? dl(d.prod, y.prod) || 'same as yesterday' : 'nothing entered yet') + '</span><span style="display:block">Morning ' + pro.L(d.pm) + ' &middot; Evening ' + pro.L(d.pe) + '</span></div>' +
+      '<div class="kpi"><small>Milk sold</small><b>' + pro.L(d.sold) + ' L</b><span>Morning ' + pro.L(d.sm) + ' · Evening ' + pro.L(d.se) + '</span><span style="display:block">Used (Dera, short, test): ' + pro.L(pro13.uses(ymd(new Date()), ymd(new Date())).total) + ' L</span></div>' +
       '<div class="kpi"><small>Sales today</small><b>Rs ' + fmt(d.sales) + '</b><span>Cash received Rs ' + fmt(d.paid) + '</span></div>' +
       '<div class="kpi"><small>Expenses today</small><b class="' + (d.exp ? 'neg' : '') + '">Rs ' + fmt(d.exp) + '</b><span>' + d.n + ' entr' + (d.n === 1 ? 'y' : 'ies') + ' today</span></div>' +
       '</div>';
